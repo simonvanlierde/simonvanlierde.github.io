@@ -39,6 +39,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     "/notes/hub-and-spoke-observability/",
     "/privacy/",
     "/contact/",
+    "/vocab/",
     "/projects/r9lab/",
     "/projects/jsonvet/",
     "/no-such-page/",

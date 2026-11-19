@@ -1,0 +1,42 @@
+---
+import SiteFooter from "../../components/SiteFooter.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import { NAMESPACE } from "../../data/skos.ts";
+import { readVocabulary } from "../../data/vocabulary.ts";
+import Base from "../../layouts/Base.astro";
+
+const { schemes, concepts, properties } = readVocabulary();
+const entries = [...concepts, ...properties];
+---
+<Base title="Vocabulary | Simon van Lierde" description="The research stages, kinds of contribution and relations that describe the projects on this site, as a SKOS vocabulary.">
+  <SiteHeader />
+  <main id="main" tabindex="-1" class="container archive">
+    <header>
+      <h1>Vocabulary</h1>
+      <p class="prose">The words the project data on this site uses. Each term's identifier is <code>{NAMESPACE}</code> followed by its id. Download it as <a href="/vocab/vocabulary.ttl">Turtle</a>, with the <a href="/vocab/context.jsonld">JSON-LD context</a>.</p>
+    </header>
+    {schemes.map((scheme) => (
+      <section aria-labelledby={scheme.id}>
+        <h2 id={scheme.id}>{scheme.prefLabel}</h2>
+        <p class="prose">{scheme.definition}</p>
+        <dl class="prose">
+          {entries.filter((entry) => entry.scheme === scheme.id).map((entry) => (
+            <>
+              <dt id={entry.id}>{entry.prefLabel} <code>{entry.id}</code>{entry.deprecated && " (retired)"}</dt>
+              <dd>
+                {entry.definition}
+                {entry.replacedBy && <> Replaced by <a href={`#${entry.replacedBy}`}>{entry.replacedBy}</a>.</>}
+                {(entry.broader ?? []).map((id) => <> Broader: <a href={`#${id}`}>{id}</a>.</>)}
+                {(entry.related ?? []).map((id) => <> Related: <a href={`#${id}`}>{id}</a>.</>)}
+                {(entry.exactMatch ?? []).map((url) => <> Same as <a href={url}>{url}</a>.</>)}
+                {(entry.closeMatch ?? []).map((url) => <> Close to <a href={url}>{url}</a>.</>)}
+                {entry.source && <> <a href={entry.source}>Source</a>.</>}
+              </dd>
+            </>
+          ))}
+        </dl>
+      </section>
+    ))}
+  </main>
+  <SiteFooter />
+</Base>

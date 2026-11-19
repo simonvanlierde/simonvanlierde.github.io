@@ -29,6 +29,7 @@ const pages: { path: string; lastmod?: string }[] = [
   { path: "/notes/", lastmod: latestNote },
   { path: "/privacy/" },
   { path: "/contact/" },
+  { path: "/vocab/" },
   ...projects.map((project) => ({ path: `/projects/${project.id}/` })),
   ...notes.map((note) => ({ path: `/notes/${note.id}/`, lastmod: note.data.date })),
   ...subsites.map((path) => ({ path })),

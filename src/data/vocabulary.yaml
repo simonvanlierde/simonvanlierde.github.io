@@ -1,0 +1,99 @@
+# The words the project data uses: the research stage a project serves, the kind of contribution it
+# is, and the relations between projects, libraries and datasets. The site publishes it at /vocab/.
+# An id is permanent: retire a concept with `deprecated: true` and, where one exists, `replacedBy`,
+# and never give its id to a new concept. A concept no data uses yet needs `reserved: true`.
+# After an edit, run `pnpm gen:vocab`.
+
+schemes:
+  - id: stage
+    prefLabel: Research stages
+    definition: The step of a research project in industrial ecology that a piece of software or data serves.
+  - id: kind
+    prefLabel: Kinds of contribution
+    definition: What a project gives the field, independent of the stage it serves.
+  - id: relation
+    prefLabel: Relations
+    definition: How one project, library or dataset depends on, checks or gives back to another.
+
+concepts:
+  - id: collect
+    scheme: stage
+    prefLabel: Collect
+    definition: Gathering new data about products, materials, buildings or the economy, by hand, with a camera or from a register.
+  - id: describe-and-link
+    scheme: stage
+    prefLabel: Describe and link
+    definition: Adding metadata, identifiers and citations so that data and software can be found, credited and joined to other work.
+  - id: model-and-assess
+    scheme: stage
+    prefLabel: Model and assess
+    definition: Building and running the models that estimate environmental impacts, such as life cycle assessment, input-output and material flow models.
+  - id: analyse-at-scale
+    scheme: stage
+    prefLabel: Analyse at scale
+    definition: Running those models over many products, regions or scenarios at once, and letting people explore the results.
+  - id: publish-and-reuse
+    scheme: stage
+    prefLabel: Publish and reuse
+    definition: Making results, methods and literature open, so that others can read them, check them and build on them.
+  - id: infrastructure
+    scheme: stage
+    prefLabel: Shared infrastructure
+    short: Infrastructure
+    definition: Templates, checks and monitoring that research software at every stage runs on.
+
+  - id: platform
+    scheme: kind
+    prefLabel: Platform
+    definition: A service that runs all the time, which people and other software use to collect, store or watch data.
+  - id: tool
+    scheme: kind
+    prefLabel: Tool
+    definition: Software that a person runs to do one task in their research or development work.
+  - id: performance
+    scheme: kind
+    prefLabel: Performance work
+    short: Performance
+    definition: Work that measures how fast software runs, or makes it faster without changing its results.
+  - id: check-or-standard
+    scheme: kind
+    prefLabel: Check or standard
+    definition: Software or a rubric that tests whether data, metadata or results are correct and consistent.
+  - id: resource
+    scheme: kind
+    prefLabel: Resource
+    definition: A collection, a gallery or teaching material that people read or learn from, not software that does a task.
+
+properties:
+  - id: builds_on
+    scheme: relation
+    prefLabel: Builds on
+    definition: The project needs the other software installed to run.
+    exactMatch:
+      - https://schema.org/softwareRequirements
+  - id: reads
+    scheme: relation
+    prefLabel: Reads
+    definition: The project uses the data or the mappings that the other item publishes.
+    closeMatch:
+      - https://schema.org/isBasedOn
+  - id: checked_against
+    scheme: relation
+    prefLabel: Checked against
+    definition: The project compares its results with the results of the other software, to show that both give the same answer.
+    related:
+      - benchmarks
+  - id: benchmarks
+    scheme: relation
+    prefLabel: Benchmarks
+    definition: The project measures how fast the other software runs, release by release.
+    related:
+      - checked_against
+  - id: tooling
+    scheme: relation
+    prefLabel: Tooling
+    definition: The project uses the other one's templates or checks while it is developed, but does not need it to run.
+  - id: contributed_to
+    scheme: relation
+    prefLabel: Contributed to
+    definition: Pull requests from the person or the project were merged into the other software.

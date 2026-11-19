@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!dist", "!.astro", "!public", "!pnpm-lock.yaml"]
+    "includes": ["**", "!dist", "!.astro", "!public", "!pnpm-lock.yaml", "!src/data/vocabulary.gen.ts"]
   },
   "formatter": {
     "enabled": true,
