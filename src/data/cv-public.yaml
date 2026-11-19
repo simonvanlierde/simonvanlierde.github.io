@@ -68,7 +68,7 @@ projects:
       - "premise and Activity Browser: fixed unreported scenario bugs in premise, and parameter, scenario-file and Monte Carlo bugs in Activity Browser (merged into major)."
       - "lca_algebraic (merged into dev): fixed sampling, method lookup and a time-zone cache bug; reduced parameter-expansion time and sped up the Sobol analysis step when second-order indices are not requested."
       - "flodym: stopped lifetime extension overwriting model parameters, and sped up the calculation."
-      - "Also merged: bw_timex, SALib, the openLCA Python client, CodeMeta, Boavizta, SchemaStore, pyOpenSci (packaging instructions and tutorial examples), the NLeSC Python template, latex-credits, reauth and fastapi-mail (47 merged pull requests in all, counted 19 November 2026)."
+      - "Also merged: bw_timex, SALib, the openLCA Python client, CodeMeta, Boavizta, CodeCarbon, SchemaStore, pyOpenSci (packaging instructions and tutorial examples), the NLeSC Python template, latex-credits, reauth and fastapi-mail (50 merged pull requests in all, counted 19 November 2026)."
 education:
   - institution: Leiden University & TU Delft
     degree: MSc Industrial Ecology
@@ -136,4 +136,4 @@ interests:
   - Multi-day treks in the mountains
   - Fermenting (kimchi, kombucha, tempeh) and cooking for friends
   - Climbing and via ferrata
-exported: "2026-11-19T17:26:52Z"
+exported: "2026-11-19T21:00:14Z"
