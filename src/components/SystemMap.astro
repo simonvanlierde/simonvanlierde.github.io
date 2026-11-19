@@ -10,12 +10,15 @@ import { controls, kindKey, renderPhone, renderSvg, summary, twin } from "../dat
 interface Props {
   model: Model;
   geo: Geometry;
+  geoC: Geometry;
   sentence: string;
 }
-const { model, geo, sentence } = Astro.props;
+const { model, geo, geoC, sentence } = Astro.props;
 const pin = model.defaultPin;
 const c = card(model, pin);
 const H = geo.H;
+// The dock's box differs between the full and the compact frame; the stylesheet picks one.
+const dockVars = `--t:${geo.dock.top}px;--h:${geo.dock.height}px;--w:${geo.dock.width}px;--ct:${geoC.dock.top}px;--ch:${geoC.dock.height}px;--cw:${geoC.dock.width}px`;
 const nav = [
   ["/", "Work"],
   ["/archive/", "Index"],
@@ -26,14 +29,18 @@ const nav = [
 const data = {
   input: model.input,
   pin,
-  labels: geo.labels,
-  dockTop: geo.dock.top,
+  full: { labels: geo.labels, dockTop: geo.dock.top },
+  compact: { labels: geoC.labels, dockTop: geoC.dock.top },
 };
+const figs = [
+  { id: "svg-f", cls: "fig f-full", g: geo, sfx: "-f" },
+  { id: "svg-c", cls: "fig f-compact", g: geoC, sfx: "-c" },
+];
 const personal = `Personal apps · ${model.input.personal}`;
 const q = "Search stages, projects, libraries, datasets";
 ---
 
-<div class="sm" style={`--sm-h:${H}px`} data-sm>
+<div class="sm" style={`--sm-h:${H}px;--sm-ch:${geoC.H}px`} data-sm>
   <header class="top">
     <a class="name" href="/">Simon van Lierde</a>
     <nav aria-label="Primary">
@@ -64,36 +71,41 @@ const q = "Search stages, projects, libraries, datasets";
     <h1 class="sentence" id="sent">{sentence}</h1>
     <div class="ctrlrow">
       <div class="ctrl js-only" id="ctrl" set:html={controls(model, pin)} />
-      <div class="kkey" id="kkey" aria-label="Contribution key" set:html={kindKey(model)} />
+      <div class="kkey" id="kkey" style={`--ck:${geoC.dock.top - 124}px`} aria-label="Contribution key" set:html={kindKey(model)} />
     </div>
     <div class="srch js-only">
       <input id="q" type="search" placeholder={q} aria-label="Search stages, projects, libraries and datasets" autocomplete="off" spellcheck="false" />
       <kbd aria-hidden="true">/</kbd>
     </div>
-    <svg
-      id="svg"
-      width="1440"
-      height={H}
-      viewBox={`0 0 1440 ${H}`}
-      role="group"
-      focusable="false"
-      aria-label="System map: stages of the research cycle with projects, the datasets they read and publish, and the libraries they check and improve"
-      aria-describedby="sm-summary sm-kbdesc"
-      class={pin ? "act" : ""}
-      set:html={renderSvg(model, geo, pin)}
-    />
-    <div class="dockcol" id="dockcol" style={`top:${geo.dock.top}px;height:${geo.dock.height}px;width:${geo.dock.width}px`}>
-      <section class="dock sel" id="dock" aria-label="Selected item">
-        <div class="dockbody" id="dockbody" set:html={dockHtml(model, c)} />
-        <button type="button" class="x js-only" aria-label="Clear selection">
-          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="var(--sm-dim)" stroke-width="2" stroke-linecap="round"></path></svg>
-        </button>
-      </section>
-      <p class="cap" id="cap">{c.cap}</p>
+    {figs.map((f) => (
+      <svg
+        id={f.id}
+        data-sfx={f.sfx}
+        width={f.g.k.W}
+        height={f.g.H}
+        viewBox={`0 0 ${f.g.k.W} ${f.g.H}`}
+        role="group"
+        focusable="false"
+        aria-label="System map: stages of the research cycle with projects, the datasets they read and publish, and the libraries they check and improve"
+        aria-describedby="sm-summary sm-kbdesc"
+        class={`${f.cls}${pin ? " act" : ""}`}
+        set:html={renderSvg(model, f.g, pin, f.sfx)}
+      />
+    ))}
+    <div class="dockcol" id="dockcol" style={dockVars}>
+      <div class="dockin">
+        <section class="dock sel" id="dock" aria-label="Selected item">
+          <div class="dockbody" id="dockbody" set:html={dockHtml(model, c)} />
+          <button type="button" class="x js-only" aria-label="Clear selection">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="var(--sm-dim)" stroke-width="2" stroke-linecap="round"></path></svg>
+          </button>
+        </section>
+        <p class="cap" id="cap">{c.cap}</p>
+      </div>
     </div>
-    <a class="pers" id="pers" href="/projects/" style={`top:${geo.libBottom + 22}px`}>{personal}</a>
-    <p class="foot" id="foot" style={`top:${H - 20}px`}>{model.countLine}</p>
-    <button type="button" class="hb js-only" id="helpbtn" aria-expanded="false" aria-controls="help" aria-label="Keyboard shortcuts" style={`top:${H - 26}px`}>?</button>
+    <a class="pers" id="pers" href="/projects/" style={`--t:${geo.libBottom + 22}px;--c:${geoC.libBottom + 22}px`}>{personal}</a>
+    <p class="foot" id="foot" style={`--t:${H - 20}px;--c:${geoC.H - 20}px`}>{model.countLine}</p>
+    <button type="button" class="hb js-only" id="helpbtn" aria-expanded="false" aria-controls="help" aria-label="Keyboard shortcuts" style={`--t:${H - 26}px;--c:${geoC.H - 26}px`}>?</button>
     <div class="help" id="help" role="dialog" aria-label="Keyboard shortcuts" hidden>
       <p><kbd>Tab</kbd> enters the figure, once</p>
       <p><kbd>&uarr;</kbd><kbd>&darr;</kbd> follow the spine</p>

@@ -24,7 +24,7 @@ const shown = (el: Element | null): el is HTMLElement => !!el && el.getBoundingC
 
 /** An HTML copy of a station's box, so the transition never has to snapshot a node inside the SVG. */
 function standIn(id: string): HTMLElement | null {
-  const src = document.querySelector(`#svg [data-k="p:${id}"] .ring, .pb[data-k="p:${id}"]`);
+  const src = document.querySelector(`.fig [data-k="p:${id}"] .ring, .pb[data-k="p:${id}"]`);
   if (!src || src.getBoundingClientRect().width === 0) return null;
   const r = src.getBoundingClientRect();
   const dock = document.querySelector(".sm .dock");
@@ -56,7 +56,7 @@ function claim(el: HTMLElement, n: string, done: Promise<unknown>, remove = fals
 }
 
 const figure = () => {
-  const el = document.querySelector<HTMLElement>("#svg, .locator");
+  const el = document.querySelector<HTMLElement>(".fig, .locator");
   return shown(el) ? el : null;
 };
 

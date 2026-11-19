@@ -7,6 +7,10 @@ import { buildModel, type MapInput, type SetId } from "../data/systemModel.ts";
 interface Data {
   input: MapInput;
   pin: string;
+  full: Frame;
+  compact: Frame;
+}
+interface Frame {
   labels: Record<string, { kind: string; n: number; x: number; y: number }[]>;
   dockTop: number;
 }
@@ -20,9 +24,18 @@ function init() {
   const D: Data = JSON.parse($("#sm-data").textContent ?? "{}");
   const M = buildModel(D.input);
   const { P, L, DS, ST, E, nameOf } = M;
-  const phoneMQ = matchMedia("(max-width:1359px)");
+  const phoneMQ = matchMedia("(max-width:1119px)");
   const phone = () => phoneMQ.matches;
-  const svg = $<SVGSVGElement>("#svg");
+  // Both frames are in the HTML; this screen keeps the one it shows. Moving to a screen that needs the other
+  // one reloads (the hash keeps the selection).
+  const compactMQ = matchMedia("(min-width:1120px) and (max-width:1389px)");
+  const fullMQ = matchMedia("(min-width:1390px)");
+  const frame = compactMQ.matches ? D.compact : D.full;
+  const svg = $<SVGSVGElement>(compactMQ.matches ? "#svg-c" : "#svg-f");
+  if (compactMQ.matches || fullMQ.matches) for (const f of $$(".fig")) if (f !== (svg as unknown)) f.remove();
+  const wanted = () => (compactMQ.matches ? "svg-c" : fullMQ.matches ? "svg-f" : null);
+  for (const mq of [compactMQ, fullMQ])
+    mq.addEventListener("change", () => wanted() && wanted() !== svg.id && location.reload());
   const live = $("#live");
   const state = {
     set: "relation" as SetId,
@@ -47,7 +60,7 @@ function init() {
     const k = b.dataset.t as string;
     trunkEl.set(k, { b, c: $(`[data-tc="${CSS.escape(k)}"]`, svg), g: $(`[data-tg="${CSS.escape(k)}"]`, svg) });
   }
-  const gid = (id: string) => $(`#${id}`, svg);
+  const gid = (id: string) => $(`#${id}${svg.dataset.sfx}`, svg);
   const rowY = (k: string) => Number(nodeEl.get(k)?.dataset.y);
   // top to bottom as drawn, so the arrow keys follow the spine, not the order the nodes were printed in
   const ordSpine = [...nodeEl.keys()].filter((k) => k[0] === "s" || k[0] === "p").sort((a, b) => rowY(a) - rowY(b));
@@ -121,7 +134,7 @@ function init() {
     g.replaceChildren();
     const k = act();
     if (!k || k[0] !== "p") return;
-    for (const q of D.labels[k.slice(2)] ?? [])
+    for (const q of frame.labels[k.slice(2)] ?? [])
       g.appendChild(mk("text", { class: "ll", x: q.x, y: q.y }, `${q.kind} ${q.n}`));
   }
   function drawConn() {
@@ -130,7 +143,7 @@ function init() {
     const k = state.pin;
     if (!k || k[0] !== "p") return;
     const y = +(nodeEl.get(k)?.dataset.y ?? 0);
-    const top = D.dockTop + 2;
+    const top = frame.dockTop + 2;
     if (y > top - 10) return;
     g.appendChild(mk("path", { d: `M454 ${y}H410V${top}`, class: "conn" }));
     g.appendChild(mk("circle", { cx: 410, cy: top, r: 3, class: "cdot" }));
@@ -205,7 +218,7 @@ function init() {
     }
     dock.classList.toggle("rest", !k);
     if (!k) {
-      setCap("Highlighted: nothing.");
+      setCap("");
       body.innerHTML = restHtml(M);
       return;
     }

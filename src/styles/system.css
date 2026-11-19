@@ -143,6 +143,7 @@ body:has(.sm) {
   z-index: 4;
   line-height: 1;
   right: 222px;
+  top: var(--t);
 }
 .sm .hb:hover {
   color: var(--sm-ink);
@@ -195,24 +196,27 @@ body:has(.sm) {
 .sm .phone {
   display: none;
 }
-@media (min-width: 1360px) {
+@media (min-width: 1390px) {
   .sm {
     width: 1440px;
     height: var(--sm-h, 900px);
     margin: 0 auto;
   }
 }
-@media (min-width: 1360px) and (max-width: 1439px) {
+@media (min-width: 1390px) and (max-width: 1439px) {
   .sm {
     zoom: 0.95;
   }
 }
-.sm #svg {
+.sm .fig {
   position: absolute;
   left: 0;
   top: 0;
   display: block;
   z-index: 1;
+}
+.sm .fig.f-compact {
+  display: none;
 }
 .sm .top,
 .sm .ctrlrow,
@@ -252,15 +256,23 @@ body:has(.sm) {
 .sm .top nav a {
   display: flex;
   align-items: center;
-  height: 30px;
+  position: relative;
+  /* 44px to hit, drawn as the 30px bar it was: the negative margin returns the extra height */
+  height: 44px;
+  margin: -7px 0;
   padding: 0 9px;
   text-decoration: none;
   font-weight: 500;
   font-size: 14px;
-  border-bottom: 2px solid transparent;
 }
-.sm .top nav a[aria-current] {
-  border-bottom-color: var(--sm-ink);
+.sm .top nav a[aria-current]::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  bottom: 7px;
+  height: 2px;
+  background: var(--sm-ink);
 }
 .sm .seg {
   display: inline-flex;
@@ -446,17 +458,27 @@ body:has(.sm) {
   line-height: 16px;
   pointer-events: none;
 }
+/* The column spans from the top of the figure to the dock's bottom so the dock can stick to a short viewport's bottom. */
 .sm .dockcol {
   position: absolute;
   left: 28px;
-  width: 400px;
+  top: 0;
+  width: var(--w);
+  height: calc(var(--t) + var(--h));
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   pointer-events: none;
 }
-.sm .dockcol > * {
+.sm .dockin {
+  height: var(--h);
+  display: flex;
+  flex-direction: column;
   pointer-events: auto;
+}
+.sm .dockin:has(.dock:not(.rest)) {
+  position: sticky;
+  bottom: 10px;
 }
 .sm .dockcol .dock {
   flex: 1 1 auto;
@@ -485,11 +507,16 @@ body:has(.sm) {
 }
 .sm .dock.rest {
   background: transparent;
-  border-color: var(--sm-rule);
-  border-style: dashed;
+  border-color: transparent;
+}
+.sm .dock.rest .x {
+  display: none;
 }
 .sm .dock.prev {
   border-style: dashed;
+}
+.sm .dock.rest.prev {
+  border-style: solid;
 }
 .sm .cap {
   font-size: 13px;
@@ -508,8 +535,8 @@ body:has(.sm) {
 }
 .sm .dockcol .dock.sel {
   display: grid;
-  grid-template-columns: 218px 1fr;
-  column-gap: 22px;
+  grid-template-columns: 196px 1fr;
+  column-gap: 20px;
   align-content: start;
   padding: 10px 14px 8px;
 }
@@ -526,10 +553,11 @@ body:has(.sm) {
   gap: 0;
 }
 .sm .dockcol .dk-l li {
-  line-height: 18px;
+  line-height: 17px;
 }
 .sm .dockcol .dk-l .fd {
-  line-height: 18px;
+  line-height: 17px;
+  font-size: 12px;
 }
 .sm .dockcol .dk-ln {
   margin-bottom: 6px !important;
@@ -546,7 +574,7 @@ body:has(.sm) {
 }
 .sm .dockcol .dk-l.c2 {
   column-count: 2;
-  column-gap: 28px;
+  column-gap: 20px;
 }
 .sm .dockcol .dk-l.c3 {
   column-count: 3;
@@ -555,14 +583,6 @@ body:has(.sm) {
 .sm .dk-l.c2 li,
 .sm .dk-l.c3 li {
   break-inside: avoid;
-}
-.sm .dk-l.c2 li {
-  display: block;
-}
-.sm .dk-l.c2 li .fd {
-  display: inline;
-  margin-left: 8px;
-  font-size: 12px;
 }
 .sm .dockcol .dock .rest-l {
   grid-column: 1 / -1;
@@ -675,7 +695,7 @@ body:has(.sm) {
   overflow-wrap: anywhere;
 }
 .sm .dk-l li {
-  align-items: start;
+  align-items: baseline;
 }
 .sm .dk-l li a {
   text-decoration: none;
@@ -689,6 +709,7 @@ body:has(.sm) {
     monospace;
   white-space: nowrap;
   text-align: right;
+  color: var(--sm-dim);
 }
 .sm .dk-l .k {
   font-weight: 650;
@@ -723,6 +744,7 @@ body:has(.sm) {
 }
 .sm .pers {
   position: absolute;
+  top: var(--t);
   left: 1066px;
   display: flex;
   align-items: center;
@@ -738,6 +760,7 @@ body:has(.sm) {
 }
 .sm .foot {
   position: absolute;
+  top: var(--t);
   left: 28px;
   width: 1000px;
   margin: 0;
@@ -1091,6 +1114,23 @@ body:has(.sm) {
 .sm .rb.lit.checks {
   stroke-width: 2.2;
 }
+.sm .rb.agg {
+  stroke-width: 1.5;
+  stroke-opacity: 0.34;
+}
+.sm [id^="gGround"] .rb.direct {
+  display: none;
+}
+.sm .an {
+  font:
+    600 12px "JetBrains Mono",
+    monospace;
+  fill: var(--sm-dim);
+  stroke: var(--sm-bg);
+  stroke-width: 4px;
+  paint-order: stroke;
+  pointer-events: none;
+}
 .sm .rb.lit.improves {
   stroke-width: 3;
 }
@@ -1133,11 +1173,11 @@ body:has(.sm) {
 .sm .glow.on {
   display: block;
 }
-.sm #gGlow {
+.sm [id^="gGlow"] {
   filter: blur(4.5px);
   mix-blend-mode: screen;
 }
-:root[data-theme="light"] .sm #gGlow {
+:root[data-theme="light"] .sm [id^="gGlow"] {
   display: none;
 }
 .sm .case {
@@ -1182,7 +1222,86 @@ html.boot * {
     animation: none !important;
   }
 }
-@media (max-width: 1359px) {
+@media (min-width: 1120px) and (max-width: 1389px) {
+  .sm {
+    width: 1100px;
+    height: var(--sm-ch, 900px);
+    margin: 0 auto;
+  }
+  .sm .fig.f-full {
+    display: none;
+  }
+  .sm .fig.f-compact {
+    display: block;
+  }
+  .sm .dockcol {
+    width: var(--cw);
+    height: calc(var(--ct) + var(--ch));
+  }
+  .sm .dockin {
+    height: var(--ch);
+  }
+  .sm .pers,
+  .sm .foot,
+  .sm .hb {
+    top: var(--c);
+  }
+  .sm .pers {
+    left: 808px;
+  }
+  .sm .foot {
+    width: 900px;
+  }
+  .sm .hb {
+    right: 176px;
+  }
+  .sm .sentence {
+    width: 750px;
+    font-size: 24px;
+    line-height: 28px;
+  }
+  .sm .ctrlrow {
+    width: 760px;
+  }
+  /* Tabs and the five contribution chips must end before the library names at 796px. */
+  .sm .ctrl {
+    gap: 8px;
+  }
+  .sm .ctrl .cl {
+    display: none;
+  }
+  .sm .ctrl [role="tablist"] {
+    gap: 12px;
+  }
+  .sm .chip {
+    padding: 0 4px;
+    gap: 4px;
+  }
+  /* The glyph key stands in the empty corner under the dataset rail, where the long legend row would meet the library names. */
+  .sm .kkey {
+    position: absolute;
+    left: 0;
+    top: calc(var(--ck) - 150px);
+    height: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .sm .kkey[hidden] {
+    display: none;
+  }
+  .sm .srch {
+    left: 796px;
+    width: 276px;
+  }
+  .sm .twin {
+    top: calc(var(--sm-ch, 900px) - 26px);
+  }
+  .sm .twin[open] {
+    width: 760px;
+  }
+}
+@media (max-width: 1119px) {
   .sm .wide,
   .sm .top {
     display: none;
@@ -1719,7 +1838,7 @@ html:not(.js) .sm .stn:not(.here) .loop {
 html:not(.js) .sm .sheet[hidden] {
   display: block;
 }
-@media (max-width: 1359px) {
+@media (max-width: 1119px) {
   html:not(.js) .sm .sheet {
     position: static;
     max-height: none;

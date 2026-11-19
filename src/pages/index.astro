@@ -4,7 +4,7 @@ import SiteFooter from "../components/SiteFooter.astro";
 import SystemMap from "../components/SystemMap.astro";
 import { cv, intro, positioning } from "../data/cv.ts";
 import { homeJsonLd } from "../data/schemaOrg.ts";
-import { layout } from "../data/systemLayout.ts";
+import { COMPACT, layout } from "../data/systemLayout.ts";
 import { systemInput } from "../data/systemMap.ts";
 import { buildModel } from "../data/systemModel.ts";
 import Base from "../layouts/Base.astro";
@@ -12,6 +12,7 @@ import Base from "../layouts/Base.astro";
 const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
 const model = buildModel(systemInput(projects));
 const geo = layout(model);
+const geoC = layout(model, COMPACT);
 ---
 
 <Base title={`${cv.basics.name} | Research software engineer for industrial ecology`} description={intro} jsonLd={homeJsonLd(projects.filter((p) => p.data.featured))}>
@@ -20,6 +21,6 @@ const geo = layout(model);
     document.documentElement.classList.add("js");
     if (!document.documentElement.dataset.theme) document.documentElement.dataset.theme = "dark";
   </script>
-  <SystemMap model={model} geo={geo} sentence={positioning} />
+  <SystemMap model={model} geo={geo} geoC={geoC} sentence={positioning} />
   <SiteFooter />
 </Base>
