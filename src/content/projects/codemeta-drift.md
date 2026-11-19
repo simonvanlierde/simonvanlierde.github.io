@@ -1,6 +1,6 @@
 ---
 title: codemeta-drift
-description: "CodeMeta, a standard for describing research software, disagrees with itself. This tool compares its list of fields, its examples and its {crosswalks} mappings to other formats. In the development version, every one of the {crosswalks} mappings still listed a field the standard had dropped, which I raised with the maintainers."
+description: "CodeMeta, a standard for describing research software, disagrees with itself. This tool compares its list of fields, its examples and its {crosswalks} mappings to other formats. In the development version, every mapping still listed a field the standard had dropped. I also fixed a wrong mapping, the GitHub name row, in a merged CodeMeta pull request."
 repo: https://github.com/simonvanlierde/codemeta-drift
 demo: https://simonvanlierde.com/codemeta-drift/
 artefact: consistency checker
@@ -14,9 +14,9 @@ tooling:
 order: 8
 figures:
   crosswalks:
-    value: "46"
-    source: https://github.com/simonvanlierde/codemeta-drift#what-it-found-in-codemeta-2026-10-13
-    as_of: "2026-10-13"
+    value: "30"
+    source: https://github.com/simonvanlierde/codemeta-drift#how-the-crosswalks-hold-up
+    as_of: "2026-11-19"
 layer: software
 threads:
   - open-and-fair-research-software

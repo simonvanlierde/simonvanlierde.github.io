@@ -20,17 +20,17 @@ image_focus: { x: 0.52, y: 0.46, zoom: 2.5 }
 order: 2
 figures:
   runs:
-    value: "153"
+    value: "155"
     source: https://github.com/simonvanlierde/ramascene-explorer/blob/main/docs/precompute.md#the-shipped-run
-    as_of: "2026-10-14"
+    as_of: "2026-11-19"
   base_year:
     value: "2011"
     source: https://github.com/simonvanlierde/ramascene-explorer
     as_of: "2026-10-14"
   first_load:
-    value: "0.98"
-    source: https://github.com/simonvanlierde/ramascene-explorer/blob/main/docs/page.md#first-load-size
-    as_of: "2026-10-26"
+    value: "1.10"
+    source: https://github.com/simonvanlierde/ramascene-explorer/blob/main/docs/architecture.md#first-load-size
+    as_of: "2026-11-19"
 layer: tools-and-apps
 threads:
   - footprints-and-flows

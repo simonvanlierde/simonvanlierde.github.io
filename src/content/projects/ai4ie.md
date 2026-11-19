@@ -8,9 +8,9 @@ category: minor
 order: 1
 figures:
   entries:
-    value: "75"
+    value: "138"
     source: https://github.com/simonvanlierde/awesome-ai4ie/blob/main/src/data/literature.yaml
-    as_of: "2026-10-19"
+    as_of: "2026-11-19"
 layer: tools-and-apps
 threads:
   - open-and-reproducible-ml

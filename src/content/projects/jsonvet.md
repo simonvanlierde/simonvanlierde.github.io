@@ -27,9 +27,9 @@ figures:
     source: https://github.com/simonvanlierde/jsonvet/pull/34
     as_of: "2026-10-13"
   speedup:
-    value: "2,201"
+    value: "1,965"
     source: https://github.com/simonvanlierde/jsonvet/blob/main/docs/design.md#speed
-    as_of: "2026-11-01"
+    as_of: "2026-11-19"
 layer: software
 threads:
   - built-to-scale-and-last
