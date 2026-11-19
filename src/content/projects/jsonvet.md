@@ -1,5 +1,6 @@
 ---
 title: jsonvet
+line: "A JSON and schema linter, rewritten for speed"
 description: "jsonvet began as my Rust rewrite of check-json5, Ben Mares's Python tool that checks JSON files for errors, and has grown well past it. It checks a large JSON5 file {speedup} times faster, and at release it agreed with the Python version in all {runs} side-by-side runs. It reads {dialects} JSON dialects and is on PyPI and crates.io."
 repo: https://github.com/simonvanlierde/jsonvet
 language: rust

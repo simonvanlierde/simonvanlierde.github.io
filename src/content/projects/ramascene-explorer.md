@@ -1,5 +1,6 @@
 ---
 title: ramascene-explorer
+line: "Follow a footprint across regions in the browser"
 description: "Pick a country and see where in the world its consumption causes greenhouse-gas emissions, jobs and metal-ore extraction, and how {runs} RaMa-Scene scenarios would have changed that in EXIOBASE's {base_year} economy. The page runs without a server and fetches about {first_load} MB to start. Brightway, pymrio and numpy give the same footprint for a test product."
 repo: https://github.com/simonvanlierde/ramascene-explorer
 language: javascript

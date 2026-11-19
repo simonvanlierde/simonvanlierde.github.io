@@ -1,5 +1,6 @@
 ---
 title: cv-ie-taxonomy
+line: "What computer vision can read from used products"
 description: "Reading a product's label with computer vision scores {repair} on repair photos but {recycler} at the recycler. My upcoming review paper rates what cameras can tell about used products, and on field photos no task reaches the top rating. This interactive page shows it on a desk fan that comes apart as you scroll."
 repo: https://github.com/simonvanlierde/cv-ie-taxonomy
 language: typescript

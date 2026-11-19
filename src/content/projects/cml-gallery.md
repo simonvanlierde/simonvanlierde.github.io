@@ -1,5 +1,6 @@
 ---
 title: cml-gallery
+line: "Gallery of the institute's demos"
 description: "a demo gallery of CML's research projects, one Markdown file per project, filtered in the browser."
 repo: https://github.com/CMLPlatform/cml-gallery
 language: javascript

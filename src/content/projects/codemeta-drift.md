@@ -1,5 +1,6 @@
 ---
 title: codemeta-drift
+line: "Checks CodeMeta's crosswalks against themselves"
 description: "CodeMeta, a standard for describing research software, disagrees with itself. This tool compares its list of fields, its examples and its {crosswalks} mappings to other formats. In the development version, every mapping still listed a field the standard had dropped. I also fixed a wrong mapping, the GitHub name row, in a merged CodeMeta pull request."
 repo: https://github.com/simonvanlierde/codemeta-drift
 language: python

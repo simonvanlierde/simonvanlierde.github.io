@@ -1,5 +1,6 @@
 ---
 title: R9lab
+line: "Open platform for recording what products are made of"
 description: "R9lab records what products are made of by taking them apart, component by component. Researchers and students collect parts, materials and photos in an open platform, with an API for using the records in other studies."
 repo: https://github.com/CMLPlatform/r9lab
 language: typescript

@@ -1,5 +1,6 @@
 ---
 title: monitoring
+line: "Shared observability for the institute's services"
 description: "A backup container once crash-looped {restarts} times over {hours} hours while every monitor read green. So I redesigned CML's shared monitoring: now a scheduled job that stops checking in raises an alarm. Logs, traces and metrics come in through OpenTelemetry and link up in Grafana, and R9lab sends to it today."
 repo: https://github.com/CMLPlatform/monitoring
 language: python

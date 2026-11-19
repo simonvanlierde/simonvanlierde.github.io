@@ -1,5 +1,6 @@
 ---
 title: project-templates
+line: "Templates that start a research repo with its checks in place"
 description: "I start new projects from these Copier templates for Python, TypeScript, Rust, Go and Docker. Each gets tests, CI and releases that need no stored keys, and copier update pulls in later template fixes."
 repo: https://github.com/simonvanlierde/project-templates
 language: shell

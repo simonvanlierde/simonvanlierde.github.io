@@ -1,5 +1,6 @@
 ---
 title: sourceledger
+line: "Stamps every fetched number with its source and hash"
 description: "Publishers sometimes revise a data file without saying so, and results built on it change. sourceledger, a Python library, stamps each row of a dataset with the download it came from (URL, time and SHA-256) and flags a source that has changed since. It writes Frictionless Data Packages and is on PyPI with a Zenodo DOI."
 repo: https://github.com/simonvanlierde/sourceledger
 language: python

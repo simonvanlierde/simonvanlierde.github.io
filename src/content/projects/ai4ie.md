@@ -1,5 +1,6 @@
 ---
 title: AI4IE hub
+line: "What AI already does in industrial ecology research"
 description: "a proposed resource hub for the AI for industrial ecology working group, with {entries} literature entries and in-browser demos."
 repo: https://github.com/simonvanlierde/awesome-ai4ie
 language: typescript
