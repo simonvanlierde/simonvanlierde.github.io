@@ -92,6 +92,8 @@ body:has(.sm) {
   color: var(--sm-ink);
 }
 .sm {
+  /* The phone sheet's collapsed height; the script reads it too. */
+  --sm-sheet-min: 116px;
   position: relative;
   font-family: "Hanken Grotesk", system-ui, sans-serif;
   font-size: 14px;
@@ -326,7 +328,7 @@ body:has(.sm) {
   font-size: 13px;
   margin-right: -6px;
 }
-.sm .ctrl [role="tablist"] {
+.sm .ctrl .setg {
   display: flex;
   gap: 18px;
 }
@@ -338,7 +340,7 @@ body:has(.sm) {
   border-bottom: 2px solid transparent;
   min-height: 32px;
 }
-.sm .ctrl button.set[aria-selected="true"] {
+.sm .ctrl button.set[aria-pressed="true"] {
   color: var(--sm-ink);
   border-bottom-color: var(--sm-ink);
   font-weight: 650;
@@ -481,13 +483,15 @@ body:has(.sm) {
   bottom: 10px;
 }
 /* The pinned card sticks to the viewport's bottom: room under the figure, and focus scrolls clear of the card. */
-@media (min-width: 1120px) and (max-height: 1100px) {
+@media (min-width: 1390px) and (max-height: 1100px) {
   .sm:has(.dock:not(.rest)) {
     margin-bottom: var(--h);
   }
 }
-.sm .node {
-  scroll-margin-bottom: calc(var(--h) + 24px);
+@media (min-width: 1390px) {
+  .sm .node {
+    scroll-margin-bottom: calc(var(--h) + 24px);
+  }
 }
 .sm .dockcol .dock {
   flex: 1 1 auto;
@@ -507,8 +511,6 @@ body:has(.sm) {
 }
 :root[data-theme="light"] .sm .dock:not(.rest) {
   border-radius: 0;
-  outline: 1px solid var(--sm-ink);
-  outline-offset: -5px;
   border-color: var(--sm-ink);
 }
 .sm .dock.sel {
@@ -731,12 +733,6 @@ body:has(.sm) {
   margin: 0 0 4px;
   font-size: 14px;
   line-height: 20px;
-}
-.sm .rest-l .rest-k {
-  display: none;
-  gap: 14px;
-  margin-top: 8px;
-  height: auto;
 }
 .sm .rest-l b {
   font-weight: 650;
@@ -1256,11 +1252,12 @@ html.boot * {
   .sm .dockin {
     height: var(--ch);
   }
-  .sm:has(.dock:not(.rest)) {
-    margin-bottom: var(--ch);
+  /* The card sits in the page flow under the spine and covers nothing. */
+  .sm .dockin:has(.dock:not(.rest)) {
+    position: static;
   }
-  .sm .node {
-    scroll-margin-bottom: calc(var(--ch) + 24px);
+  .sm:has(.dock:not(.rest)) {
+    margin-bottom: 0;
   }
   .sm .pers,
   .sm .foot,
@@ -1291,19 +1288,22 @@ html.boot * {
   .sm .ctrl .cl {
     display: none;
   }
-  .sm .ctrl [role="tablist"] {
+  .sm .ctrl .setg {
     gap: 12px;
   }
   .sm .chip {
     padding: 0 4px;
     gap: 4px;
   }
-  /* The glyph key goes into the rest dock, which nothing covers; the legend row is too long at this width. */
-  .sm #kkey {
-    display: none;
-  }
-  .sm .rest-l .rest-k {
-    display: flex;
+  /* The glyph key stands in the empty corner under the dataset rail: the card below it is in the page flow, so nothing covers it. */
+  .sm .kkey {
+    position: absolute;
+    left: 0;
+    top: calc(var(--ck) - 150px);
+    height: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
   }
   .sm .srch {
     left: 796px;
@@ -1454,7 +1454,7 @@ html.boot * {
     border-bottom: 3px solid transparent;
     margin-bottom: -1px;
   }
-  .sm #pctrl .set[aria-selected="true"] {
+  .sm #pctrl .set[aria-pressed="true"] {
     color: var(--sm-ink);
     font-weight: 650;
     border-bottom-color: var(--sm-ink);
@@ -1767,7 +1767,7 @@ html.boot * {
     border-top: 1px solid var(--sm-line);
     border-radius: 16px 16px 0 0;
     padding: 6px 16px 12px;
-    max-height: 116px;
+    max-height: var(--sm-sheet-min);
     overflow: hidden;
     transition: max-height 0.25s ease-out;
   }
@@ -1906,4 +1906,13 @@ html:not(.js) .sm .sheet[hidden] {
 .sm h1,
 .sm h2 {
   text-wrap: wrap;
+}
+/* The home page sets Hanken Grotesk and JetBrains Mono; its footer and skip link use them instead of loading three more faces. */
+html:has(.sm) .skip-link,
+html:has(.sm) .site-footer,
+html:has(.sm) .site-footer * {
+  font-family: "Hanken Grotesk", system-ui, sans-serif;
+}
+html:has(.sm) .site-footer__build a {
+  font-family: "JetBrains Mono", monospace;
 }

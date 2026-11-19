@@ -9,9 +9,17 @@ interface Props {
   jsonLd?: object;
   /** False on pages with no address of their own (the 404 page), so they claim no canonical URL. */
   canonical?: boolean;
+  /** Font files to preload; the home figure sets its own, so it does not fetch the others' faces first. */
+  preload?: string[];
 }
 
-const { title, description, jsonLd, canonical: hasCanonical = true } = Astro.props;
+const {
+  title,
+  description,
+  jsonLd,
+  canonical: hasCanonical = true,
+  preload = ["/fonts/schibsted-grotesk-latin-800.woff2", "/fonts/newsreader-latin-400-italic.woff2"],
+} = Astro.props;
 
 // Astro.site is set in astro.config.mjs (https://simonvanlierde.com).
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -47,8 +55,7 @@ const ogImageAlt =
     <meta name="theme-color" content="#263740" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
 
-    <link rel="preload" href="/fonts/schibsted-grotesk-latin-800.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/newsreader-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin />
+    {preload.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
 
     <script is:inline type="speculationrules">
       {"prerender":[{"where":{"href_matches":"/projects/*"},"eagerness":"moderate"}]}

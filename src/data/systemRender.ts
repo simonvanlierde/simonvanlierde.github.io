@@ -2,6 +2,7 @@
 // controls and the table twin. Astro prints these strings; the page script then only toggles classes,
 // so the figure, the pinned card and the table are all there with JavaScript off.
 import { card, dockHtml, esc, glyph, glyphPaths, restHtml, sheetHtml } from "./systemCards.ts";
+import { connectorPath } from "./systemConnector.ts";
 import { type Geometry, LP, PIT, wrapName } from "./systemLayout.ts";
 import { type Edge, type Model, plural, SET_NAMES, type SetId } from "./systemModel.ts";
 
@@ -24,14 +25,6 @@ const more = (m: Model, k: string, label: string) => {
 /** The nodes in keyboard order along the spine: each stage head, then its stations. */
 export const spineOrder = (m: Model) =>
   m.input.stages.flatMap((s) => [`s:${s.id}`, ...m.projectsOf(s.id).map((p) => `p:${p.id}`)]);
-
-/** Where the dock's thin connector runs from a pinned station down to the dock, in figure coordinates. */
-export function connector(g: Geometry, pin: string | null) {
-  if (pin?.[0] !== "p") return null;
-  const y = g.stY[pin.slice(2)];
-  const top = g.dock.top + 2;
-  return y > top - 10 ? null : { y, x: g.k.XS - 60, top };
-}
 
 export function renderSvg(m: Model, g: Geometry, pin: string | null, sfx = "") {
   const { XS, LBL, PORTX, XT, TX, CNT, DATE, XL, W, compact } = g.k;
@@ -81,7 +74,7 @@ export function renderSvg(m: Model, g: Geometry, pin: string | null, sfx = "") {
   for (const f of g.flows) {
     if (!f.rt) continue;
     agg.push(path("rb improves agg", f.rt, ""), ...f.br.map((e) => path("rb improves agg", e.ap, "")));
-    if (f.cn) agg.push(`<text class="an" x="${f.cn.x}" y="${f.cn.y + 4}">${f.cn.n}${f.cn.unit ? " PRs" : ""}</text>`);
+    if (f.cn) agg.push(`<text class="an" x="${f.cn.x}" y="${f.cn.y + 4}">${f.cn.n} PRs</text>`);
   }
   ground.push(...agg);
 
@@ -172,9 +165,9 @@ export function renderSvg(m: Model, g: Geometry, pin: string | null, sfx = "") {
     lib += `<g ${nodeAttrs(`l:${id}`, label)} data-y="${f1(ly)}"><rect class="hit" x="${XT - 12}" y="${ly - LP / 2}" width="${W - 28 - XT + 12}" height="${LP}"/><rect class="ring" x="${XT - 10}" y="${ly - LP / 2 + 1}" width="${W - 28 - XT + 8}" height="${LP - 2}" rx="5"/><rect class="cap-r" x="${XT - 3}" y="${f1(ly - ch / 2)}" width="6" height="${f1(ch)}" rx="3"/><text class="ln" x="${TX}" y="${ly + 5}">${esc(l.name)}</text><text class="rc" x="${CNT}" y="${ly + 4.5}">${n || "–"}</text>${DATE ? `<text class="rd" x="${DATE}" y="${ly + 4.5}">${latest ?? "–"}</text>` : ""}</g>`;
   }
 
-  const conn = connector(g, pin);
+  const conn = pin?.[0] === "p" ? connectorPath(XS, g.stY[pin.slice(2)], g.dock.top) : null;
   const labels = pin?.[0] === "p" ? (g.labels[pin.slice(2)] ?? []) : [];
-  return `<defs></defs><rect id="sm-ground${sfx}" width="${W}" height="${g.H}" fill="transparent"/><g id="gGlow${sfx}">${glow.join("")}</g><g id="gGround${sfx}">${ground.join("")}</g><g id="gCase${sfx}">${casing.join("")}</g><g id="gLit${sfx}">${lit.join("")}</g><g id="gLab${sfx}">${labels.map((q) => `<text class="ll" x="${q.x}" y="${q.y}">${q.kind} ${q.n}</text>`).join("")}</g><g id="gSpine${sfx}">${spine.join("")}</g><g id="gLanes${sfx}">${lanes}</g><g id="gConn${sfx}">${conn ? `<path d="M${XS - 16} ${conn.y}H${conn.x}V${conn.top}" class="conn"/><circle cx="${conn.x}" cy="${conn.top}" r="3" class="cdot"/>` : ""}</g><g id="gNodes${sfx}">${nodes.join("")}</g><g id="gLibCol${sfx}">${lib}</g>`;
+  return `<defs></defs><rect id="sm-ground${sfx}" width="${W}" height="${g.H}" fill="transparent"/><g id="gGlow${sfx}">${glow.join("")}</g><g id="gGround${sfx}">${ground.join("")}</g><g id="gCase${sfx}">${casing.join("")}</g><g id="gLit${sfx}">${lit.join("")}</g><g id="gLab${sfx}">${labels.map((q) => `<text class="ll" x="${q.x}" y="${q.y}">${q.kind} ${q.n}</text>`).join("")}</g><g id="gSpine${sfx}">${spine.join("")}</g><g id="gLanes${sfx}">${lanes}</g><g id="gConn${sfx}">${conn ? `<path d="${conn.d}" class="conn"/><circle cx="${conn.x}" cy="${conn.top}" r="3" class="cdot"/>` : ""}</g><g id="gNodes${sfx}">${nodes.join("")}</g><g id="gLibCol${sfx}">${lib}</g>`;
 }
 
 /** What the figure's text equivalent says to a screen reader, before the table. */
@@ -204,7 +197,7 @@ export function controls(m: Model, pin: string | null, phone = false) {
   const tabs = m.shown
     .map(
       (s) =>
-        `<button type="button" role="tab" class="set" data-set="${s}" aria-selected="${s === "relation"}" tabindex="${s === "relation" ? 0 : -1}">${SET_NAMES[s]}</button>`,
+        `<button type="button" class="set" data-set="${s}" aria-pressed="${s === "relation"}">${SET_NAMES[s]}</button>`,
     )
     .join("");
   const chips = m.shown
@@ -217,8 +210,8 @@ export function controls(m: Model, pin: string | null, phone = false) {
     )
     .join("");
   return phone
-    ? `<div class="sets" role="tablist" aria-label="Route sets">${tabs}</div>${chips}`
-    : `<span class="cl">Routes</span><div role="tablist" aria-label="Route sets">${tabs}</div><i></i>${chips}`;
+    ? `<div class="sets" role="group" aria-label="Route sets">${tabs}</div>${chips}`
+    : `<span class="cl">Routes</span><div class="setg" role="group" aria-label="Route sets">${tabs}</div><i></i>${chips}`;
 }
 /** The same data as tables: projects, libraries, datasets. */
 export function twin(m: Model) {
@@ -255,6 +248,12 @@ export function twin(m: Model) {
           (e) => m.nameOf(e.dst) ?? "",
         ),
       ),
+      esc(
+        names(
+          es.filter((e) => e.pp),
+          (e) => m.nameOf(e.dst) ?? "",
+        ),
+      ),
     ];
   });
   const lb = m.input.libs.map((l) => {
@@ -267,7 +266,7 @@ export function twin(m: Model) {
       String(l.prs.filter((x) => !x.via).length),
       esc(
         names(
-          m.E.filter((e) => e.dst === `l:${l.id}` && e.src[0] === "p"),
+          m.E.filter((e) => e.dst === `l:${l.id}` && (e.src[0] === "p" || e.src[0] === "s")),
           (e) => `${m.nameOf(e.src)} ${e.kind === "checks" ? "checks" : `improves ${e.n}`}`,
         ),
       ),
@@ -279,8 +278,16 @@ export function twin(m: Model) {
     esc(m.P.get(d.proj)?.name ?? ""),
   ]);
   return (
-    t("Projects", ["Project", "Stage", "Contribution", "Latest release", "Checks", "Improves (PRs)", "Datasets"], pr) +
-    t("Libraries", ["Library", "Family", "Merged PRs", "Last merged", "PRs with no project", "Projects"], lb) +
+    t(
+      "Projects",
+      ["Project", "Stage", "Contribution", "Latest release", "Checks", "Improves (PRs)", "Datasets", "Reads projects"],
+      pr,
+    ) +
+    t(
+      "Libraries",
+      ["Library", "Family", "Merged PRs", "Last merged", "PRs with no project", "Projects and stages"],
+      lb,
+    ) +
     t("Datasets", ["Dataset", "Role", "Project"], ds)
   );
 }
@@ -291,20 +298,7 @@ export function renderPhone(m: Model, pin: string | null) {
   const { nS, nc } = m.litOf(pin);
   const via =
     pin?.[0] === "p" ? pin : pin?.[0] === "l" ? (E.find((e) => e.dst === pin && e.src[0] === "p")?.src ?? null) : null;
-  const openStage = (s: string) => {
-    if (!pin) return false;
-    const st =
-      pin[0] === "p"
-        ? m.P.get(pin.slice(2))?.stage
-        : pin[0] === "s"
-          ? pin.slice(2)
-          : pin[0] === "d"
-            ? m.DS.get(pin.slice(2))?.stage
-            : via
-              ? m.P.get(via.slice(2))?.stage
-              : undefined;
-    return st === s;
-  };
+  const openStage = (s: string) => !!pin && m.stageOf(pin[0] === "l" && via ? via : pin) === s;
   const cell = (id: string, rel: string, n: number) => {
     const l = L.get(id);
     const latest = l?.prs.at(-1)?.d;

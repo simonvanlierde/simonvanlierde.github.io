@@ -2,7 +2,7 @@
 // The home figure, drawn at build time: the SVG, the pinned card and the table twin are in the HTML,
 // so they show with JavaScript off. src/scripts/systemMap.ts adds selection, routes, search and the keyboard.
 import "../styles/system.css";
-import { card, dockHtml, kindKey, sheetHtml } from "../data/systemCards.ts";
+import { card, dockHtml, kindKey, restHtml, sheetHtml } from "../data/systemCards.ts";
 import type { Geometry } from "../data/systemLayout.ts";
 import type { Model } from "../data/systemModel.ts";
 import { controls, renderPhone, renderSvg, summary, twin } from "../data/systemRender.ts";
@@ -15,7 +15,7 @@ interface Props {
 }
 const { model, geo, geoC, sentence } = Astro.props;
 const pin = model.defaultPin;
-const c = card(model, pin);
+const c = pin ? card(model, pin) : null;
 const H = geo.H;
 // The dock's box differs between the full and the compact frame; the stylesheet picks one.
 const dockVars = `--t:${geo.dock.top}px;--h:${geo.dock.height}px;--w:${geo.dock.width}px;--ct:${geoC.dock.top}px;--ch:${geoC.dock.height}px;--cw:${geoC.dock.width}px`;
@@ -29,8 +29,8 @@ const nav = [
 const data = {
   input: model.input,
   pin,
-  full: { labels: geo.labels, dockTop: geo.dock.top },
-  compact: { labels: geoC.labels, dockTop: geoC.dock.top },
+  full: { labels: geo.labels, dockTop: geo.dock.top, k: geo.k },
+  compact: { labels: geoC.labels, dockTop: geoC.dock.top, k: geoC.k },
 };
 const figs = [
   { id: "svg-f", cls: "fig f-full", g: geo, sfx: "-f" },
@@ -71,7 +71,7 @@ const q = "Search stages, projects, libraries, datasets";
     <h1 class="sentence" id="sent">{sentence}</h1>
     <div class="ctrlrow">
       <div class="ctrl js-only" id="ctrl" set:html={controls(model, pin)} />
-      <div class="kkey" id="kkey" aria-label="Contribution key" set:html={kindKey(model)} />
+      <div class="kkey" id="kkey" style={`--ck:${geoC.dock.top - 124}px`} aria-label="Contribution key" set:html={kindKey(model)} />
     </div>
     <div class="srch js-only">
       <input id="q" type="search" placeholder={q} aria-label="Search stages, projects, libraries and datasets" autocomplete="off" spellcheck="false" />
@@ -94,13 +94,13 @@ const q = "Search stages, projects, libraries, datasets";
     ))}
     <div class="dockcol" id="dockcol">
       <div class="dockin">
-        <section class="dock sel" id="dock" aria-label="Selected item">
-          <div class="dockbody" id="dockbody" set:html={dockHtml(model, c)} />
+        <section class={`dock ${c ? "sel" : "rest"}`} id="dock" aria-label="Selected item">
+          <div class="dockbody" id="dockbody" set:html={c ? dockHtml(model, c) : restHtml(model)} />
           <button type="button" class="x js-only" aria-label="Clear selection">
             <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="var(--sm-dim)" stroke-width="2" stroke-linecap="round"></path></svg>
           </button>
         </section>
-        <p class="cap" id="cap">{c.cap}</p>
+        <p class="cap" id="cap">{c?.cap ?? ""}</p>
       </div>
     </div>
     <a class="pers" id="pers" href="/projects/" style={`--t:${geo.libBottom + 22}px;--c:${geoC.libBottom + 22}px`}>{personal}</a>
@@ -132,11 +132,11 @@ const q = "Search stages, projects, libraries, datasets";
     <p class="foot ph" id="pfoot">{model.countLine}</p>
     <section class="sheet" id="sheet" aria-label="Selected item" hidden>
       <div class="sh-top">
-        <h2>{c.title}<small>{c.sub}</small></h2>
+        <h2>{c?.title}<small>{c?.sub}</small></h2>
         <button type="button" class="more js-only" aria-expanded="false" aria-label="Show more"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12l5-5 5 5" stroke="var(--sm-dim)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
         <button type="button" class="cls js-only" aria-label="Clear selection"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="var(--sm-dim)" stroke-width="2" stroke-linecap="round"></path></svg></button>
       </div>
-      <div id="sheetbody" set:html={sheetHtml(model, c)} />
+      <div id="sheetbody" set:html={c ? sheetHtml(model, c) : ""} />
     </section>
   </div>
 

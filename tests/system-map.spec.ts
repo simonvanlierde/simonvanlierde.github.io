@@ -30,26 +30,21 @@ async function cardOverflows(page: Page) {
   });
 }
 
-/** Pins the last station on the spine and the lowest library row, as a visitor would: from the rest state, scrolling to reach it. */
-async function pinnedStaysClear(page: Page, key: "p" | "l") {
-  await page.goto("/#sel=none");
-  const k = await page.evaluate((kind) => {
-    const ns = [...document.querySelectorAll<SVGElement>(`svg.fig .node[data-k^="${kind}:"]`)];
-    return ns.sort((a, b) => Number(b.dataset.y) - Number(a.dataset.y))[0].dataset.k as string;
-  }, key);
-  const el = page.locator(`svg.fig [data-k="${k}"]`);
+/** Pins one item from the rest state, as a visitor would, and says whether its box is in the viewport and clear of the card. */
+async function pinnedClear(page: Page, key: string) {
+  const el = page.locator(`svg.fig [data-k="${key}"]`);
   await el.scrollIntoViewIfNeeded();
   await el.click();
-  await page.waitForTimeout(900); // the smooth scroll
-  const [box, dock] = await Promise.all([el.boundingBox(), page.locator(".dockin").boundingBox()]);
-  const vh = page.viewportSize()?.height ?? 0;
-  expect(box?.y).toBeGreaterThanOrEqual(0);
-  expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(vh);
-  const clear =
-    (box?.x ?? 0) + (box?.width ?? 0) <= (dock?.x ?? 0) ||
-    (box?.x ?? 0) >= (dock?.x ?? 0) + (dock?.width ?? 0) ||
-    (box?.y ?? 0) + (box?.height ?? 0) <= (dock?.y ?? 0);
-  expect(clear, `${k} sits under the card`).toBe(true);
+  await expect(page.locator("#dock.rest")).toHaveCount(0);
+  const clear = () =>
+    page.evaluate((k) => {
+      const box = document.querySelector(`svg.fig [data-k="${k}"]`)?.getBoundingClientRect() as DOMRect;
+      const dock = (document.querySelector(".dockin") as HTMLElement).getBoundingClientRect();
+      const apart =
+        box.right <= dock.left || box.left >= dock.right || box.bottom <= dock.top || box.top >= dock.bottom;
+      return apart && box.top >= 0 && box.bottom <= innerHeight;
+    }, key);
+  await expect.poll(clear, { message: `${key} is in view and clear of the card` }).toBe(true);
 }
 
 test.describe("desktop", () => {
@@ -70,31 +65,103 @@ test.describe("desktop", () => {
     await expect(page.locator("#dockbody .dk-l time").first()).toHaveText(/^\d{4}-\d{2}-\d{2}$/);
   });
 
-  test("the selection lives in the hash: reload and Back restore it", async ({ page }) => {
-    await page.goto("/#p=sourceledger");
+  test("the selection lives in the hash: reload restores it, and Back leaves the whole selection", async ({ page }) => {
+    await page.goto("/#sel=none");
+    await node(page, "p:sourceledger").click();
     await expect(dockTitle(page)).toHaveText("sourceledger");
     await page.reload();
     await expect(dockTitle(page)).toHaveText("sourceledger");
-    await node(page, "p:citesync").click();
+    for (const k of ["p:citesync", "p:jsonvet", "l:SALib/SALib"]) await node(page, k).click();
+    await expect(page).toHaveURL(/#l=SALib/);
+    await page.goBack();
+    await expect(page).toHaveURL(/#sel=none/);
+    await expect(page.locator("#dock.rest")).toBeVisible();
+    await page.goForward();
+    await expect(dockTitle(page)).toHaveText("SALib");
+  });
+
+  test("going Back to an earlier pin puts the one tab stop on it", async ({ page }) => {
+    await page.goto("/#p=sourceledger");
+    await page.goto("/#p=citesync");
     await expect(dockTitle(page)).toHaveText("citesync");
-    await expect(page).toHaveURL(/#p=citesync/);
     await page.goBack();
     await expect(dockTitle(page)).toHaveText("sourceledger");
-    await page.goForward();
+    await expect(node(page, "p:sourceledger")).toHaveAttribute("tabindex", "0");
+    await expect(node(page, "p:citesync")).toHaveAttribute("tabindex", "-1");
+  });
+
+  test("the card's close button clears the selection and the hash, and the focus returns to the station", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.locator("#dock .x").click();
+    await expect(page).toHaveURL(/#sel=none/);
+    await expect(page.locator("#dock.rest")).toBeVisible();
+    await expect(node(page, "p:brightway-benchmarks")).toBeFocused();
+  });
+
+  test("moving the mouse over the figure leaves the focus on a card link", async ({ page }) => {
+    await page.goto("/");
+    const link = page.getByRole("link", { name: "Read the story" });
+    await link.focus();
+    for (const [x, y] of [
+      [600, 300],
+      [1100, 300],
+      [470, 380],
+    ])
+      await page.mouse.move(x, y);
+    await expect(link).toBeFocused();
+  });
+
+  test("Right on a station with no libraries says so in the live region", async ({ page }) => {
+    await page.goto("/#sel=none");
+    await node(page, "p:io-notebook").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator("#live")).toHaveText("No libraries from io-notebook");
+  });
+
+  test("a key with Ctrl held does not clear the selection", async ({ page }) => {
+    await page.goto("/#p=citesync");
+    await page.keyboard.press("Control+Escape");
     await expect(dockTitle(page)).toHaveText("citesync");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#dock.rest")).toBeVisible();
+  });
+
+  test("paper mode draws a pinned card with one rule", async ({ page }) => {
+    await page.goto("/#p=jsonvet&mode=paper");
+    await expect(page.locator("#dock")).toHaveCSS("outline-style", "none");
+    await expect(page.locator("#dock")).toHaveCSS("border-top-width", "1px");
+  });
+
+  test("opening with no selection shows the rest line, not the default card", async ({ page }) => {
+    await page.goto("/#sel=none");
+    await expect(page.locator("#dockbody .rest-l")).toContainText("merged PRs");
+    await expect(page.locator("#dockbody h2")).toHaveCount(0);
+  });
+
+  test("every trunk count at rest carries its unit", async ({ page }) => {
+    await page.goto("/#sel=none");
+    const counts = await page.locator("svg.fig text.an").allTextContents();
+    expect(counts.length).toBeGreaterThan(0);
+    for (const c of counts) expect(c).toMatch(/^\d+ PRs$/);
   });
 
   test("a route set pins a route, and the set is in the hash", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("tab", { name: "Contribution" }).click();
+    await page.getByRole("button", { name: "Contribution", exact: true }).click();
     await page
       .getByRole("button", { name: /Performance/ })
       .first()
       .click();
     await expect(page).toHaveURL(/set=kind/);
+    await expect(page.getByRole("button", { name: "Contribution", exact: true })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     await expect(dockTitle(page)).toHaveText("Performance work");
-    await expect(page.getByRole("tab", { name: "Family" })).toHaveCount(0);
-    await expect(page.getByRole("tab", { name: "Theme" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Family", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Theme", exact: true })).toHaveCount(0);
   });
 
   test("keyboard: Tab in, arrows along the spine, Right to a library, Home and End, Enter pins", async ({ page }) => {
@@ -197,8 +264,8 @@ test.describe("desktop", () => {
     });
     await page.goto("/");
     await node(page, "p:jsonvet").click();
-    await page.getByRole("tab", { name: "Stack" }).click();
-    await page.waitForTimeout(300);
+    await page.getByRole("button", { name: "Stack", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Stack", exact: true })).toHaveAttribute("aria-pressed", "true");
     expect(errors).toEqual([]);
     expect(foreign).toEqual([]);
   });
@@ -236,31 +303,24 @@ for (const [width, height] of [
       expect(clash).toEqual([]);
     });
 
-    test("the pinned card is fully inside the viewport, also for a library and after scrolling", async ({ page }) => {
-      await page.goto("/");
-      const inside = async () => {
-        const box = await page.locator("#dock").boundingBox();
-        expect(box?.y).toBeGreaterThanOrEqual(0);
-        expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(height);
-      };
-      await expect(page.locator("#dockbody h2")).toHaveText("brightway-benchmarks");
-      await inside();
-      await page.locator('svg.fig [data-k="l:oie-mines-paristech/lca_algebraic"]').click();
-      await expect(page.locator("#dockbody h2")).toHaveText("lca_algebraic");
-      await inside();
-      await page.mouse.wheel(0, 300);
-      await page.waitForTimeout(150);
-      await inside();
-    });
-
     test("every card holds its text and buttons", async ({ page }) => {
       await page.goto("/");
       expect(await cardOverflows(page)).toEqual([]);
     });
 
-    test("pinning the last station and the last library row brings it clear of the card", async ({ page }) => {
-      await pinnedStaysClear(page, "p");
-      await pinnedStaysClear(page, "l");
+    test("every station and the first and last library row stay in view and clear of the card when pinned", async ({
+      page,
+    }) => {
+      await page.goto("/#sel=none");
+      const keys = await page.evaluate(() => {
+        const ns = [...document.querySelectorAll<SVGElement>("svg.fig .node")];
+        const ys = (p: string) =>
+          ns.filter((n) => n.dataset.k?.startsWith(p)).sort((a, b) => Number(a.dataset.y) - Number(b.dataset.y));
+        const libs = ys("l:");
+        return [...ys("p:"), libs[0], libs[libs.length - 1]].map((n) => n.dataset.k as string);
+      });
+      expect(keys.filter((k) => k.startsWith("p:"))).toHaveLength(15);
+      for (const k of keys) await pinnedClear(page, k);
     });
 
     test("resizing across a breakpoint keeps the page, the selection and the scroll", async ({ page }) => {
@@ -341,6 +401,20 @@ test.describe("phone", () => {
     await page.goBack();
     await expect(page.locator("#sheet")).toBeHidden();
   });
+
+  test("Back from an expanded library sheet does not bring an expanded sheet back", async ({ page }) => {
+    await page.goto("/#p=citesync");
+    await page.locator("#sheet .cls").click();
+    await page.locator('#acc .pb[data-k="p:citesync"]').tap();
+    await page.locator("#acc .loop:not([hidden]) .lb").first().tap();
+    await page.locator("#sheet .more").tap();
+    await expect(page.locator("#sheet.open")).toBeVisible();
+    await page.goBack();
+    await expect(page.locator("#sheet")).toBeHidden();
+    await page.goForward();
+    await expect(page.locator("#sheet")).toBeVisible();
+    await expect(page.locator("#sheet.open")).toHaveCount(0);
+  });
 });
 
 test.describe("transition to a project page", () => {
@@ -352,11 +426,11 @@ test.describe("transition to a project page", () => {
     await expect(page).toHaveURL(/\/projects\/jsonvet\/$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("jsonvet");
     await expect(page.locator(".locator")).toBeVisible();
-    await page.waitForTimeout(600);
-    const left = await page.evaluate(
-      () => [...document.querySelectorAll<HTMLElement>("*")].filter((e) => e.style.viewTransitionName).length,
-    );
-    expect(left).toBe(0);
+    const named = () =>
+      page.evaluate(
+        () => [...document.querySelectorAll<HTMLElement>("*")].filter((e) => e.style.viewTransitionName).length,
+      );
+    await expect.poll(named).toBe(0);
     expect(await page.evaluate(() => document.querySelectorAll(".sm-standin").length)).toBe(0);
   });
 

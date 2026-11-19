@@ -236,9 +236,25 @@ export function buildModel(input: MapInput) {
       ? ` ${input.outside.prs} more, in ${plural(input.outside.libs, "library", "libraries")} outside the stages, are not drawn.`
       : "");
 
-  const defaultPin = P.has("brightway-benchmarks")
+  const busiest = [...input.projects].sort(
+    (a, b) => E.filter((e) => e.src === `p:${b.id}`).length - E.filter((e) => e.src === `p:${a.id}`).length,
+  )[0];
+  /** The station pinned on load; null when the figure has no project. */
+  const defaultPin: string | null = P.has("brightway-benchmarks")
     ? "p:brightway-benchmarks"
-    : `p:${[...input.projects].sort((a, b) => E.filter((e) => e.src === `p:${b.id}`).length - E.filter((e) => e.src === `p:${a.id}`).length)[0]?.id}`;
+    : busiest
+      ? `p:${busiest.id}`
+      : null;
+
+  /** The stage a station, stage or dataset key belongs to. */
+  const stageOf = (k: string) =>
+    k[0] === "p"
+      ? P.get(k.slice(2))?.stage
+      : k[0] === "s"
+        ? k.slice(2)
+        : k[0] === "d"
+          ? DS.get(k.slice(2))?.stage
+          : undefined;
 
   const nameOf = (k: string) =>
     k[0] === "p"
@@ -320,6 +336,7 @@ export function buildModel(input: MapInput) {
     countLine,
     defaultPin,
     nameOf,
+    stageOf,
     litOf,
     edgeColor,
     projectsOf,

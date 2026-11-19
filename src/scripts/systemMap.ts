@@ -2,15 +2,18 @@
 // toggles classes for hover, pin, route sets and search, keeps the selection in the URL hash, and
 // runs the keyboard. The model is rebuilt from the same data the build used.
 import { card, dockHtml, esc, restHtml, sheetHtml } from "../data/systemCards.ts";
+import { connectorPath } from "../data/systemConnector.ts";
 import { buildModel, type MapInput, type SetId } from "../data/systemModel.ts";
 
 interface Data {
   input: MapInput;
-  pin: string;
+  pin: string | null;
   full: Frame;
   compact: Frame;
 }
 interface Frame {
+  /** The frame's x positions: spine, ports, library column and dataset rail. */
+  k: { XS: number; PORTX: number; XT: number; XL: number };
   labels: Record<string, { kind: string; n: number; x: number; y: number }[]>;
   dockTop: number;
 }
@@ -38,7 +41,7 @@ function init() {
   const live = $("#live");
   const state = {
     set: "relation" as SetId,
-    pin: D.pin as string | null,
+    pin: D.pin,
     hov: null as string | null,
     prev: null as string | null,
     q: "",
@@ -143,7 +146,7 @@ function init() {
     const g = gid("gLab");
     g.replaceChildren();
     const k = act();
-    if (!k || k[0] !== "p") return;
+    if (k?.[0] !== "p") return;
     for (const q of frame.labels[k.slice(2)] ?? [])
       g.appendChild(mk("text", { class: "ll", x: q.x, y: q.y }, `${q.kind} ${q.n}`));
   }
@@ -151,12 +154,11 @@ function init() {
     const g = gid("gConn");
     g.replaceChildren();
     const k = state.pin;
-    if (!k || k[0] !== "p") return;
-    const y = +(nodeEl.get(k)?.dataset.y ?? 0);
-    const top = frame.dockTop + 2;
-    if (y > top - 10) return;
-    g.appendChild(mk("path", { d: `M454 ${y}H410V${top}`, class: "conn" }));
-    g.appendChild(mk("circle", { cx: 410, cy: top, r: 3, class: "cdot" }));
+    if (k?.[0] !== "p") return;
+    const c = connectorPath(frame.k.XS, +(nodeEl.get(k)?.dataset.y ?? 0), frame.dockTop);
+    if (!c) return;
+    g.appendChild(mk("path", { d: c.d, class: "conn" }));
+    g.appendChild(mk("circle", { cx: c.x, cy: c.top, r: 3, class: "cdot" }));
   }
   function announce() {
     const k = state.pin;
@@ -202,16 +204,22 @@ function init() {
   function setCap(t: string) {
     $("#cap").textContent = t;
   }
+  // The body is rewritten only when its card changes: a hover must not destroy the focus on a dock link.
+  let dockSig = D.pin ?? ""; // the page was drawn with the default pin's card (or the rest line when there is none)
   function renderDock() {
     const dock = $("#dock");
     const body = $("#dockbody");
     const k = state.pin ?? state.prev;
+    const sig = noMatch ? `none|${state.q}` : (k ?? "");
+    const same = sig === dockSig;
+    dockSig = sig;
     dock.classList.toggle("prev", !state.pin && !!state.prev);
     dock.classList.toggle("sel", !!k && !noMatch);
     dock.classList.toggle("pinned", !!state.pin && !noMatch);
     if (noMatch) {
       dock.classList.remove("rest");
       setCap("Highlighted: nothing matches the search.");
+      if (same) return;
       const sg = suggest();
       body.innerHTML = `<div class="rest-l" role="status">${noMatchHtml(sg, "d")}</div>`;
       $(".clr", body).onclick = () => {
@@ -229,12 +237,12 @@ function init() {
     dock.classList.toggle("rest", !k);
     if (!k) {
       setCap("");
-      body.innerHTML = restHtml(M);
+      if (!same) body.innerHTML = restHtml(M);
       return;
     }
     const c = card(M, k);
     setCap(c.cap);
-    body.innerHTML = dockHtml(M, c);
+    if (!same) body.innerHTML = dockHtml(M, c);
   }
 
   // ---------- URL hash: selection, route set and colour mode ----------
@@ -294,7 +302,8 @@ function init() {
       const r = M.routes.get(k.slice(2));
       if (r && r.set !== state.set) setSet(r.set, true);
     }
-    if (!o.fromPop && k !== prev) history.pushState(null, "", hashFor());
+    // One entry for the whole selection: Back leaves it instead of stepping through every pin.
+    if (!o.fromPop && k !== prev) history[prev ? "replaceState" : "pushState"](null, "", hashFor());
     if (k && nodeEl.has(k)) rover = k;
     if (k) phoneOpenFor(k);
     refresh();
@@ -312,6 +321,18 @@ function init() {
   function reveal(k: string) {
     if (phone() || !nodeEl.has(k)) return;
     const dock = $(".dockin").getBoundingClientRect();
+    const smooth = matchMedia("(prefers-reduced-motion: no-preference)").matches ? "smooth" : "auto";
+    if (compactMQ.matches) {
+      // The card sits in the page flow under the spine: show it whole when the item stays in view, else the item wins.
+      const n = (nodeEl.get(k) as HTMLElement).getBoundingClientRect();
+      const view = innerHeight - 8;
+      const hi = n.top - 8;
+      const lo =
+        Math.max(dock.bottom, n.bottom) - view <= hi ? Math.max(dock.bottom, n.bottom) - view : n.bottom - view;
+      const d = Math.min(Math.max(0, lo), hi);
+      if (Math.abs(d) > 1) scrollBy({ top: d, behavior: smooth });
+      return;
+    }
     // Only what stands over the card's columns can be covered by it.
     const floor = (r: DOMRect) =>
       r.right > dock.left && r.left < dock.right ? Math.min(dock.top, innerHeight) - 16 : innerHeight - 8;
@@ -323,8 +344,7 @@ function init() {
     let { lo, hi } = span(M.litOf(k).nS);
     if (lo > hi) ({ lo, hi } = span([k]));
     const d = Math.min(Math.max(0, lo), hi);
-    if (Math.abs(d) > 1)
-      scrollBy({ top: d, behavior: matchMedia("(prefers-reduced-motion: no-preference)").matches ? "smooth" : "auto" });
+    if (Math.abs(d) > 1) scrollBy({ top: d, behavior: smooth });
   }
   const togglePin = (k: string) => setPin(state.pin === k ? null : k);
   let prevTimer: ReturnType<typeof setTimeout> | undefined;
@@ -349,8 +369,7 @@ function init() {
     for (const g of $$("[data-lane-set]", svg)) g.classList.toggle("off", g.dataset.laneSet !== s);
     for (const g of $$("[data-chips]")) g.classList.toggle("off", g.dataset.chips !== s);
     for (const b of $$("[data-set]")) {
-      b.setAttribute("aria-selected", String(b.dataset.set === s));
-      b.setAttribute("tabindex", b.dataset.set === s ? "0" : "-1");
+      b.setAttribute("aria-pressed", String(b.dataset.set === s));
     }
     $("#kkey").hidden = s === "kind";
     if (!silent) {
@@ -387,9 +406,14 @@ function init() {
   function hint(msg: string, k: string) {
     hintEl.textContent = msg;
     hintEl.hidden = false;
-    live.textContent = msg;
+    // Cleared first, so the same message said twice is announced twice.
+    live.textContent = "";
+    setTimeout(() => {
+      live.textContent = msg;
+    }, 40);
     const y = +(nodeEl.get(k)?.dataset.y ?? 0);
-    const x = k[0] === "l" ? 1074 - hintEl.offsetWidth - 18 : k[0] === "d" ? 118 + 24 : 732 + 28;
+    const { XT, XL, PORTX } = frame.k;
+    const x = k[0] === "l" ? XT - hintEl.offsetWidth - 18 : k[0] === "d" ? Math.max(8, XL - 232) : PORTX + 28;
     hintEl.style.left = `${x}px`;
     hintEl.style.top = `${y - 12}px`;
     clearTimeout(hintT);
@@ -434,7 +458,7 @@ function init() {
         if (t[0]) {
           next = t[0];
           state.from = k;
-        } else msg = `${nameOf(k)} has no lines to libraries`;
+        } else msg = `No libraries from ${nameOf(k)}`;
       } else if (k[0] === "d") next = `p:${DS.get(k.slice(2))?.proj}`;
       else msg = "Libraries are the last column";
     } else if (ev.key === "ArrowLeft") {
@@ -447,7 +471,7 @@ function init() {
         if (!next) msg = "No station reaches this library";
       } else if (k[0] === "p") {
         next = E.filter((e) => e.src === k && e.ds).map((e) => e.dst)[0];
-        if (!next) msg = `${nameOf(k)} has no datasets`;
+        if (!next) msg = `No datasets for ${nameOf(k)}`;
       } else msg = k[0] === "d" ? "Datasets are the first column" : "Stages have nothing further left";
     }
     const target = next && nodeEl.get(next);
@@ -458,7 +482,9 @@ function init() {
     } else if (!next) hint(msg, k);
   });
   const inInput = (t: EventTarget | null) => !!(t as Element)?.matches?.("input,textarea");
+  const isSearch = (t: EventTarget | null) => (t as Element)?.id === "q" || (t as Element)?.id === "pq";
   document.addEventListener("keydown", (ev) => {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || (inInput(ev.target) && !isSearch(ev.target))) return;
     if (ev.key === "/" && !inInput(ev.target) && !phone()) {
       ev.preventDefault();
       $<HTMLInputElement>("#q").focus();
@@ -581,30 +607,11 @@ function init() {
   document.addEventListener("pointerout", (ev) => {
     if ((ev.target as Element).closest?.(".chip[data-r]") && !phone()) setHov(null);
   });
-  document.addEventListener("keydown", (ev) => {
-    const t = (ev.target as Element).closest?.("[role=tablist]");
-    if (!t || (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft")) return;
-    const bs = $$("[data-set]", t);
-    const i = bs.findIndex((b) => b.dataset.set === state.set);
-    const nb = bs[(i + (ev.key === "ArrowRight" ? 1 : bs.length - 1)) % bs.length];
-    setSet(nb.dataset.set as SetId);
-    $$(`[data-set="${nb.dataset.set}"]`)
-      .find((b) => b.offsetParent)
-      ?.focus();
-  });
-
   // ---------- phone: stages as an accordion, the station's libraries in two outlined groups ----------
   const openG = new Set($$(".gh[aria-expanded=true]").map((b) => (b.dataset.k as string).slice(2)));
   let via: string | null = state.pin?.[0] === "p" ? state.pin : null;
   function phoneOpenFor(k: string) {
-    const stageOf = (key: string) =>
-      key[0] === "p"
-        ? P.get(key.slice(2))?.stage
-        : key[0] === "s"
-          ? key.slice(2)
-          : key[0] === "d"
-            ? DS.get(key.slice(2))?.stage
-            : undefined;
+    const { stageOf } = M;
     if (k[0] === "p") {
       via = k;
       openG.add(stageOf(k) as string);
@@ -660,6 +667,7 @@ function init() {
       document.documentElement.style.removeProperty("--sm-sheet-h");
       return;
     }
+    const sheetMin = Number.parseFloat(getComputedStyle(root).getPropertyValue("--sm-sheet-min"));
     const c = card(M, k);
     sheet.hidden = false;
     $("h2", sheet).innerHTML = `${esc(c.title)}<small>${esc(c.sub)}</small>`;
@@ -669,12 +677,13 @@ function init() {
     more.setAttribute("aria-expanded", String(sheetOpen));
     more.setAttribute("aria-label", sheetOpen ? "Show less" : "Show more");
     $("svg", more).style.transform = `rotate(${sheetOpen ? 180 : 0}deg)`;
-    document.documentElement.style.setProperty("--sm-sheet-h", `${sheetOpen ? 116 : sheet.offsetHeight}px`);
+    document.documentElement.style.setProperty("--sm-sheet-h", `${sheetOpen ? sheetMin : sheet.offsetHeight}px`);
     const el = $(`#acc [data-k="${CSS.escape(k)}"]`);
-    if (!sheetOpen && el && el.getBoundingClientRect().bottom > innerHeight - 116)
+    if (!sheetOpen && el && el.getBoundingClientRect().bottom > innerHeight - sheetMin)
       el.scrollIntoView({ block: "nearest" });
   }
   $(".cls", sheet).addEventListener("click", () => setPin(null));
+  $("#dock .x").addEventListener("click", () => setPin(null, { refocus: true }));
   $(".more", sheet).addEventListener("click", () => {
     sheetOpen = !sheetOpen;
     renderSheet();
@@ -726,7 +735,9 @@ function init() {
     state.pin = h.empty ? D.pin : h.pin;
     state.hov = null;
     state.prev = null;
+    sheetOpen = false;
     if (state.pin) phoneOpenFor(state.pin);
+    if (state.pin && nodeEl.has(state.pin)) rover = state.pin;
     refresh();
   });
 

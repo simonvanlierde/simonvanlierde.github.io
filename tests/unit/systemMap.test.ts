@@ -9,6 +9,7 @@ import { card, dockHtml, esc, restHtml } from "../../src/data/systemCards.ts";
 import { COMPACT, type Geometry, LP, layout, PORTX, sample, XT } from "../../src/data/systemLayout.ts";
 import { systemInput } from "../../src/data/systemMap.ts";
 import { buildModel, type MapInput, MIN_ROUTES, MIN_STATIONS } from "../../src/data/systemModel.ts";
+import { renderSvg, twin } from "../../src/data/systemRender.ts";
 import upstreamJson from "../../src/data/upstream.json" with { type: "json" };
 import { upstream } from "../../src/data/upstream.ts";
 import { stressInput } from "../fixtures/stressMap.ts";
@@ -226,20 +227,66 @@ test("a route card names the stations that reach nothing", () => {
   assert.match(html, /No library or dataset reached/);
 });
 
-test("every project whose repo has releases shows the release line, and the others show none", () => {
-  const { releases } = upstreamJson;
-  for (const p of real.projects) {
-    const rel = (releases as Record<string, { tag: string; published: string; count: number }>)[
-      p.url.replace("https://github.com/", "")
-    ];
-    const html = JSON.stringify(card(model, `p:${p.id}`).rows[0]);
-    if (rel) assert.ok(html.includes(`>${rel.tag}<`) && html.includes(`${rel.published} · ${rel.count} release`), p.id);
-    else assert.ok(!/ · \d+ releases?/.test(html), p.id);
+type Release = { tag: string; published: string; count: number };
+const releaseOf = (url: string) =>
+  (upstreamJson.releases as Record<string, Release>)[url.replace("https://github.com/", "")];
+const releaseRow = (id: string) => JSON.stringify(card(model, `p:${id}`).rows[0]) ?? "";
+
+test("every project whose repo has releases shows the release line", () => {
+  const withRelease = real.projects.filter((p) => releaseOf(p.url));
+  assert.ok(withRelease.length > 0);
+  for (const p of withRelease) {
+    const rel = releaseOf(p.url);
+    assert.ok(releaseRow(p.id).includes(`>${rel.tag}<`), `${p.id} tag`);
+    assert.ok(releaseRow(p.id).includes(`${rel.published} · ${rel.count} release`), `${p.id} date and count`);
   }
-  assert.match(JSON.stringify(card(model, "p:brightway-benchmarks").rows[0]), /v0\.3\.0<.*· 2026-11-16 · 3 releases/);
+  assert.match(releaseRow("brightway-benchmarks"), /v0\.3\.0<.*· 2026-11-16 · 3 releases/);
+});
+
+test("a project whose repo has no release shows no release line", () => {
+  const without = real.projects.filter((p) => !releaseOf(p.url));
+  assert.ok(without.length > 0);
+  for (const p of without) assert.doesNotMatch(releaseRow(p.id), / · \d+ releases?/, p.id);
 });
 
 test("a PR list runs newest first", () => {
   const dates = card(model, "l:SALib/SALib").rows.flatMap((r) => (r.d ? [r.d] : []));
   assert.deepEqual(dates, [...dates].sort().reverse());
+});
+
+test("every trunk count at rest carries its unit", () => {
+  const counts = [...renderSvg(model, geo, null).matchAll(/class="an"[^>]*>([^<]*)</g)].map((m) => m[1]);
+  assert.ok(counts.length > 0);
+  for (const c of counts) assert.match(c, /^\d+ PRs$/);
+});
+
+test("the table twin lists every edge the figure draws, in the row of its source", () => {
+  const rows = [...twin(model).matchAll(/<tr>(.*?)<\/tr>/g)].map((m) =>
+    [...m[1].matchAll(/<t[dh][^>]*>(.*?)<\/t[dh]>/g)].map((c) => c[1].replace(/<[^>]+>/g, "").replaceAll("&amp;", "&")),
+  );
+  const rowOf = (name: string) => rows.find((r) => r[0] === name) as string[];
+  const column = { checks: 4, improves: 5, ds: 6, pp: 7 };
+  for (const e of model.E) {
+    const src = model.nameOf(e.src) as string;
+    const dst = model.nameOf(e.dst) as string;
+    if (e.src[0] === "p") {
+      const col = e.ds ? column.ds : e.pp ? column.pp : column[e.kind as "checks" | "improves"];
+      assert.ok(rowOf(src)[col]?.includes(dst), `${e.id}: ${src} lists ${dst}`);
+    }
+    if (e.dst[0] === "l") assert.ok(rowOf(dst)[5].includes(src), `${e.id}: ${dst} lists ${src}`);
+  }
+});
+
+test("a figure with no staged project lays out and has no default pin", () => {
+  const empty = buildModel({
+    ...real,
+    projects: [],
+    dsets: [],
+    reads: [],
+    checks: [],
+    libs: real.libs.map((l) => ({ ...l, prs: l.prs.map(({ via: _via, ...p }) => p) })),
+  });
+  assert.equal(empty.defaultPin, null);
+  assert.doesNotThrow(() => layout(empty));
+  assert.doesNotThrow(() => layout(empty, COMPACT));
 });

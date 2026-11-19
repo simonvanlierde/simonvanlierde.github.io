@@ -20,6 +20,15 @@ const remembered = () => {
   }
 };
 
+/** Read once the figure's page has revealed: a stale key must not start a transition on a later visit. */
+const forget = () => {
+  try {
+    sessionStorage.removeItem("sm-from");
+  } catch {
+    // storage blocked: nothing to forget
+  }
+};
+
 const shown = (el: Element | null): el is HTMLElement => !!el && el.getBoundingClientRect().width > 0;
 
 /** An HTML copy of a station's box, so the transition never has to snapshot a node inside the SVG. */
@@ -48,11 +57,13 @@ function standIn(id: string): HTMLElement | null {
 function claim(el: HTMLElement, n: string, done: Promise<unknown>, remove = false) {
   el.style.viewTransitionName = n;
   document.documentElement.style.setProperty("--vt-node", getComputedStyle(el).backgroundColor);
-  done.finally(() => {
+  // A skipped transition rejects `finished`; the names must still go.
+  const clear = () => {
     el.style.viewTransitionName = "";
     document.documentElement.style.removeProperty("--vt-node");
     if (remove) el.remove();
-  });
+  };
+  done.then(clear, clear);
 }
 
 const figure = () => {
@@ -82,7 +93,9 @@ addEventListener("pagereveal", (e) => {
   const fig = figure();
   if (fig) claim(fig, "fig", vt.finished);
   const here = projectId(location.href);
-  const from = projectId((navigation as unknown as { activation?: Swap["activation"] }).activation?.from?.url);
+  // Safari before 26.2 has no `navigation` global at all.
+  const nav = (globalThis as unknown as { navigation?: { activation?: Swap["activation"] } }).navigation;
+  const from = projectId(nav?.activation?.from?.url) ?? remembered();
   if (here && remembered() === here) {
     const head = document.querySelector<HTMLElement>(".project-head");
     if (head) claim(head, "node", vt.finished);
@@ -90,4 +103,5 @@ addEventListener("pagereveal", (e) => {
     const s = standIn(from);
     if (s) claim(s, "node", vt.finished, true);
   }
+  if (!here) forget();
 });

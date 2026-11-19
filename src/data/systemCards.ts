@@ -209,9 +209,49 @@ export function sheetHtml(m: Model, c: Card) {
 /** The contribution key: one glyph per kind. */
 export const kindKey = (m: Model) =>
   m.input.kinds.map((k) => `<span>${glyph(k.id, k.label)}${esc(k.short)}</span>`).join("");
-/** Nothing pinned: one line of counts; the compact frame also lists the glyph key here (CSS shows it). */
+/** Nothing pinned: one line of counts. */
 export function restHtml(m: Model) {
   const i = m.input;
   const t = m.totals;
-  return `<div class="rest-l"><p><b>${i.projects.length}</b> projects in ${i.stages.length} stages, <b>${i.libs.length}</b> libraries, <b>${i.dsets.length}</b> datasets, <b>${t.prs}</b> merged PRs: <b>${t.tied}</b> through a project, <b>${t.untied}</b> to libraries with no project of mine</p><p class="rest-k kkey" aria-label="Contribution key">${kindKey(m)}</p></div>`;
+  return `<div class="rest-l"><p><b>${i.projects.length}</b> projects in ${i.stages.length} stages, <b>${i.libs.length}</b> libraries, <b>${i.dsets.length}</b> datasets, <b>${t.prs}</b> merged PRs: <b>${t.tied}</b> through a project, <b>${t.untied}</b> to libraries with no project of mine</p></div>`;
+}
+
+const plain = (html: string) =>
+  html
+    .replace(/<[^>]*>/g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&quot;/g, '"');
+
+/**
+ * The height the dock needs for the tallest card in a dock `width` px wide, with the compact frame's layout
+ * (header across the top, list in `cols` columns under it). Text is measured by character count, so it errs high:
+ * the e2e test pins every item and fails when a card still overflows.
+ */
+export function dockNeed(m: Model, width: number) {
+  const inner = width - 28;
+  const lines = (text: string, px: number, avail: number) => Math.max(1, Math.ceil((text.length * px * 0.5) / avail));
+  const keys = [
+    ...[...m.P.keys()].map((i) => `p:${i}`),
+    ...[...m.L.keys()].map((i) => `l:${i}`),
+    ...[...m.DS.keys()].map((i) => `d:${i}`),
+    ...[...m.ST.keys()].map((i) => `s:${i}`),
+    ...[...m.routes.keys()].map((i) => `r:${i}`),
+  ];
+  let tallest = 0;
+  for (const key of keys) {
+    const c = card(m, key);
+    const links = [...c.links.matchAll(/>([^<]+)<\/a>/g)].map((x) => x[1].length * 7.4 + 18);
+    const linksW = links.length ? links.reduce((a, b) => a + b, 0) + 5 * (links.length - 1) : 0;
+    const left = inner - 40 - (linksW ? linksW + 16 : 0);
+    const header = Math.max(lines(c.title, 17, left) * 24 + 18 + lines(c.line, 13.5, left) * 18, linksW ? 26 : 0);
+    const cols = c.cols ?? 1;
+    const colW = (inner - 20 * (cols - 1)) / cols;
+    const hs = c.rows.map((r) => lines(plain(r.t), 13, colW - (r.d || r.c !== undefined ? 92 : 0)) * 16);
+    const total = hs.reduce((a, b) => a + b, 0);
+    const list = cols > 1 ? Math.ceil(total / cols + Math.max(0, ...hs) / 3) : total;
+    tallest = Math.max(tallest, header + 6 + 5 + list);
+  }
+  // dock padding and border (12), the caption under it (20) and a line of slack
+  return Math.ceil(tallest + 12 + 20 + 16);
 }

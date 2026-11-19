@@ -2,6 +2,7 @@
 // space. The spine of stages and stations runs down the middle, datasets sit to its left, and the
 // library column to its right. Each edge is routed along a fixed vertical channel with rounded
 // corners, so no layout runs in the browser.
+import { dockNeed } from "./systemCards.ts";
 import type { Edge, Model } from "./systemModel.ts";
 
 /** Horizontal frame of the figure: the full one is 1440px wide, the compact one fits screens from 1120 to 1389px. */
@@ -21,9 +22,9 @@ export interface Frame {
   /** Dataset rail. */
   XL: number;
   compact: boolean;
-  /** Room for the pinned card, caption included: the longest card at this width. */
-  dockH: number;
 }
+/** The full frame's dock, caption included. */
+const FULL_DOCK_H = 166;
 export const FULL: Frame = {
   W: 1440,
   XS: 470,
@@ -35,7 +36,6 @@ export const FULL: Frame = {
   DATE: 1338,
   XL: 374,
   compact: false,
-  dockH: 166,
 };
 export const COMPACT: Frame = {
   W: 1100,
@@ -48,7 +48,6 @@ export const COMPACT: Frame = {
   DATE: null,
   XL: 192,
   compact: true,
-  dockH: 240,
 };
 export const { W, XS, LBL, PORTX, XT, TX, CNT, DATE, XL } = FULL;
 /** A dataset name on two lines when it is long, for the compact frame's narrow label column. */
@@ -151,7 +150,7 @@ export interface Flow {
   dt: string | null;
   /** At rest a stage's direct PRs into one family draw as this single line, with the count at the port. */
   rt: string | null;
-  cn: { x: number; y: number; n: number; unit: boolean } | null;
+  cn: { x: number; y: number; n: number } | null;
 }
 export interface Port {
   key: string;
@@ -192,7 +191,7 @@ export function layout(model: Model, k: Frame = FULL) {
     for (const [i, p] of ps.entries()) stY[p.id] = y + PIT * (i + 1);
     y = (ps.length ? stY[ps.at(-1)?.id as string] : y) + GAPS;
   }
-  const spineEnd = Math.max(...Object.values(stY)) + 16;
+  const spineEnd = Math.max(Y0, ...Object.values(stY)) + 16;
   const rowOf = (key: string) => (key[0] === "p" ? stY[key.slice(2)] : hdrY[key.slice(2)]);
 
   // libraries, family by family, ranked by merged PRs and then name; the families keep the stage order
@@ -376,10 +375,7 @@ export function layout(model: Model, k: Frame = FULL) {
   type Cn = Item & { f: Flow };
   const cns: Cn[] = flows.filter((f) => f.rt && f.m >= 2).map((f) => ({ f, y0: f.sy - 7, h: 13, y: 0 }));
   spread(cns, 1);
-  // the topmost count of each stage carries the unit, so the bare numbers below it read without a legend
-  const first = new Map<string, number>();
-  for (const c of cns) first.set(c.f.src, Math.min(first.get(c.f.src) ?? Number.POSITIVE_INFINITY, c.y));
-  for (const c of cns) c.f.cn = { x: PORTX + 22, y: f1(c.y), n: c.f.m, unit: first.get(c.f.src) === c.y };
+  for (const c of cns) c.f.cn = { x: PORTX + 22, y: f1(c.y), n: c.f.m };
 
   // ports and the short stubs from a station to its port
   const ports: Port[] = plist.map((p) => {
@@ -471,14 +467,16 @@ export function layout(model: Model, k: Frame = FULL) {
   }
 
   const dockTop = Math.max(spineEnd + 18, wingBottom + 10);
-  // the dock keeps its frame's dockH, with the caption and count line under it; the library column and its footer link fit above the line
-  const H = Math.max(900, dockTop + k.dockH + 30, libBottom + 80);
-  const dockBottom = H - 30;
+  // The dock stops left of the lines that pass beside it (nothing is drawn below the library column).
   let mx = XT - 8 - 12;
   const all = [...paths.values(), ...flows.flatMap((f) => (f.dt ? [f.dt] : [])), ...ports.map((p) => p.stub)];
   for (const d of all)
-    for (const [x, yy] of sample(d)) if (yy > dockTop - 6 && yy < dockBottom + 6 && x > XS + 20 && x < mx) mx = x;
-  const dock = { top: dockTop, height: dockBottom - dockTop, width: Math.max(600, Math.round(mx - 14 - 28)) };
+    for (const [x, yy] of sample(d)) if (yy > dockTop - 6 && yy < libBottom + 30 && x > XS + 20 && x < mx) mx = x;
+  const dockW = Math.max(600, Math.round(mx - 14 - 28));
+  // full: one fixed box, which a test checks every card against; compact: the tallest card's need, with the caption and count line under it
+  const dockH = k.compact ? dockNeed(model, dockW) : FULL_DOCK_H;
+  const H = Math.max(900, dockTop + dockH + 30, libBottom + 80);
+  const dock = { top: dockTop, height: H - 30 - dockTop, width: dockW };
 
   // text boxes, for the overlap test
   const boxes: Box[] = [];
@@ -508,7 +506,7 @@ export function layout(model: Model, k: Frame = FULL) {
         key: `n:${f.key}`,
         x: f.cn.x,
         y: f.cn.y - 5,
-        w: (String(f.cn.n).length + (f.cn.unit ? 4 : 0)) * 7,
+        w: (String(f.cn.n).length + 4) * 7,
         h: 12,
       });
   for (const l of input.libs) text(`l:${l.id}`, TX, lyOf[l.id] + 5, l.name, 15);

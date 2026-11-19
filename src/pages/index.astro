@@ -15,7 +15,7 @@ const geo = layout(model);
 const geoC = layout(model, COMPACT);
 ---
 
-<Base title={`${cv.basics.name} | Research software engineer for industrial ecology`} description={intro} jsonLd={homeJsonLd(projects.filter((p) => p.data.featured))}>
+<Base title={`${cv.basics.name} | Research software engineer for industrial ecology`} description={intro} preload={["/fonts/hanken-grotesk-var-latin.woff2"]} jsonLd={homeJsonLd(projects.filter((p) => p.data.featured))}>
   {/* The figure is dark until a reader picks paper; the stored choice wins. Both run before first paint. */}
   <script is:inline>
     document.documentElement.classList.add("js");
