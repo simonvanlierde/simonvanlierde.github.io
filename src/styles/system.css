@@ -135,16 +135,17 @@ body:has(.sm) {
 }
 .sm .hb {
   position: absolute;
-  width: 24px;
+  display: flex;
+  align-items: center;
   height: 24px;
-  border: 1px solid var(--sm-line);
-  border-radius: 50%;
+  padding: 0 2px;
   font-size: 13px;
-  font-weight: 600;
   color: var(--sm-dim);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
   z-index: 4;
-  line-height: 1;
-  right: 222px;
+  right: 190px;
   top: var(--t);
 }
 .sm .hb:hover {
@@ -1270,8 +1271,10 @@ html.boot * {
   .sm .foot {
     width: 900px;
   }
+  /* The footer text runs under the full row, so the help link stands above the table link. */
   .sm .hb {
-    right: 176px;
+    right: 28px;
+    top: calc(var(--c) - 26px);
   }
   .sm .sentence {
     width: 750px;
@@ -1283,17 +1286,21 @@ html.boot * {
   }
   /* Tabs and the five contribution chips must end before the library names at 796px. */
   .sm .ctrl {
-    gap: 8px;
+    gap: 6px;
   }
   .sm .ctrl .cl {
     display: none;
   }
   .sm .ctrl .setg {
-    gap: 12px;
+    gap: 10px;
   }
   .sm .chip {
     padding: 0 4px;
     gap: 4px;
+    font-size: 13px;
+  }
+  .sm .ctrl .chips {
+    gap: 0;
   }
   /* The glyph key stands in the empty corner under the dataset rail: the card below it is in the page flow, so nothing covers it. */
   .sm .kkey {

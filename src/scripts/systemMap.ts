@@ -293,6 +293,8 @@ function init() {
 
   // ---------- state changes ----------
   let quiet = false; // focus returned after Escape or close must not preview its lines
+  // True while the history entry is the default state a visitor arrived at: its first change adds an entry, so Back returns to it.
+  let onDefault = false;
   function setPin(k: string | null, o: { fromPop?: boolean; refocus?: boolean } = {}) {
     const prev = state.pin;
     state.pin = k;
@@ -303,7 +305,10 @@ function init() {
       if (r && r.set !== state.set) setSet(r.set, true);
     }
     // One entry for the whole selection: Back leaves it instead of stepping through every pin.
-    if (!o.fromPop && k !== prev) history[prev ? "replaceState" : "pushState"](null, "", hashFor());
+    if (!o.fromPop && k !== prev) {
+      history[prev && !onDefault ? "replaceState" : "pushState"](null, "", hashFor());
+      onDefault = false;
+    }
     if (k && nodeEl.has(k)) rover = k;
     if (k) phoneOpenFor(k);
     refresh();
@@ -737,6 +742,7 @@ function init() {
     if (h.mode) setTheme(h.mode, false);
     if (h.set !== state.set) setSet(h.set, true);
     state.pin = h.empty ? D.pin : h.pin;
+    onDefault = !!D.pin && state.pin === D.pin;
     state.hov = null;
     state.prev = null;
     sheetOpen = false;
@@ -753,6 +759,7 @@ function init() {
     setTheme(t, false);
     if (h.set !== "relation") setSet(h.set, true);
     state.pin = h.empty ? D.pin : h.pin;
+    onDefault = h.empty && !!D.pin;
     if (state.pin) phoneOpenFor(state.pin);
     if (state.pin && nodeEl.has(state.pin)) rover = state.pin;
   }
