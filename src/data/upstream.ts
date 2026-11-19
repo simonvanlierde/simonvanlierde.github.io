@@ -76,8 +76,8 @@ export const upstream: UpstreamProject[] = [
   {
     name: "SALib",
     repo: "SALib/SALib",
-    what: "let ProblemSpec take samples and results as plain lists, kept a random seed of 0, added tests for the sampling and analysis command-line tools, and made the analyze CLI validate inputs like ProblemSpec, use the analysis defaults and read radial resamples",
-    prs: [700, 706, 710, 713, 715],
+    what: "let ProblemSpec take samples and results as plain lists, kept a random seed of 0, drew the delta subset without replacement, added tests for the sampling and analysis command-line tools, and made the analyze CLI validate inputs like ProblemSpec, use the analysis defaults and read radial resamples",
+    prs: [700, 706, 710, 713, 714, 715],
   },
   {
     name: "Brightway (bw2data)",
@@ -94,8 +94,8 @@ export const upstream: UpstreamProject[] = [
   {
     name: "Brightway (bw_processing)",
     repo: "brightway-lca/bw_processing",
-    what: "made grouping a datapackage's resources linear in their number, where it took quadratic time with many small groups",
-    prs: [113],
+    what: "made grouping a datapackage's resources linear in their number, where it took quadratic time with many small groups, and required an fsspec version the library works with",
+    prs: [113, 115],
   },
   {
     name: "Boavizta API",
