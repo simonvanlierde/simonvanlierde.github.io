@@ -9,11 +9,14 @@ const minimal = () => ({
   title: "Example",
   description: "A research tool.",
   repo: "https://example.org/code",
+  artefact: "tool",
+  stage: "collect",
   kind: "tool",
   layer: "software",
   threads: ["built-to-scale-and-last"],
 });
 const card = (id: string, data = {}) => ({ id, data: ProjectSchema.parse({ ...minimal(), ...data }) });
+const row = (id: string) => ({ id, proof: "https://example.org/proof" });
 
 test("project schema requires a layer and thread and rejects unknown fields", () => {
   assert.ok(ProjectSchema.safeParse(minimal()).success);
@@ -37,17 +40,21 @@ test("project schema requires a layer and thread and rejects unknown fields", ()
 });
 
 test("dependencies resolve against cards and upstream libraries and reject cycles", () => {
-  validateProjectGraph([card("app", { builds_on: ["library", "IndEcol/pymrio"] }), card("library")]);
-  for (const field of ["builds_on", "tooling", "fixes"]) {
-    assert.throws(() => validateProjectGraph([card("app", { [field]: ["missing"] })]), /app.*missing/);
+  validateProjectGraph([card("app", { builds_on: [row("library"), row("IndEcol/pymrio")] }), card("library")]);
+  for (const [field, entry] of [
+    ["builds_on", row("missing")],
+    ["tooling", "missing"],
+    ["fixes", "missing"],
+  ] as const) {
+    assert.throws(() => validateProjectGraph([card("app", { [field]: [entry] })]), /app.*missing/);
   }
-  assert.throws(() => validateProjectGraph([card("app", { builds_on: ["app"] })]), /app.*itself/);
+  assert.throws(() => validateProjectGraph([card("app", { builds_on: [row("app")] })]), /app.*itself/);
   assert.throws(
     () =>
       validateProjectGraph([
-        card("a", { builds_on: ["b"] }),
-        card("b", { builds_on: ["c"] }),
-        card("c", { builds_on: ["a"] }),
+        card("a", { builds_on: [row("b")] }),
+        card("b", { builds_on: [row("c")] }),
+        card("c", { builds_on: [row("a")] }),
       ]),
     /cycle.*a.*b.*c.*a/,
   );
@@ -69,7 +76,10 @@ test("all published cards satisfy the confirmed graph and preserve dataset licen
     assert.ok(entry, id);
     return entry.data;
   };
-  assert.deepEqual(data("r9lab").builds_on, ["cv-ie-taxonomy"]);
+  assert.deepEqual(
+    data("r9lab").builds_on.map((entry) => entry.id),
+    ["sabuhish/fastapi-mail"],
+  );
   assert.ok(data("r9lab").tooling.includes("monitoring"));
   assert.deepEqual(data("msc-thesis-ie").builds_on, []);
   assert.deepEqual(data("io-notebook").builds_on, []);

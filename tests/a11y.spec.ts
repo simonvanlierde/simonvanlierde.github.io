@@ -90,6 +90,10 @@ test("no axe violations after interaction", async ({ page }) => {
   const pressed = await toggle.getAttribute("aria-pressed");
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", String(pressed !== "true"));
+  // The footer toggle scrolls the page so far that the sticky reading bar covers the pane's first link.
+  await page.evaluate(() => {
+    for (const element of [document.scrollingElement, document.querySelector(".map-detail")]) element?.scrollTo(0, 0);
+  });
 
   expect(await axeViolations(page)).toEqual([]);
 });

@@ -39,8 +39,10 @@ test("selected map shows direct connections and keeps its landmarks stable while
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const map = page.locator(".map-drawing.wide");
-  const taxonomy = map.locator('[data-node-id="cv-ie-taxonomy"]');
-  const position = await taxonomy.evaluate((node) => [
+  // R9lab's only direct neighbour is the products reservoir, so that is the landmark that must not move.
+  const landmark = map.locator('[data-node-id="products"]');
+  const tool = map.locator('[data-node-id="jsonvet"]');
+  const position = await landmark.evaluate((node) => [
     node.closest("foreignObject")?.getAttribute("x"),
     node.closest("foreignObject")?.getAttribute("y"),
   ]);
@@ -48,7 +50,7 @@ test("selected map shows direct connections and keeps its landmarks stable while
   await expect(map.locator('[data-node-id="group-duinlab"]')).toHaveCount(0);
   await expect(map.locator('.secondary-context [data-node-id="jsonvet"]')).toBeVisible();
   await expect(map.locator('.secondary-context [data-node-id="monitoring"]')).toBeVisible();
-  await expect(taxonomy).toBeVisible();
+  await expect(landmark).toBeVisible();
   await expect
     .poll(async () => {
       const pane = await page.locator(".map-detail").boundingBox();
@@ -56,17 +58,17 @@ test("selected map shows direct connections and keeps its landmarks stable while
       return (pane?.width ?? 0) - (figure?.width ?? 0);
     })
     .toBeGreaterThan(0);
-  const current = await taxonomy.evaluate((node) => [
+  const current = await landmark.evaluate((node) => [
     node.closest("foreignObject")?.getAttribute("x"),
     node.closest("foreignObject")?.getAttribute("y"),
   ]);
   expect(current).toEqual(position);
   await expect(map.locator(".flow.loop, .flow-packet.loop, .loop-label")).toHaveCount(0);
   const reading = page.getByRole("complementary", { name: "R9lab", exact: true });
-  const next = reading.getByRole("button", { name: /cv-ie-taxonomy/ });
-  expect((await next.boundingBox())?.y).toBeLessThan((await reading.locator(".r9lab__chart").boundingBox())?.y ?? 0);
-  await taxonomy.click();
-  await expect(page.getByRole("complementary", { name: "cv-ie-taxonomy", exact: true })).toBeVisible();
+  // The connected-projects list draws only builds_on between projects, and no project has one.
+  await expect(reading.locator(".related-projects")).toHaveCount(0);
+  await tool.click();
+  await expect(page.getByRole("complementary", { name: "jsonvet", exact: true })).toBeVisible();
   await expect(map.getByRole("button", { name: "R9lab: show project details", exact: true })).toBeVisible();
   await page.goBack();
   await expect(reading).toBeVisible();
@@ -142,8 +144,11 @@ test("the map contains the full story and connected navigation restores its cont
   await reading.getByRole("button", { name: "Components", exact: true }).click();
   await expect(reading.locator('svg[role="img"]')).toHaveAttribute("aria-label", /components/i);
   await expect(page.locator("#work-heading, .bom-row, #relab")).toHaveCount(0);
-  await reading.getByRole("button", { name: /cv-ie-taxonomy/ }).click();
-  await expect(page).toHaveURL(/project=cv-ie-taxonomy/);
+  await page
+    .locator(".map-drawing.wide")
+    .getByRole("button", { name: "jsonvet: show project details", exact: true })
+    .click();
+  await expect(page).toHaveURL(/project=jsonvet/);
   await page.goBack();
   await expect(reading).toBeVisible();
   await expect(reading.getByRole("button", { name: "Components", exact: true })).toHaveAttribute(

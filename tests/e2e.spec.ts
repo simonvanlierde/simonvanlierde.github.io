@@ -367,7 +367,7 @@ test("every featured card's close-up loads", async ({ page }) => {
 test("the sitemap lists every project site under this domain", async ({ request }) => {
   const xml = await (await request.get("/sitemap.xml")).text();
   const locs = [...xml.matchAll(/<loc>https:\/\/simonvanlierde\.com\/([a-z0-9-]+)\/<\/loc>/g)].map((m) => m[1]);
-  const sheets = ["cv", "archive", "notes", "privacy", "contact"];
+  const sheets = ["cv", "archive", "notes", "privacy", "contact", "vocab"];
   expect(locs.filter((l) => !sheets.includes(l)).sort()).toEqual([
     "brightway-benchmarks",
     "citesync",

@@ -21,16 +21,14 @@ for (const reduced of [false, true]) {
     expect(new Set(samples.slice(2)).size).toBeLessThanOrEqual(reduced ? 1 : 40);
     const focused = await map.getAttribute("viewBox");
     expect(focused).not.toBe(samples[0]);
-    await page
-      .getByRole("complementary", { name: "R9lab", exact: true })
-      .getByRole("button", { name: /cv-ie-taxonomy/ })
-      .click();
+    const tool = map.getByRole("button", { name: "jsonvet: show project details", exact: true });
+    await tool.click();
     await expect.poll(() => map.getAttribute("viewBox")).not.toBe(focused);
     await page.goBack();
     await expect(page.getByRole("complementary", { name: "R9lab", exact: true })).toBeVisible();
     // Interrupt navigation twice before either camera journey has settled.
     await page.evaluate(() => {
-      (document.querySelector(".related-projects button") as HTMLButtonElement).click();
+      (document.querySelector('.map-drawing.wide [data-node-id="jsonvet"]') as HTMLButtonElement).click();
       (document.querySelector(".reading-navigation button") as HTMLButtonElement).click();
     });
     await expect(map).toHaveAttribute("viewBox", samples[0] ?? "");

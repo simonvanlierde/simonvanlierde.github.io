@@ -122,7 +122,9 @@ for (const width of [390, 1440]) {
 
     await map.getByRole("button", { name: "R9lab: show project details", exact: true }).click();
     await expect(map.locator('.project-connection[data-from="products"][data-to="r9lab"]')).toBeVisible();
-    const dependency = map.locator('.project-connection[data-from="cv-ie-taxonomy"][data-to="r9lab"]');
+    // No project builds on another, so the tooling flow is the drawn connection between two projects.
+    await expect(map.locator('.project-connection[data-from="cv-ie-taxonomy"][data-to="r9lab"]')).toHaveCount(0);
+    const dependency = map.locator('.project-connection[data-from="jsonvet"][data-to="r9lab"]');
     await expect(dependency).toHaveCount(1);
     await expect(dependency).toHaveCSS("visibility", "visible");
     expect(await dependency.evaluate((path: SVGPathElement) => path.getTotalLength())).toBeGreaterThan(0);

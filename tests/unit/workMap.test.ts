@@ -13,7 +13,7 @@ const projects: MapProject[] = readdirSync(dir)
   .map((name) => {
     const id = name.slice(0, -3);
     const data = ProjectSchema.parse(parse(readFileSync(resolve(dir, name), "utf8").split(/^---$/m)[1]));
-    return { id, ...data, href: `/projects/${id}/` };
+    return { id, ...data, builds_on: data.builds_on.map((row) => row.id), href: `/projects/${id}/` };
   });
 
 for (const compact of [false, true]) {
@@ -23,8 +23,10 @@ for (const compact of [false, true]) {
     assert.equal(map.nodes.find((node) => node.id === "monitoring")?.context, "Tooling for R9lab");
     assert.ok(map.edges.some((edge) => edge.kind === "tooling" && edge.from === "jsonvet" && edge.to === "r9lab"));
     assert.ok(!map.nodes.some((node) => node.id === "group-duinlab" || node.id === "bikespot"));
+    // No project builds on another today, so the chain is made up: r9lab → cv-ie-taxonomy → citesync.
+    const injected: Record<string, string[]> = { r9lab: ["cv-ie-taxonomy"], "cv-ie-taxonomy": ["citesync"] };
     const chain = graph(
-      projects.map((project) => (project.id === "cv-ie-taxonomy" ? { ...project, builds_on: ["citesync"] } : project)),
+      projects.map((project) => ({ ...project, builds_on: injected[project.id] ?? project.builds_on })),
       "circular-data-economy",
       compact,
       "",
@@ -147,9 +149,18 @@ test("stocks retain their sources and dates and are never added across units", (
 
 test("only actual dependencies and role declarations produce edges", () => {
   const map = graph(projects, "open-and-fair-research-software", false);
-  assert.ok(
-    map.edges.some((edge) => edge.from === "cv-ie-taxonomy" && edge.to === "r9lab" && edge.kind === "builds-on"),
+  for (const edge of map.edges.filter((entry) => entry.kind === "builds-on"))
+    assert.ok(projects.find((project) => project.id === edge.to)?.builds_on.includes(edge.from), edge.id);
+  assert.ok(!map.edges.some((edge) => edge.from === "cv-ie-taxonomy" && edge.to === "r9lab"));
+  const declared = graph(
+    projects.map((project) => (project.id === "r9lab" ? { ...project, builds_on: ["cv-ie-taxonomy"] } : project)),
+    "open-and-fair-research-software",
+    false,
   );
+  assert.ok(
+    declared.edges.some((edge) => edge.from === "cv-ie-taxonomy" && edge.to === "r9lab" && edge.kind === "builds-on"),
+  );
+  assert.ok(!map.nodes.some((node) => node.id === "sabuhish/fastapi-mail"), "outside libraries stay off the map");
   for (const edge of map.edges.filter((entry) => entry.kind === "output")) {
     for (const id of edge.members) {
       const project = projects.find((entry) => entry.id === id);
@@ -175,7 +186,7 @@ test("the atlas uses curved flows and a rounded return loop", () => {
 for (const compact of [false, true]) {
   test(`focused maps distinguish primary relationships from declared supporting context (${compact})`, () => {
     const overview = graph(projects, "circular-data-economy", compact);
-    for (const id of [...projects.map((project) => project.id), "products", "buildings", "economy", "IndEcol/pymrio"]) {
+    for (const id of [...projects.map((project) => project.id), "products", "buildings", "economy"]) {
       const drawing = graph(projects, "circular-data-economy", compact, "", id);
       assert.ok(drawing.height >= overview.height, `${id} makes room for context`);
       assert.deepEqual(
@@ -201,7 +212,7 @@ for (const compact of [false, true]) {
       assert.deepEqual(new Set(drawing.nodes.map((node) => node.id)), neighbors);
     }
     const r9lab = graph(projects, "circular-data-economy", compact, "", "r9lab");
-    assert.ok(r9lab.nodes.some((node) => node.id === "cv-ie-taxonomy" && node.kind === "project"));
+    assert.ok(!r9lab.nodes.some((node) => node.id === "cv-ie-taxonomy"));
     assert.ok(!r9lab.nodes.some((node) => node.id === "group-duinlab" || node.id === "bikespot"));
   });
 
