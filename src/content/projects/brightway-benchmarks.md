@@ -13,6 +13,12 @@ tags:
 links:
   - label: Zenodo record
     url: https://doi.org/10.5281/zenodo.23727602
+  - label: bw2calc issue 176
+    url: https://github.com/brightway-lca/brightway2-calc/issues/176
+  - label: bw2calc fix, pull request 180
+    url: https://github.com/brightway-lca/brightway2-calc/pull/180
+  - label: bw2calc 3.1.0 changelog
+    url: https://github.com/brightway-lca/brightway2-calc/blob/3.1.0/CHANGES.md
 tooling:
   - project-templates
 featured: true
