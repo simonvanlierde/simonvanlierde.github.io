@@ -21,6 +21,8 @@ export interface ExternalItem {
   name: string;
   url: string;
   stage?: Stage;
+  /** For a library in the stages: its group in the figure's library column (`libraryFamilies`). */
+  family?: string;
   /** A general developer tool: listed, but left off the figure of the field's stages. */
   outside?: true;
   /** For a dataset: the project that publishes it. */
@@ -52,6 +54,18 @@ const libraryStage: Record<string, Stage> = {
   "brightway-lca/brightway2-data": "infrastructure",
 };
 
+/** The groups of the figure's library column, in order. */
+export const libraryFamilies = ["Metadata", "Other modelling tools", "Brightway", "Packaging and credits"] as const;
+
+const libraryFamily = (repo: string): (typeof libraryFamilies)[number] =>
+  repo.startsWith("brightway-lca/")
+    ? "Brightway"
+    : ["codemeta/codemeta", "sentier-dev/sentier_data_tools"].includes(repo)
+      ? "Metadata"
+      : ["pyOpenSci/python-package-guide", "NLeSC/python-template", "Pseudomanifold/latex-credits"].includes(repo)
+        ? "Packaging and credits"
+        : "Other modelling tools";
+
 export const outsideRepos = new Set([
   "SchemaStore/schemastore",
   "frankie567/reauth",
@@ -65,7 +79,9 @@ const contributed = upstream.map(
     type: "library",
     name: library.name,
     url: `https://github.com/${library.repo}`,
-    ...(outsideRepos.has(library.repo) ? { outside: true } : { stage: libraryStage[library.repo] }),
+    ...(outsideRepos.has(library.repo)
+      ? { outside: true }
+      : { stage: libraryStage[library.repo], family: libraryFamily(library.repo) }),
     quantities: [
       {
         value: library.prs.length,
@@ -87,6 +103,7 @@ const otherLibraries: ExternalItem[] = [
   name,
   url: `https://github.com/${id}`,
   stage: "model-and-assess",
+  family: "Brightway",
   quantities: [],
 }));
 

@@ -96,6 +96,8 @@ export const ProjectSchema = z
     title: z.string(),
     // One or two honest sentences, plain text.
     description: z.string(),
+    // One plain line under the name in the home figure's card.
+    line: z.string().optional(),
     repo: z.url(),
     // Primary implementation language by share of the repo, leaving out generated files. A Svelte
     // or Astro project counts as the language its code is written in.

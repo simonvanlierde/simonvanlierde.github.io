@@ -1,0 +1,210 @@
+// The card shown for a selected item: its name, one line, its dated numbers, what it connects to and
+// its links. Built at build time as HTML, once for the dock under the figure and once for the phone's sheet.
+import { type Model, plural, SET_NAMES } from "./systemModel.ts";
+
+export const esc = (s: string | number) =>
+  String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+
+const GLYPH: Record<string, string> = {
+  platform: '<path d="M-4 -3.4H4M-4 0H4M-4 3.4H4"/>',
+  tool: '<circle r="3.6"/><circle class="dot" r="1"/>',
+  performance: '<path d="M-4.6 -3.6L-1.2 0L-4.6 3.6M0.6 -3.6L4 0L0.6 3.6"/>',
+  "check-or-standard": '<path d="M-3.8 0.2L-1.1 3L3.9 -3"/>',
+  resource: '<path d="M-4.6 -3.6H-.5V3.6H-4.6ZM.5 -3.6H4.6V3.6H.5Z"/>',
+  library: '<rect x="-3.4" y="-4.2" width="6.8" height="8.4" rx="1.4"/>',
+};
+export const glyphPaths = (kind: string) => GLYPH[kind] ?? "";
+
+/** A 16px icon with its word as the accessible name. */
+export const glyph = (kind: string, label: string, size = 16) =>
+  `<svg viewBox="-8 -8 16 16" width="${size}" height="${size}" role="img" aria-label="${esc(label)}"><title>${esc(label)}</title>${glyphPaths(kind)}</svg>`;
+
+interface Row {
+  t: string;
+  /** A date shown right-aligned, or a count. */
+  d?: string;
+  c?: string | number;
+}
+export interface Card {
+  title: string;
+  sub: string;
+  glyph: string | null;
+  line: string;
+  links: string;
+  rows: Row[];
+  /** The caption under the dock, and what a screen reader hears on selection. */
+  cap: string;
+  cols?: number;
+}
+
+const link = (href: string, text: string, cls = "") =>
+  `<a href="${esc(href)}"${cls ? ` class="${cls}"` : ""}${href.startsWith("http") ? ' rel="noopener"' : ""}>${esc(text)}</a>`;
+const k = (t: string) => `<span class="k">${t}</span>`;
+const dim = (t: string) => `<span class="d">${t}</span>`;
+
+export function card(m: Model, key: string): Card {
+  const { P, L, DS, ST, E, nameOf } = m;
+  const t0 = key[0];
+  if (t0 === "p") {
+    const p = P.get(key.slice(2));
+    if (!p) throw new Error(`no project ${key}`);
+    const out = (kind: string) => E.filter((e) => e.src === key && e.kind === kind);
+    const ck = out("checks");
+    const imp = out("improves");
+    const uses = out("uses");
+    const pub = out("pub");
+    const rows: Row[] = [];
+    if (p.version && p.released)
+      rows.push({ t: `${k(esc(`v${p.version.replace(/^v/, "")}`))} ${dim("latest release")}`, d: p.released });
+    else if (p.firstRelease) rows.push({ t: `${k("First release")}`, d: p.firstRelease });
+    else rows.push({ t: k("No release yet") });
+    if (ck.length)
+      rows.push({
+        t: `${k("Checks")} ${dim(`${plural(ck.length, "library", "libraries")}: ${ck.map((e) => esc(nameOf(e.dst) ?? "")).join(", ")}`)}`,
+      });
+    if (uses.length) rows.push({ t: `${k("Reads")} ${dim(uses.map((e) => esc(nameOf(e.dst) ?? "")).join(", "))}` });
+    if (pub.length) rows.push({ t: `${k("Publishes")} ${dim(pub.map((e) => esc(nameOf(e.dst) ?? "")).join(", "))}` });
+    for (const e of imp) {
+      const l = L.get(e.dst.slice(2));
+      for (const x of l?.prs.filter((pr) => pr.via === p.id) ?? [])
+        rows.push({ t: `${k("Improves")} ${link(x.u, `${l?.name} #${x.n} ${x.t}`)}`, d: x.d });
+    }
+    const nI = imp.reduce((s, e) => s + e.n, 0);
+    const cap = `Highlighted: ${[ck.length ? plural(ck.length, "check") : "", nI ? plural(nI, "improvement") : "", uses.length ? `${uses.length} read` : "", pub.length ? `${pub.length} published` : ""].filter(Boolean).join(", ") || "no lines"}`;
+    return {
+      title: p.name,
+      sub: m.kindLabel(p.kind),
+      glyph: p.kind,
+      line: p.line,
+      links: [
+        p.demo ? link(p.demo, "Demo") : "",
+        link(p.url, "Source"),
+        link(`/projects/${p.id}/`, "Read the story", "go"),
+      ].join(""),
+      rows,
+      cap,
+    };
+  }
+  if (t0 === "l") {
+    const l = L.get(key.slice(2));
+    if (!l) throw new Error(`no library ${key}`);
+    const ck = E.filter((e) => e.dst === key && e.kind === "checks" && e.src[0] === "p");
+    const rows: Row[] = l.prs.map((x) => ({
+      t: `${link(x.u, `#${x.n} ${x.t}`)}${x.via ? ` ${dim(`via ${esc(P.get(x.via)?.name ?? "")}`)}` : ""}`,
+      d: x.d,
+    }));
+    if (ck.length) rows.push({ t: `${k("Checked by")} ${dim(ck.map((e) => esc(nameOf(e.src) ?? "")).join(", "))}` });
+    const untied = l.prs.filter((x) => !x.via).length;
+    const count = l.prs.length;
+    return {
+      cols: 2,
+      title: l.name,
+      sub: `Library · ${l.family}`,
+      glyph: "library",
+      line: count
+        ? `${plural(count, "merged PR")}, first ${l.prs[0].d}, last ${l.prs[count - 1].d}.${untied ? ` ${untied} with no project of mine.` : ""}`
+        : "No merged PRs of mine. Only checked.",
+      links: [
+        link(l.url, "Source"),
+        count ? link(`${l.url}/pulls?q=is%3Apr+is%3Amerged+author%3Asimonvanlierde`, "All my PRs") : "",
+      ].join(""),
+      rows,
+      cap: `Highlighted: ${[count ? plural(count, "merged PR") : "", ck.length ? `checked by ${plural(ck.length, "project")}` : ""].filter(Boolean).join(", ") || "this library"}`,
+    };
+  }
+  if (t0 === "d") {
+    const d = DS.get(key.slice(2));
+    if (!d) throw new Error(`no dataset ${key}`);
+    const pr = P.get(d.proj);
+    const st = ST.get(d.stage);
+    const role = d.role === "pub" ? "Published by" : "Read by";
+    return {
+      title: d.name,
+      sub: d.role === "pub" ? "Dataset I publish" : "Dataset I read",
+      glyph: "resource",
+      line: `${role} ${pr?.name}, stage ${st?.n}: ${st?.label}.`,
+      links: d.url ? link(d.url, "Source") : "",
+      rows: [
+        { t: `${k(role)} ${dim(esc(pr?.name ?? ""))}` },
+        { t: `${k("Stage")} ${dim(esc(ST.get(pr?.stage ?? "")?.label ?? ""))}` },
+      ],
+      cap: `Highlighted: this dataset and ${pr?.name}`,
+    };
+  }
+  if (t0 === "s") {
+    const s = ST.get(key.slice(2));
+    if (!s) throw new Error(`no stage ${key}`);
+    const ps = m.projectsOf(s.id);
+    const dir = E.filter((e) => e.src === key);
+    const n = dir.reduce((a, e) => a + e.n, 0);
+    const pk = new Set(ps.map((p) => `p:${p.id}`));
+    const cnt = new Map<string, { n: number; ck: boolean }>();
+    const bump = (dst: string, fn: (c: { n: number; ck: boolean }) => void) => {
+      const c = cnt.get(dst) ?? { n: 0, ck: false };
+      fn(c);
+      cnt.set(dst, c);
+    };
+    for (const e of E.filter((x) => pk.has(x.src) && x.dst[0] === "l"))
+      bump(e.dst, (c) => {
+        if (e.kind === "improves") c.n += e.n;
+        else c.ck = true;
+      });
+    for (const e of dir)
+      bump(e.dst, (c) => {
+        c.n += e.n;
+      });
+    const lr = [...cnt].sort((a, b) => b[1].n - a[1].n || (nameOf(a[0]) ?? "").localeCompare(nameOf(b[0]) ?? ""));
+    return {
+      cols: 3,
+      title: s.label,
+      sub: `Stage ${s.n}`,
+      glyph: null,
+      line: `${ps.map((p) => p.name).join(", ") || "No projects"}. ${plural(lr.length, "library", "libraries")}${n ? `, ${plural(n, "merged PR")} to libraries with no project of mine` : ""}.`,
+      links: "",
+      rows: lr.map(([id, c]) => ({ t: k(esc(nameOf(id) ?? "")), c: c.n ? c.n : "checked" })),
+      cap: `Highlighted: ${plural(ps.length, "project")}${n ? `, ${plural(n, "direct PR")}` : ""}`,
+    };
+  }
+  const r = m.routes.get(key.slice(2));
+  if (!r) throw new Error(`no route ${key}`);
+  const libs = r.reach.filter((x) => x[0] === "l").map((x) => nameOf(x) ?? "");
+  const dsets = r.reach.filter((x) => x[0] === "d").map((x) => nameOf(x) ?? "");
+  const rows: Row[] = [{ t: `${k("Stations")} ${dim(r.projs.map((id) => esc(P.get(id)?.name ?? "")).join(", "))}` }];
+  if (libs.length) rows.push({ t: `${k("Libraries")} ${dim(esc(libs.join(", ")))}` });
+  if (dsets.length) rows.push({ t: `${k("Datasets")} ${dim(esc(dsets.join(", ")))}` });
+  return {
+    title: r.label,
+    sub: `${SET_NAMES[r.set]} route`,
+    glyph: r.set === "kind" ? r.id : null,
+    line: `${plural(r.projs.length, "station")}, reaches ${plural(libs.length, "library", "libraries")}${dsets.length ? ` and ${plural(dsets.length, "dataset")}` : ""}.`,
+    links: "",
+    rows,
+    cap: `Highlighted: route ${r.label}, ${plural(r.projs.length, "station")}`,
+  };
+}
+
+const days = (asOf: string, d: string) => (Date.parse(asOf) - Date.parse(d)) / 864e5;
+/** Newer dates print darker: within 30 days, within 120 days, older. */
+const fade = (asOf: string, d: string) => [1, 0.72, 0.5][days(asOf, d) <= 30 ? 0 : days(asOf, d) <= 120 ? 1 : 2];
+const rowsHtml = (m: Model, rows: Row[]) =>
+  rows
+    .map(
+      (r) =>
+        `<li><span class="fv">${r.t}</span>${r.c !== undefined ? `<span class="fd">${r.c}</span>` : r.d ? `<time class="fd" style="opacity:${fade(m.input.asOf, r.d)}" datetime="${r.d}">${r.d}</time>` : "<span></span>"}</li>`,
+    )
+    .join("");
+
+/** The dock's content for a card. The close button is part of the dock, not of this. */
+export function dockHtml(m: Model, c: Card) {
+  return `<div class="dk-a"><div class="dk-top"><div class="dk-id"><h2>${esc(c.title)}</h2><span class="kd">${c.glyph ? glyph(c.glyph, c.sub.split(" · ")[0]) : ""}${esc(c.sub)}</span></div></div><p class="ln dk-ln"><span class="lt1">${esc(c.line)}</span></p>${c.links ? `<div class="links">${c.links}</div>` : ""}</div><ul class="dk-l${c.cols ? ` c${c.cols}` : ""}">${rowsHtml(m, c.rows)}</ul>`;
+}
+/** The phone sheet's body: the line, the links and every row. */
+export function sheetHtml(m: Model, c: Card) {
+  return `<p class="ln">${esc(c.line)}</p>${c.links ? `<div class="links">${c.links}</div>` : ""}<div class="sh-more"><ol>${rowsHtml(m, c.rows)}</ol><p class="d">${esc(c.cap)}</p></div>`;
+}
+/** Nothing pinned: one line of counts. */
+export function restHtml(m: Model) {
+  const i = m.input;
+  const t = m.totals;
+  return `<div class="rest-l"><p><b>${i.projects.length}</b> projects in ${i.stages.length} stages, <b>${i.libs.length}</b> libraries, <b>${i.dsets.length}</b> datasets, <b>${t.prs}</b> merged PRs: <b>${t.tied}</b> through a project, <b>${t.untied}</b> to libraries with no project of mine</p></div>`;
+}

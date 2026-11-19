@@ -51,6 +51,8 @@ test("parseUpstream keeps each PR's title and URL, and refuses one without them"
 const pr = (repo: string, number: number, base = "main") => ({
   repo,
   number,
+  title: `Change ${number}`,
+  url: `https://github.com/${repo}/pull/${number}`,
   base,
   merged_at: "2026-01-02",
   default_branch: "main",

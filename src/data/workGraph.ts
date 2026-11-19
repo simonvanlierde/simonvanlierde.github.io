@@ -15,6 +15,7 @@ export interface WorkNode {
   url?: string;
   stage?: Stage;
   kind?: Kind;
+  family?: string;
   category?: ProjectData["category"];
   stack?: string[];
   outside?: true;

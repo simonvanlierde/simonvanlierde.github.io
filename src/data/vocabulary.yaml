@@ -18,7 +18,7 @@ schemes:
 concepts:
   - id: collect
     scheme: stage
-    prefLabel: Collect
+    prefLabel: Collect data
     definition: Gathering new data about products, materials, buildings or the economy, by hand, with a camera or from a register.
   - id: describe-and-link
     scheme: stage
@@ -58,6 +58,7 @@ concepts:
   - id: check-or-standard
     scheme: kind
     prefLabel: Check or standard
+    short: Check
     definition: Software or a rubric that tests whether data, metadata or results are correct and consistent.
   - id: resource
     scheme: kind
