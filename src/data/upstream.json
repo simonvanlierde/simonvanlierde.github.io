@@ -5,6 +5,8 @@
     {
       "repo": "ASSERT-KTH/awesome-open-science-software",
       "number": 28,
+      "title": "Add CRediT Matrix to Software Support for Open Science",
+      "url": "https://github.com/ASSERT-KTH/awesome-open-science-software/pull/28",
       "base": "gh-pages",
       "merged_at": "2026-10-24",
       "default_branch": "gh-pages"
@@ -12,6 +14,8 @@
     {
       "repo": "Boavizta/boaviztapi",
       "number": 583,
+      "title": "Return use-phase values for gwppf, odp, pm and lu",
+      "url": "https://github.com/Boavizta/boaviztapi/pull/583",
       "base": "main",
       "merged_at": "2026-10-16",
       "default_branch": "main"
@@ -19,6 +23,8 @@
     {
       "repo": "brightway-lca/brightway2-calc",
       "number": 167,
+      "title": "Fix stale normalized and weighted scores after a new LCIA",
+      "url": "https://github.com/brightway-lca/brightway2-calc/pull/167",
       "base": "main",
       "merged_at": "2026-10-13",
       "default_branch": "main"
@@ -26,6 +32,8 @@
     {
       "repo": "brightway-lca/brightway2-calc",
       "number": 168,
+      "title": "Fix fraction cutoff with negative scores and stop reloading weighting data",
+      "url": "https://github.com/brightway-lca/brightway2-calc/pull/168",
       "base": "main",
       "merged_at": "2026-10-14",
       "default_branch": "main"
@@ -33,6 +41,8 @@
     {
       "repo": "brightway-lca/brightway2-data",
       "number": 295,
+      "title": "Bump deepdiff to >=8.6.2 (closes #294)",
+      "url": "https://github.com/brightway-lca/brightway2-data/pull/295",
       "base": "main",
       "merged_at": "2026-10-15",
       "default_branch": "main"
@@ -40,6 +50,8 @@
     {
       "repo": "brightway-lca/brightway2-io",
       "number": 352,
+      "title": "Fix backup and restore for full-hash projects and `switch=True`",
+      "url": "https://github.com/brightway-lca/brightway2-io/pull/352",
       "base": "main",
       "merged_at": "2026-11-18",
       "default_branch": "main"
@@ -47,6 +59,8 @@
     {
       "repo": "brightway-lca/bw_processing",
       "number": 113,
+      "title": "perf: build resource groups in one pass",
+      "url": "https://github.com/brightway-lca/bw_processing/pull/113",
       "base": "main",
       "merged_at": "2026-11-19",
       "default_branch": "main"
@@ -54,6 +68,8 @@
     {
       "repo": "brightway-lca/bw_processing",
       "number": 115,
+      "title": "Require fsspec 2023.3.0 or later",
+      "url": "https://github.com/brightway-lca/bw_processing/pull/115",
       "base": "main",
       "merged_at": "2026-11-19",
       "default_branch": "main"
@@ -61,6 +77,8 @@
     {
       "repo": "brightway-lca/bw_timex",
       "number": 244,
+      "title": "perf: add the timeline's matrix entries as one vector per matrix",
+      "url": "https://github.com/brightway-lca/bw_timex/pull/244",
       "base": "main",
       "merged_at": "2026-10-29",
       "default_branch": "main"
@@ -68,6 +86,8 @@
     {
       "repo": "brightway-lca/stats_arrays",
       "number": 43,
+      "title": "Import scipy.stats only where it is used",
+      "url": "https://github.com/brightway-lca/stats_arrays/pull/43",
       "base": "main",
       "merged_at": "2026-10-20",
       "default_branch": "main"
@@ -75,6 +95,8 @@
     {
       "repo": "codemeta/codemeta",
       "number": 505,
+      "title": "Map `name` to the GitHub API's `name`, not `full_name` ",
+      "url": "https://github.com/codemeta/codemeta/pull/505",
       "base": "master",
       "merged_at": "2026-10-15",
       "default_branch": "master"
@@ -82,6 +104,8 @@
     {
       "repo": "frankie567/reauth",
       "number": 34,
+      "title": "FIX(oauth2): Raise InvalidIDTokenException",
+      "url": "https://github.com/frankie567/reauth/pull/34",
       "base": "main",
       "merged_at": "2026-11-07",
       "default_branch": "main"
@@ -89,6 +113,8 @@
     {
       "repo": "GreenDelta/olca-ipc.py",
       "number": 48,
+      "title": "Fix the REST path in RestClient.delete for data quality systems",
+      "url": "https://github.com/GreenDelta/olca-ipc.py/pull/48",
       "base": "master",
       "merged_at": "2026-11-02",
       "default_branch": "master"
@@ -96,6 +122,8 @@
     {
       "repo": "GreenDelta/olca-ipc.py",
       "number": 49,
+      "title": "Fix error handling in the JSON-RPC client",
+      "url": "https://github.com/GreenDelta/olca-ipc.py/pull/49",
       "base": "master",
       "merged_at": "2026-11-02",
       "default_branch": "master"
@@ -103,6 +131,8 @@
     {
       "repo": "helenahartmann/awesome-PhD",
       "number": 51,
+      "title": "Add CRediT Matrix under Crediting",
+      "url": "https://github.com/helenahartmann/awesome-PhD/pull/51",
       "base": "main",
       "merged_at": "2026-10-13",
       "default_branch": "main"
@@ -110,6 +140,8 @@
     {
       "repo": "IndEcol/pymrio",
       "number": 179,
+      "title": "Fix the development test job",
+      "url": "https://github.com/IndEcol/pymrio/pull/179",
       "base": "master",
       "merged_at": "2026-10-13",
       "default_branch": "master"
@@ -117,6 +149,8 @@
     {
       "repo": "IndEcol/pymrio",
       "number": 180,
+      "title": "Speed up calc_accounts and set_dom_block",
+      "url": "https://github.com/IndEcol/pymrio/pull/180",
       "base": "master",
       "merged_at": "2026-10-13",
       "default_branch": "master"
@@ -124,6 +158,8 @@
     {
       "repo": "IndEcol/pymrio",
       "number": 181,
+      "title": "Fix three small bugs (#176, #156, #129)",
+      "url": "https://github.com/IndEcol/pymrio/pull/181",
       "base": "master",
       "merged_at": "2026-10-13",
       "default_branch": "master"
@@ -131,6 +167,8 @@
     {
       "repo": "LCA-ActivityBrowser/activity-browser",
       "number": 1743,
+      "title": "Parameters: keep amounts editable, and explain invalid names",
+      "url": "https://github.com/LCA-ActivityBrowser/activity-browser/pull/1743",
       "base": "major",
       "merged_at": "2026-10-03",
       "default_branch": "main"
@@ -138,6 +176,8 @@
     {
       "repo": "LCA-ActivityBrowser/activity-browser",
       "number": 1744,
+      "title": "Load CSV scenario files with empty keys, and keep a Monte Carlo seed of 0",
+      "url": "https://github.com/LCA-ActivityBrowser/activity-browser/pull/1744",
       "base": "major",
       "merged_at": "2026-10-03",
       "default_branch": "main"
@@ -145,6 +185,8 @@
     {
       "repo": "LCA-ActivityBrowser/activity-browser",
       "number": 1754,
+      "title": "Keep impacts of activities with an empty field when aggregating contributions",
+      "url": "https://github.com/LCA-ActivityBrowser/activity-browser/pull/1754",
       "base": "major",
       "merged_at": "2026-11-15",
       "default_branch": "main"
@@ -152,6 +194,8 @@
     {
       "repo": "LCA-ActivityBrowser/activity-browser",
       "number": 1766,
+      "title": "Check the online project templates once per session",
+      "url": "https://github.com/LCA-ActivityBrowser/activity-browser/pull/1766",
       "base": "major",
       "merged_at": "2026-11-15",
       "default_branch": "main"
@@ -159,6 +203,8 @@
     {
       "repo": "mlco2/codecarbon",
       "number": 1492,
+      "title": "feat(data): add Intel Core i9-14900F, K, KF and KS to cpu_power.csv",
+      "url": "https://github.com/mlco2/codecarbon/pull/1492",
       "base": "master",
       "merged_at": "2026-11-16",
       "default_branch": "master"
@@ -166,6 +212,8 @@
     {
       "repo": "NLeSC/python-template",
       "number": 715,
+      "title": "Trim keywords and drop empty ones",
+      "url": "https://github.com/NLeSC/python-template/pull/715",
       "base": "main",
       "merged_at": "2026-10-28",
       "default_branch": "main"
@@ -173,6 +221,8 @@
     {
       "repo": "NLeSC/python-template",
       "number": 716,
+      "title": "Make tox run the tests in generated packages",
+      "url": "https://github.com/NLeSC/python-template/pull/716",
       "base": "main",
       "merged_at": "2026-10-28",
       "default_branch": "main"
@@ -180,6 +230,8 @@
     {
       "repo": "NLeSC/python-template",
       "number": 718,
+      "title": "Test quotes in the package description",
+      "url": "https://github.com/NLeSC/python-template/pull/718",
       "base": "main",
       "merged_at": "2026-10-29",
       "default_branch": "main"
@@ -187,6 +239,8 @@
     {
       "repo": "oie-mines-paristech/lca_algebraic",
       "number": 106,
+      "title": "Fix truncated normal and lognormal sampling",
+      "url": "https://github.com/oie-mines-paristech/lca_algebraic/pull/106",
       "base": "dev",
       "merged_at": "2026-10-08",
       "default_branch": "main"
@@ -194,6 +248,8 @@
     {
       "repo": "oie-mines-paristech/lca_algebraic",
       "number": 107,
+      "title": "Fix findMethods mainCat and method_name for 4-element method keys",
+      "url": "https://github.com/oie-mines-paristech/lca_algebraic/pull/107",
       "base": "dev",
       "merged_at": "2026-10-08",
       "default_branch": "main"
@@ -201,6 +257,8 @@
     {
       "repo": "oie-mines-paristech/lca_algebraic",
       "number": 108,
+      "title": "perf(params): skip per-sample expandParams in _expand_params",
+      "url": "https://github.com/oie-mines-paristech/lca_algebraic/pull/108",
       "base": "dev",
       "merged_at": "2026-10-08",
       "default_branch": "main"
@@ -208,6 +266,8 @@
     {
       "repo": "oie-mines-paristech/lca_algebraic",
       "number": 109,
+      "title": "Fix cache invalidation when a project is opened in another timezone",
+      "url": "https://github.com/oie-mines-paristech/lca_algebraic/pull/109",
       "base": "dev",
       "merged_at": "2026-10-19",
       "default_branch": "main"
@@ -215,6 +275,8 @@
     {
       "repo": "oie-mines-paristech/lca_algebraic",
       "number": 110,
+      "title": "Add second_order option to skip second-order Sobol indices",
+      "url": "https://github.com/oie-mines-paristech/lca_algebraic/pull/110",
       "base": "dev",
       "merged_at": "2026-10-19",
       "default_branch": "main"
@@ -222,6 +284,8 @@
     {
       "repo": "open-wanderer/wanderer",
       "number": 1417,
+      "title": "fix(web): exclude listed trails in the list editor search itself",
+      "url": "https://github.com/open-wanderer/wanderer/pull/1417",
       "base": "dev",
       "merged_at": "2026-10-22",
       "default_branch": "dev"
@@ -229,6 +293,8 @@
     {
       "repo": "open-wanderer/wanderer",
       "number": 1423,
+      "title": "fix(plugins): keep changes made during a sync and save imported trails with their reference",
+      "url": "https://github.com/open-wanderer/wanderer/pull/1423",
       "base": "dev",
       "merged_at": "2026-11-01",
       "default_branch": "dev"
@@ -236,6 +302,8 @@
     {
       "repo": "open-wanderer/wanderer",
       "number": 1425,
+      "title": "fix(plugins): report guest error codes instead of killing the worker",
+      "url": "https://github.com/open-wanderer/wanderer/pull/1425",
       "base": "dev",
       "merged_at": "2026-10-31",
       "default_branch": "dev"
@@ -243,6 +311,8 @@
     {
       "repo": "open-wanderer/wanderer",
       "number": 1426,
+      "title": "feat(plugins): turn geotagged import photos into waypoints",
+      "url": "https://github.com/open-wanderer/wanderer/pull/1426",
       "base": "dev",
       "merged_at": "2026-11-11",
       "default_branch": "dev"
@@ -250,6 +320,8 @@
     {
       "repo": "open-wanderer/wanderer",
       "number": 1430,
+      "title": "fix(web): announce toasts to screen readers and close the right one",
+      "url": "https://github.com/open-wanderer/wanderer/pull/1430",
       "base": "dev",
       "merged_at": "2026-10-25",
       "default_branch": "dev"
@@ -257,6 +329,8 @@
     {
       "repo": "perma-id/w3id.org",
       "number": 7130,
+      "title": "codemeta-drift: add redirect to the coverage page",
+      "url": "https://github.com/perma-id/w3id.org/pull/7130",
       "base": "master",
       "merged_at": "2026-11-10",
       "default_branch": "master"
@@ -264,6 +338,8 @@
     {
       "repo": "pik-piam/flodym",
       "number": 198,
+      "title": "fix: keep lifetime parameters intact under lifetime extension by year, and compute it per year",
+      "url": "https://github.com/pik-piam/flodym/pull/198",
       "base": "main",
       "merged_at": "2026-10-09",
       "default_branch": "main"
@@ -271,6 +347,8 @@
     {
       "repo": "pogopaule/awesome-sustainability-jobs",
       "number": 21,
+      "title": "Add company",
+      "url": "https://github.com/pogopaule/awesome-sustainability-jobs/pull/21",
       "base": "main",
       "merged_at": "2022-09-08",
       "default_branch": "main"
@@ -278,6 +356,8 @@
     {
       "repo": "polca/premise",
       "number": 316,
+      "title": "Keep efficiency excludes for every variable in external scenarios",
+      "url": "https://github.com/polca/premise/pull/316",
       "base": "master",
       "merged_at": "2026-10-14",
       "default_branch": "master"
@@ -285,6 +365,8 @@
     {
       "repo": "polca/premise",
       "number": 317,
+      "title": "Apply market efficiency filters the same way as production pathways",
+      "url": "https://github.com/polca/premise/pull/317",
       "base": "master",
       "merged_at": "2026-10-14",
       "default_branch": "master"
@@ -292,6 +374,8 @@
     {
       "repo": "Pseudomanifold/latex-credits",
       "number": 13,
+      "title": "Protect names stored by  \\credit from expansion",
+      "url": "https://github.com/Pseudomanifold/latex-credits/pull/13",
       "base": "main",
       "merged_at": "2026-11-01",
       "default_branch": "main"
@@ -299,6 +383,8 @@
     {
       "repo": "Pseudomanifold/latex-credits",
       "number": 14,
+      "title": "docs: prepare credits for CTAN",
+      "url": "https://github.com/Pseudomanifold/latex-credits/pull/14",
       "base": "main",
       "merged_at": "2026-11-08",
       "default_branch": "main"
@@ -306,6 +392,8 @@
     {
       "repo": "pyOpenSci/python-package-guide",
       "number": 823,
+      "title": "docs: use well-known project URL labels in the pyproject.toml tutorial",
+      "url": "https://github.com/pyOpenSci/python-package-guide/pull/823",
       "base": "main",
       "merged_at": "2026-10-13",
       "default_branch": "main"
@@ -313,6 +401,8 @@
     {
       "repo": "pyOpenSci/python-package-guide",
       "number": 824,
+      "title": "docs: update Poetry dependency groups for PEP 735",
+      "url": "https://github.com/pyOpenSci/python-package-guide/pull/824",
       "base": "main",
       "merged_at": "2026-10-14",
       "default_branch": "main"
@@ -320,6 +410,8 @@
     {
       "repo": "pyOpenSci/python-package-guide",
       "number": 827,
+      "title": "docs: use a requests version that exists in the pyproject.toml tutorial",
+      "url": "https://github.com/pyOpenSci/python-package-guide/pull/827",
       "base": "main",
       "merged_at": "2026-10-16",
       "default_branch": "main"
@@ -327,6 +419,8 @@
     {
       "repo": "sabuhish/fastapi-mail",
       "number": 283,
+      "title": "Improve Redis connection handling — flexible auth + proper host override + modern close",
+      "url": "https://github.com/sabuhish/fastapi-mail/pull/283",
       "base": "master",
       "merged_at": "2026-08-22",
       "default_branch": "master"
@@ -334,6 +428,8 @@
     {
       "repo": "sabuhish/fastapi-mail",
       "number": 284,
+      "title": "feature: Allow passing existing async Redis client to DefaultChecker (reuse connections)",
+      "url": "https://github.com/sabuhish/fastapi-mail/pull/284",
       "base": "master",
       "merged_at": "2025-12-08",
       "default_branch": "master"
@@ -341,6 +437,8 @@
     {
       "repo": "SALib/SALib",
       "number": 700,
+      "title": "fix: accept lists in ProblemSpec's set_samples and set_results",
+      "url": "https://github.com/SALib/SALib/pull/700",
       "base": "main",
       "merged_at": "2026-10-29",
       "default_branch": "main"
@@ -348,6 +446,8 @@
     {
       "repo": "SALib/SALib",
       "number": 706,
+      "title": "Honour seed=0 in analyze functions and radial samplers (#704)",
+      "url": "https://github.com/SALib/SALib/pull/706",
       "base": "main",
       "merged_at": "2026-10-30",
       "default_branch": "main"
@@ -355,6 +455,8 @@
     {
       "repo": "SALib/SALib",
       "number": 710,
+      "title": "Check X and Y in the analyze CLI the way ProblemSpec does",
+      "url": "https://github.com/SALib/SALib/pull/710",
       "base": "main",
       "merged_at": "2026-11-15",
       "default_branch": "main"
@@ -362,6 +464,8 @@
     {
       "repo": "SALib/SALib",
       "number": 713,
+      "title": "test(cli): exercise discovered sampling and analysis methods",
+      "url": "https://github.com/SALib/SALib/pull/713",
       "base": "main",
       "merged_at": "2026-11-05",
       "default_branch": "main"
@@ -369,6 +473,8 @@
     {
       "repo": "SALib/SALib",
       "number": 714,
+      "title": "fix(delta): draw the raw-mode delta subset without replacement",
+      "url": "https://github.com/SALib/SALib/pull/714",
       "base": "main",
       "merged_at": "2026-11-17",
       "default_branch": "main"
@@ -376,6 +482,8 @@
     {
       "repo": "SALib/SALib",
       "number": 715,
+      "title": "fix(cli): use analysis defaults and read radial resamples",
+      "url": "https://github.com/SALib/SALib/pull/715",
       "base": "main",
       "merged_at": "2026-11-11",
       "default_branch": "main"
@@ -383,6 +491,8 @@
     {
       "repo": "SchemaStore/schemastore",
       "number": 6522,
+      "title": "Add sourceledger sources.toml to the catalog",
+      "url": "https://github.com/SchemaStore/schemastore/pull/6522",
       "base": "master",
       "merged_at": "2026-10-19",
       "default_branch": "master"
@@ -390,6 +500,8 @@
     {
       "repo": "SchemaStore/schemastore",
       "number": 6531,
+      "title": "webjob-publish-settings: apply the keywords beside `$ref` under draft-07",
+      "url": "https://github.com/SchemaStore/schemastore/pull/6531",
       "base": "master",
       "merged_at": "2026-10-21",
       "default_branch": "master"
@@ -397,6 +509,8 @@
     {
       "repo": "sentier-dev/sentier_data_tools",
       "number": 2,
+      "title": "2024 10 iri improvements",
+      "url": "https://github.com/sentier-dev/sentier_data_tools/pull/2",
       "base": "main",
       "merged_at": "2024-10-09",
       "default_branch": "main"
@@ -404,6 +518,8 @@
     {
       "repo": "streetsidesoftware/cspell-dicts",
       "number": 5339,
+      "title": "fix: Add '.ipynb' to filetypes dictionary",
+      "url": "https://github.com/streetsidesoftware/cspell-dicts/pull/5339",
       "base": "main",
       "merged_at": "2026-03-03",
       "default_branch": "main"
@@ -411,6 +527,8 @@
     {
       "repo": "streetsidesoftware/cspell-dicts",
       "number": 5364,
+      "title": "fix: add new technical terms (fernet, fontawesome, Zensical, etc.)",
+      "url": "https://github.com/streetsidesoftware/cspell-dicts/pull/5364",
       "base": "main",
       "merged_at": "2026-03-22",
       "default_branch": "main"
@@ -418,6 +536,8 @@
     {
       "repo": "typst/packages",
       "number": 6284,
+      "title": "credit-matrix:0.11.0",
+      "url": "https://github.com/typst/packages/pull/6284",
       "base": "main",
       "merged_at": "2026-11-06",
       "default_branch": "main"
@@ -425,6 +545,8 @@
     {
       "repo": "typst/packages",
       "number": 6377,
+      "title": "credit-matrix:0.12.0",
+      "url": "https://github.com/typst/packages/pull/6377",
       "base": "main",
       "merged_at": "2026-11-13",
       "default_branch": "main"
@@ -432,6 +554,8 @@
     {
       "repo": "typst/packages",
       "number": 6420,
+      "title": "credit-matrix:0.13.0",
+      "url": "https://github.com/typst/packages/pull/6420",
       "base": "main",
       "merged_at": "2026-11-17",
       "default_branch": "main"

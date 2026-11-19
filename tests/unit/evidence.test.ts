@@ -15,6 +15,8 @@ const root = resolve(import.meta.dirname, "../..");
 
 const node = (repo: string, number: number) => ({
   number,
+  title: `Change ${number}`,
+  url: `https://github.com/${repo}/pull/${number}`,
   baseRefName: "main",
   mergedAt: "2026-01-02T03:04:05Z",
   repository: { nameWithOwner: repo, defaultBranchRef: { name: "main" } },
@@ -34,6 +36,16 @@ test("parseUpstream refuses an empty, partial or truncated search, so the last g
 test("parseUpstream records each merge as a YYYY-MM-DD date", () => {
   const [parsed] = parseUpstream({ data: { search: { issueCount: 1, nodes: [node("a/b", 1)] } } });
   assert.equal(parsed.merged_at, "2026-01-02");
+});
+
+test("parseUpstream keeps each PR's title and URL, and refuses one without them", () => {
+  const [parsed] = parseUpstream({ data: { search: { issueCount: 1, nodes: [node("a/b", 7)] } } });
+  assert.equal(parsed.title, "Change 7");
+  assert.equal(parsed.url, "https://github.com/a/b/pull/7");
+  assert.throws(
+    () => parseUpstream({ data: { search: { issueCount: 1, nodes: [{ ...node("a/b", 7), title: "" }] } } }),
+    /missing a field/,
+  );
 });
 
 const pr = (repo: string, number: number, base = "main") => ({
