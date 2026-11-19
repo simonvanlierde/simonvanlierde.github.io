@@ -101,7 +101,7 @@ test("the homepage links to the CV, and the CV links back", async ({ page }) => 
   // Reduced motion disables the cross-document view transition. Headless Chromium
   // suspends rendering during it, so the second click times out. A harness quirk only.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  // The home page keeps its links behind a Menu button below 1360px.
+  // The home page keeps its links behind a Menu button below 1120px.
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
 

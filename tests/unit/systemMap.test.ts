@@ -6,7 +6,7 @@ import { parse } from "yaml";
 import { outsideRepos } from "../../src/data/externals.ts";
 import { ProjectSchema } from "../../src/data/projectSchema.ts";
 import { card, dockHtml, esc, restHtml } from "../../src/data/systemCards.ts";
-import { type Geometry, LP, layout, PORTX, XT } from "../../src/data/systemLayout.ts";
+import { COMPACT, type Geometry, LP, layout, PORTX, sample, XT } from "../../src/data/systemLayout.ts";
 import { systemInput } from "../../src/data/systemMap.ts";
 import { buildModel, type MapInput, MIN_ROUTES, MIN_STATIONS } from "../../src/data/systemModel.ts";
 import { upstream } from "../../src/data/upstream.ts";
@@ -22,6 +22,7 @@ const entries = readdirSync(dir)
 const real = systemInput(entries);
 const model = buildModel(real);
 const geo = layout(model);
+const compact = layout(model, COMPACT);
 
 const overlaps = (g: Geometry) => {
   const out: string[][] = [];
@@ -153,4 +154,82 @@ test("a card names its numbers from the data, and a PR shows its title, date and
   assert.match(proj.line, /\S/);
   assert.match(proj.links, /Read the story/);
   for (const key of ["p:r9lab", "d:bag", "s:collect", "r:relation|checks"]) assert.ok(card(model, key).title, key);
+});
+
+/** Pairs of lines from different flows that cross. At rest a stage's direct PRs are one line per family. */
+const restCrossings = (g: Geometry) => {
+  const lines: { flow: string; pts: [number, number][] }[] = [];
+  for (const f of g.flows) {
+    if (f.dt) lines.push({ flow: f.key, pts: sample(f.dt) });
+    if (f.rt) lines.push({ flow: f.key, pts: sample(f.rt) });
+    for (const e of f.br)
+      for (const d of f.rt ? [e.ap] : e.dp.split(/(?=M)/)) lines.push({ flow: f.key, pts: sample(d) });
+  }
+  const ccw = (a: number[], b: number[], c: number[]) => (c[1] - a[1]) * (b[0] - a[0]) > (b[1] - a[1]) * (c[0] - a[0]);
+  const cross = (a: number[], b: number[], c: number[], d: number[]) =>
+    ccw(a, c, d) !== ccw(b, c, d) && ccw(a, b, c) !== ccw(a, b, d);
+  let n = 0;
+  for (let i = 0; i < lines.length; i++)
+    for (let j = i + 1; j < lines.length; j++) {
+      if (lines[i].flow === lines[j].flow) continue;
+      const [p, q] = [lines[i].pts, lines[j].pts];
+      let hit = false;
+      for (let a = 1; a < p.length && !hit; a++)
+        for (let b = 1; b < q.length && !hit; b++) hit = cross(p[a - 1], p[a], q[b - 1], q[b]);
+      if (hit) n++;
+    }
+  return n;
+};
+
+// Measured before the rest state drew one line per (stage, family): 100 crossing pairs among 55 lines,
+// with the libraries in barycentre order and every PR drawn. The rank order and the trunks must not exceed it.
+const CROSSINGS_BEFORE = 100;
+
+test("at rest the corridor draws fewer lines and no more crossings than before", () => {
+  const n = restCrossings(geo);
+  assert.ok(n <= CROSSINGS_BEFORE, `${n} crossing pairs at rest`);
+  const direct = geo.flows.filter((f) => f.rt);
+  assert.ok(direct.length > 0 && direct.every((f) => f.br.every((e) => e.ap.startsWith("M"))));
+  assert.ok(restCrossings(compact) <= CROSSINGS_BEFORE);
+});
+
+test("libraries rank by merged PRs inside a family, and the families keep the stage order", () => {
+  for (const f of real.families) {
+    const ls = geo.libOrder.flatMap((id) => real.libs.filter((l) => l.id === id && l.family === f));
+    for (let i = 1; i < ls.length; i++) {
+      const [a, b] = [ls[i - 1], ls[i]];
+      assert.ok(
+        a.prs.length > b.prs.length || (a.prs.length === b.prs.length && a.name.localeCompare(b.name) <= 0),
+        `${a.name} before ${b.name}`,
+      );
+    }
+  }
+  const firstOf = (f: string) => geo.famY[f].y;
+  assert.deepEqual(
+    [...real.families].sort((a, b) => firstOf(a) - firstOf(b)),
+    real.families,
+  );
+});
+
+test("the compact frame fits 1100px, wraps long dataset names, and keeps every label apart", () => {
+  assert.deepEqual(overlaps(compact), []);
+  // The text boxes are 0.52em per character, wide on purpose; a family header's estimate runs past the edge, its real width does not.
+  assert.ok(compact.boxes.filter((b) => !b.key.startsWith("f:")).every((b) => b.x >= -8 && b.x + b.w <= COMPACT.W));
+  assert.ok(compact.dock.width >= 600 && compact.dock.top + compact.dock.height <= compact.H - 30);
+  const ys = Object.values(compact.lyOf).sort((a, b) => a - b);
+  for (let i = 1; i < ys.length; i++) assert.ok(ys[i] - ys[i - 1] >= 24);
+});
+
+test("a route card names the stations that reach nothing", () => {
+  const html = JSON.stringify(card(model, "r:kind|performance").rows);
+  assert.match(html, /No library or dataset reached/);
+});
+
+test("a project card gives its latest release and date, and a PR list runs newest first", () => {
+  const withRelease = real.projects.find((p) => p.version && p.released);
+  assert.ok(withRelease);
+  const first = card(model, `p:${withRelease.id}`).rows[0].t;
+  assert.ok(first.includes(`v${withRelease.version}`) && first.includes(withRelease.released as string));
+  const dates = card(model, "l:SALib/SALib").rows.flatMap((r) => (r.d ? [r.d] : []));
+  assert.deepEqual(dates, [...dates].sort().reverse());
 });

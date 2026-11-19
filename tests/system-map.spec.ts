@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 const desktop = { width: 1440, height: 900 };
 const phone = { width: 390, height: 844 };
-const node = (page: Page, key: string) => page.locator(`#svg [data-k="${key}"]`);
+const node = (page: Page, key: string) => page.locator(`svg.fig [data-k="${key}"]`);
 const dockTitle = (page: Page) => page.locator("#dockbody h2");
 
 test.describe("desktop", () => {
@@ -53,7 +53,7 @@ test.describe("desktop", () => {
   test("keyboard: Tab in, arrows along the spine, Right to a library, Home and End, Enter pins", async ({ page }) => {
     await page.goto("/#sel=none");
     const focused = () => page.evaluate(() => document.activeElement?.getAttribute("data-k"));
-    await page.locator("#svg [tabindex='0']").focus();
+    await page.locator("svg.fig [tabindex='0']").focus();
     const first = await focused();
     expect(first?.[0]).toMatch(/[sp]/);
     await page.keyboard.press("End");
@@ -85,7 +85,7 @@ test.describe("desktop", () => {
   test("every spine and library row is clickable within 8px of its centre", async ({ page }) => {
     await page.goto("/#sel=none");
     const keys = await page
-      .locator("#svg g.node[data-k]")
+      .locator("svg.fig g.node[data-k]")
       .evaluateAll((els) => els.map((e) => e.getAttribute("data-k")));
     expect(keys.length).toBeGreaterThan(40);
     const bad: string[] = [];
@@ -111,7 +111,7 @@ test.describe("desktop", () => {
   test("interactive targets are at least 24px tall", async ({ page }) => {
     await page.goto("/");
     const small = await page
-      .locator("#svg .hit")
+      .locator("svg.fig .hit")
       .evaluateAll((els) =>
         els
           .map((e) => ({ k: e.closest("[data-k]")?.getAttribute("data-k"), h: e.getBoundingClientRect().height }))
@@ -152,12 +152,70 @@ test.describe("desktop", () => {
   });
 });
 
+for (const [width, height] of [
+  [1280, 800],
+  [1366, 768],
+]) {
+  test.describe(`compact desktop ${width}x${height}`, () => {
+    test.use({ viewport: { width, height } });
+
+    test("the figure shows, nothing scrolls sideways, no label overlaps another", async ({ page }) => {
+      await page.goto("/#sel=none");
+      await expect(page.locator("svg.fig")).toBeVisible();
+      await expect(page.locator("#phone")).toBeHidden();
+      const [sw, cw] = await page.evaluate(() => [
+        document.documentElement.scrollWidth,
+        document.documentElement.clientWidth,
+      ]);
+      expect(sw).toBeLessThanOrEqual(cw);
+      const clash = await page.evaluate(() => {
+        const rects = [...document.querySelectorAll<SVGTextElement>("svg.fig text")]
+          .filter((t) => t.textContent?.trim() && t.getBoundingClientRect().width > 0)
+          .map((t) => ({ t: t.textContent?.trim(), r: t.getBoundingClientRect() }));
+        const out: string[] = [];
+        for (let i = 0; i < rects.length; i++)
+          for (let j = i + 1; j < rects.length; j++) {
+            const [a, b] = [rects[i].r, rects[j].r];
+            if (a.left + 1 < b.right && b.left + 1 < a.right && a.top + 1 < b.bottom && b.top + 1 < a.bottom)
+              out.push(`${rects[i].t} / ${rects[j].t}`);
+          }
+        return out;
+      });
+      expect(clash).toEqual([]);
+    });
+
+    test("the pinned card is fully inside the viewport, also for a library and after scrolling", async ({ page }) => {
+      await page.goto("/");
+      const inside = async () => {
+        const box = await page.locator("#dock").boundingBox();
+        expect(box?.y).toBeGreaterThanOrEqual(0);
+        expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(height);
+      };
+      await expect(page.locator("#dockbody h2")).toHaveText("brightway-benchmarks");
+      await inside();
+      await page.locator('svg.fig [data-k="l:oie-mines-paristech/lca_algebraic"]').click();
+      await expect(page.locator("#dockbody h2")).toHaveText("lca_algebraic");
+      await inside();
+      await page.mouse.wheel(0, 300);
+      await page.waitForTimeout(150);
+      await inside();
+    });
+
+    test("the rest state is one line of counts: no box and no close button", async ({ page }) => {
+      await page.goto("/#sel=none");
+      await expect(page.locator("#dock.rest")).toBeVisible();
+      await expect(page.locator("#dock .x")).toBeHidden();
+      await expect(page.locator("#dock")).toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
+    });
+  });
+}
+
 test.describe("without JavaScript", () => {
   test.use({ viewport: desktop, javaScriptEnabled: false });
 
   test("the figure, the pinned card and the table twin are in the page", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("#svg")).toBeVisible();
+    await expect(page.locator("svg.fig:visible")).toHaveCount(1);
     await expect(dockTitle(page)).toHaveText("brightway-benchmarks");
     await expect(page.locator("#foot")).toContainText("Counted 20");
     await page.locator("#twin summary").click();
