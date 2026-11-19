@@ -4,22 +4,76 @@ import ProjectStory from "../../components/ProjectStory.astro";
 import SiteFooter from "../../components/SiteFooter.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import { figureText } from "../../data/projectSchema.ts";
+import { systemInput } from "../../data/systemMap.ts";
+import { buildModel } from "../../data/systemModel.ts";
 import Base from "../../layouts/Base.astro";
 export async function getStaticPaths() {
-  return (await getCollection("projects")).map((entry) => ({ params: { id: entry.id }, props: { project: entry } }));
+  const all = await getCollection("projects");
+  const spine = buildModel(systemInput(all)).input.projects;
+  return all.map((entry) => {
+    const i = spine.findIndex((p) => p.id === entry.id);
+    const at = (j: number) => (j >= 0 && j < spine.length ? { id: spine[j].id, name: spine[j].name } : null);
+    return {
+      params: { id: entry.id },
+      props: {
+        project: entry,
+        spine: { i, n: spine.length, ids: spine.map((p) => p.stage), prev: at(i - 1), next: at(i + 1) },
+      },
+    };
+  });
 }
-const { project } = Astro.props as { project: CollectionEntry<"projects"> };
+const { project, spine } = Astro.props as {
+  project: CollectionEntry<"projects">;
+  spine: {
+    i: number;
+    n: number;
+    ids: string[];
+    prev: { id: string; name: string } | null;
+    next: { id: string; name: string } | null;
+  };
+};
+// The locator draws the home figure's spine as a row of stations; a gap marks a new stage.
+const STEP = 13;
+let x = 4;
+const dots = spine.ids.map((stage, i) => {
+  if (i && stage !== spine.ids[i - 1]) x += 5;
+  const at = x;
+  x += STEP;
+  return at;
+});
+const width = (dots.at(-1) ?? 0) + 4;
 ---
 <Base title={`${project.data.title} — Simon van Lierde`} description={figureText(project.data.description, project.data.figures)}>
   <SiteHeader />
   <main id="main" tabindex="-1" class="container project-page">
-    <a href={`/?project=${project.id}`}>Explore {project.data.title} in the map</a>
-    <h1>{project.data.title}</h1>
+    {
+      spine.i >= 0 && (
+        <nav class="spine-nav" aria-label="Along the system map">
+          {spine.prev ? <a class="step" rel="prev" href={`/projects/${spine.prev.id}/`}>← {spine.prev.name}</a> : <span />}
+          <a class="locator" href={`/#p=${project.id}`} aria-label={`${project.data.title} is station ${spine.i + 1} of ${spine.n} on the system map. Show it there.`}>
+            <svg viewBox={`0 0 ${width} 16`} width={width} height="16" aria-hidden="true">
+              <line x1="0" y1="8" x2={width} y2="8" />
+              {dots.map((x, i) => <circle class={i === spine.i ? "here" : ""} cx={x} cy="8" r={i === spine.i ? 5 : 2.5} />)}
+            </svg>
+          </a>
+          {spine.next ? <a class="step" rel="next" href={`/projects/${spine.next.id}/`}>{spine.next.name} →</a> : <span />}
+        </nav>
+      )
+    }
+    <div class="project-head"><h1>{project.data.title}</h1></div>
     <ProjectStory project={project} standalone />
   </main>
   <SiteFooter />
 </Base>
 <style>
   .project-page { max-width: 760px; padding-block: 32px 64px; }
-  h1 { font: italic 44px/1.1 var(--font-sans); margin-block: 24px; }
+  .spine-nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-s); flex-wrap: wrap; font: 0.875rem/1 var(--font-draft); }
+  .spine-nav .step, .locator { display: inline-flex; align-items: center; min-height: 44px; min-width: 24px; }
+  .spine-nav .step { text-decoration: none; }
+  .spine-nav .step:hover { text-decoration: underline; }
+  .locator line { stroke: var(--border-strong); stroke-width: 1; }
+  .locator circle { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1; }
+  .locator circle.here { fill: var(--accent); stroke: var(--accent); }
+  .project-head { background: var(--surface); border-radius: 6px; padding: 0 var(--space-m); margin-block: var(--space-m); }
+  h1 { font: italic 44px/1.1 var(--font-sans); margin-block: 0; padding-block: 24px; }
 </style>

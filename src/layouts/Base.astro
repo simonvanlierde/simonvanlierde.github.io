@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import "../styles/transition.css";
 
 interface Props {
   title: string;
@@ -49,6 +50,10 @@ const ogImageAlt =
     <link rel="preload" href="/fonts/schibsted-grotesk-latin-800.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/newsreader-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin />
 
+    <script is:inline type="speculationrules">
+      {"prerender":[{"where":{"href_matches":"/projects/*"},"eagerness":"moderate"}]}
+    </script>
+
     {/* Apply the saved theme before paint to avoid a flash. */}
     <script is:inline>
       // Blocked storage leaves the system theme in control.
@@ -84,6 +89,9 @@ const ogImageAlt =
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <slot />
+    <script>
+      import "../scripts/viewTransition.ts";
+    </script>
 
     <script is:inline>
       const btn = document.querySelector(".theme-toggle");
