@@ -230,7 +230,7 @@ test.describe("disassembly chart", () => {
 // Digit-bearing names the regions contain, not counts. Drop an entry once the
 // name leaves the page.
 const names = [
-  "Vue 3",
+  "Svelte 5",
   "JSON5",
   "check-json5",
   "JATS4R",

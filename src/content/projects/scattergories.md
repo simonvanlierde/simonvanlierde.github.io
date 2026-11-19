@@ -6,7 +6,7 @@ demo: https://scattergories.duinlab.nl
 artefact: web app
 tags:
   - React
-  - i18next
+  - Lingui
   - PWA
 category: personal
 tooling:
