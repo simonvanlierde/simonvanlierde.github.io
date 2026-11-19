@@ -16,82 +16,71 @@ web
 
 ## Product Purpose
 
-The site shows the open tools and data I contribute to industrial ecology and the circular economy,
-drawn as the system they belong to: where the data comes from, what it builds on, and who uses it
-downstream. Success is a reader who sees within seconds what I contribute and how it connects, then
-uses, checks, cites or adds to one piece of it, or gets in touch.
+The site shows the open software I build and improve for industrial ecology: data platforms,
+analysis tools, faster libraries, and the checks that keep results reproducible, in my own repos and
+in the field's libraries. Success is a reader who sees within seconds what I work on and where it
+sits in the field's own software, then uses, checks, cites or adds to one piece of it, or gets in
+touch.
 
 ## Redesign Scope
 
 The redesign replaces the whole website's information architecture, content presentation,
 navigation and visual system. Existing content and working public URLs are inputs; the existing
-homepage cards and page hierarchy do not constrain the result.
+homepage, its lanes and its reading pane do not constrain the result.
 
-The site header carries the name once; the homepage title is “Connected work”.
-The homepage organizes the work into data, research software, and tools and apps lanes. Selecting a project opens its
-full story, figures, interactive charts, evidence and actions in an integrated reading view. Groups
-unfold and refold in place. Threads provide curated routes through the same graph. Closing a view
-or using Back to map returns to the folded overview within the current thread. On desktop, the introduction and project reading share
-the left text rail while the map stays on the right. Demo and source actions lead the project story.
+The home is one figure of the work at full width. It arranges my projects and the upstream
+libraries I contributed to by the stage of research they serve: collecting data, describing and
+linking it, modelling and assessing, analysing at scale, publishing and reusing, with shared
+infrastructure underneath. A second reading is the kind of contribution: platform, tool,
+performance work, check or standard. The form of the figure (a graph, a grid, an index, a flow) is
+chosen by comparing drawn candidates, not fixed here.
 
-Opening a project emphasizes its immediate relationships, with connected work available near the
-top of its reading view. Declared tooling and one further dependency connection stay visible in
-quieter ink, with relationship labels and dotted tooling paths. Shared audiences alone do not
-establish a project connection. Unrelated projects and the global loop leave the selected view.
-The desktop reading pane takes roughly half the canvas. Lanes make room for supporting work while
-an interruptible camera eases closer to selection and returns to a wider overview. Hover or keyboard
-focus brings a node's paths forward. Nodes fade between states and shared connections remain;
-reduced motion uses the composed state immediately. Input and library controls open local explanations;
-their evidence is reached through explicit source links. One cluster can be unfolded at a time; opening another
-folds the previous one. Following a connected project switches both the reading content and map
-focus. Back to map closes reading and folds clusters in one step, regardless of projects visited. Browser Back restores the previous project, cluster, thread and reading position.
+Selecting an item shows a compact card in the figure: its name, one line, its dated numbers, what
+it connects to, and its demo and source. "Read the story" expands the item into its project page.
+The project page is a reading layout with a locator, a small version of the home figure that shows
+where the project sits and what it connects to: a tall column beside the story on a wide screen, a
+flat strip under the header on a phone. A list of its neighbours with the relation named sits below
+the locator. Browser Back returns to the home with the same item selected.
 
-Reading content uses the pane's width: charts and previews span it, paragraphs retain a readable
-measure, and totals and resource links adapt to the container. R9lab's monthly figures can be
-opened as a table beneath the chart.
+An index lists every project and library as a table that sorts and filters, with what each is built
+from and what uses it. It is the figure's text equivalent and works without JavaScript.
 
-Project and thread permalinks expose the same content for direct arrival and deeper reading.
-CV, notes, duinlab, contact, privacy and 404 are redesigned within the same system. A basic header
-and footer retain small direct links. A complete semantic alternative supports keyboard,
-assistive-technology and no-JavaScript use.
-
-The graph must not sit above a retained stack of portfolio cards. Visual quality, expressive motion
-and content integration are acceptance requirements; a working graph alone is insufficient.
+CV, notes, contact, privacy, duinlab and 404 each get a layout in the same visual system. Visual
+quality and motion that explains a change are acceptance requirements; a working figure alone is
+not enough.
 
 ## Positioning
 
-Mission, the line under my name: "I contribute open tools and data to industrial ecology and the
-circular economy, for anyone to use, check and add to."
+The line under my name: "I build and improve the open software industrial ecology runs on: data
+platforms, analysis tools, faster libraries, and the checks that keep results reproducible. Where
+the field already has a tool, I fix it there."
 
-Open infrastructure for industrial ecology, shown as the connected system it is: the platform
-(R9lab), the tools and datasets built on the field's libraries, and fixes merged into those
-libraries, each backed by a live demo, a DOI or a merged PR.
+R9lab is one data platform among the work, next to the benchmarks, the explorer and the checkers.
+Each claim is backed by a live demo, a DOI, a release or a merged PR.
 
 ## Operating Context
 
-- Readers arrive from a tool's README, a DOI landing page, a paper, a talk, a job application, or a
+- Readers arrive from a tool's README, a DOI landing page, a paper, a talk, or a
   shared link with a social card. Many read on a phone.
-- Selecting a project in the map opens its integrated content. Demo and source links stay explicit
-  and separate.
+- Selecting an item in the figure shows its card; its story opens on its own page. Demo and source
+  links stay explicit and separate.
 - duinlab.nl will redirect to `/duinlab/`, so that URL is public.
 - Nine project sites are other repos' GitHub Pages served under this domain (`/jsonvet/` and others);
   the sitemap lists them and the site must not shadow their paths.
 
 ## Capabilities and Constraints
 
-- Content: a home page with the work, one page per project, curated threads through the work, the
-  CV, technical notes, a `/duinlab/` list, and a privacy page.
+- Content: a home page with the work, an index, one page per project, the CV, technical notes, a
+  `/duinlab/` list, a contact page and a privacy page.
 - Most notes open with a paragraph that works alone as a LinkedIn or Bluesky post and links back to
   the note. Reference write-ups may skip it.
-- The work is drawn as a metabolism: the physical world it reads from, the field's libraries, my
-  projects by `layer` (data, software, tools and apps), and the people who use them. Each project
-  lists what it `builds_on` (drawn) and its `tooling` (project pages only); "used by" is derived.
-  `extracts` names the part of the physical world a project draws data from, `serves` who uses it
-  downstream now, and `could_serve` who it could serve next (drawn faint and dashed). The people are
-  five roles: researchers and students, research software builders, policy and planning,
-  circular-economy practitioners, and the public. Threads are curated stories across projects (circular data economy, footprints and
-  flows, open and fair research software, open and reproducible machine learning, tools that respect
-  people, built to scale and last), each with its own URL.
+- The figure draws my projects, the upstream libraries I sent fixes to, papers, talks, datasets and
+  the main third-party software a project depends on. Each item has a `stage` and, for my own
+  projects, a kind of contribution. Each project lists what it `builds_on`, its `tooling` and the
+  libraries it `fixes`; "used by" is derived.
+- Shipped work is drawn solid. Work in progress that is publicly announced is drawn hollow with a
+  date. Nothing unannounced is drawn.
+- The small personal web apps are one folded item outside the stages, which opens in place.
 - Groupings come from facts, not a hand-set field: R9lab's parts from its own card, the duinlab apps
   from a demo host ending in `.duinlab.nl`, and utilities from copier level `minimal`. Utilities stay
   off the CV.
@@ -126,7 +115,7 @@ libraries, each backed by a live demo, a DOI or a merged PR.
 ## Product Principles
 
 1. Show the working thing: a demo, a DOI or a merged PR beats a description.
-2. Show how the work connects: every project sits in the graph with what it uses and what uses it.
+2. Show how the work connects: every project sits in the figure with what it uses and what uses it.
 3. Every number is real and dated.
 4. The field's own tools come first: upstream work is ranked by how widely the field uses each tool.
 5. One fact lives in one place: metadata comes from the repos, not copied by hand.
