@@ -86,6 +86,18 @@ export const upstream: UpstreamProject[] = [
     prs: [295],
   },
   {
+    name: "Brightway (bw2io)",
+    repo: "brightway-lca/brightway2-io",
+    what: "fixed backup and restore for full-hash projects, where a backup could be taken from the wrong directory and a restore could come back empty",
+    prs: [352],
+  },
+  {
+    name: "Brightway (bw_processing)",
+    repo: "brightway-lca/bw_processing",
+    what: "made grouping a datapackage's resources linear in their number, where it took quadratic time with many small groups",
+    prs: [113],
+  },
+  {
     name: "Boavizta API",
     repo: "Boavizta/boaviztapi",
     what: "fixed a missing use-phase impact factor and accepted zero-valued bounds for impact criteria that returned 'not implemented'",
@@ -159,6 +171,8 @@ export const upstreamShowcase = [
     projects: [
       "brightway-lca/brightway2-calc",
       "brightway-lca/brightway2-data",
+      "brightway-lca/brightway2-io",
+      "brightway-lca/bw_processing",
       "brightway-lca/stats_arrays",
       "brightway-lca/bw_timex",
     ],

@@ -37,6 +37,8 @@ const libraryStage: Record<string, Stage> = {
   "LCA-ActivityBrowser/activity-browser": "model-and-assess",
   "IndEcol/pymrio": "model-and-assess",
   "brightway-lca/brightway2-calc": "model-and-assess",
+  "brightway-lca/brightway2-io": "model-and-assess",
+  "brightway-lca/bw_processing": "model-and-assess",
   "polca/premise": "model-and-assess",
   "GreenDelta/olca-ipc.py": "model-and-assess",
   "brightway-lca/stats_arrays": "model-and-assess",
@@ -76,8 +78,6 @@ const contributed = upstream.map(
 
 // Benchmarked or cross-checked, with no PRs of mine.
 const otherLibraries: ExternalItem[] = [
-  ["brightway-lca/brightway2-io", "Brightway (bw2io)"],
-  ["brightway-lca/bw_processing", "Brightway (bw_processing)"],
   ["brightway-lca/matrix_utils", "Brightway (matrix_utils)"],
   ["brightway-lca/bw_graph_tools", "Brightway (bw_graph_tools)"],
 ].map(([id, name]) => ({
