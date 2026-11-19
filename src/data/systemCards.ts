@@ -184,8 +184,8 @@ export function card(m: Model, key: string): Card {
 }
 
 const days = (asOf: string, d: string) => (Date.parse(asOf) - Date.parse(d)) / 864e5;
-/** Newer dates print darker: within 30 days, within 120 days, older. */
-const fade = (asOf: string, d: string) => [1, 0.72, 0.5][days(asOf, d) <= 30 ? 0 : days(asOf, d) <= 120 ? 1 : 2];
+/** Newer dates print darker: within 30 days, within 120 days, older (never below the 4.5:1 contrast text needs). */
+const fade = (asOf: string, d: string) => [1, 0.85, 0.75][days(asOf, d) <= 30 ? 0 : days(asOf, d) <= 120 ? 1 : 2];
 const rowsHtml = (m: Model, rows: Row[]) =>
   rows
     .map(

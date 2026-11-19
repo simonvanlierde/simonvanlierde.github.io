@@ -31,3 +31,7 @@ export const sheetLead = [role, headlineRest.at(-1)].filter((part) => part !== u
 /** The sentence under the lead on both sheets, and the index's meta description. */
 export const intro =
   "At CML, Leiden University, I write open software and collect open data for industrial ecology and the circular economy. Most of my time goes into R9lab, where we take products apart to record what they're made of.";
+
+/** The line under the name on the home page (PRODUCT.md, Positioning). */
+export const positioning =
+  "I build and improve the open software industrial ecology runs on: data platforms, analysis tools, faster libraries, and the checks that keep results reproducible. Where the field already has a tool, I fix it there.";

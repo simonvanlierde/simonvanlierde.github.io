@@ -63,6 +63,16 @@
       }
     },
     {
+      "includes": ["src/styles/system.css"],
+      "linter": {
+        "rules": {
+          "style": { "noDescendingSpecificity": "off" },
+          "complexity": { "noImportantStyles": "off" },
+          "suspicious": { "noDuplicateSelectors": "off" }
+        }
+      }
+    },
+    {
       "includes": ["scripts/**", "tests/**", "**/*.config.ts", "**/*.config.mjs"],
       "linter": {
         "rules": {

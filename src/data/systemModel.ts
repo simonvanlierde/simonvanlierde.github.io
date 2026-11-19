@@ -250,42 +250,6 @@ export function buildModel(input: MapInput) {
             ? ST.get(k.slice(2))?.label
             : routes.get(k.slice(2))?.label;
 
-  /** The edges and nodes a selection lights, and the route's own colour. */
-  function litOf(key: string | null) {
-    const eS = new Set<string>();
-    const nS = new Set<string>();
-    let col: string | null = null;
-    if (!key) return { eS, nS, col };
-    nS.add(key);
-    const add = (es: Edge[]) => {
-      for (const e of es) {
-        eS.add(e.id);
-        nS.add(e.src);
-        nS.add(e.dst);
-      }
-    };
-    const t = key[0];
-    if (t === "p") {
-      add(E.filter((e) => e.src === key || (e.pp && e.dst === key)));
-      const st = P.get(key.slice(2))?.stage;
-      if (st) nS.add(`s:${st}`);
-    } else if (t === "l" || t === "d") add(E.filter((e) => e.dst === key));
-    else if (t === "s") {
-      const ps = projectsOf(key.slice(2));
-      const pk = new Set(ps.map((p) => `p:${p.id}`));
-      add(E.filter((e) => e.src === key || (pk.has(e.src) && e.dst[0] === "l")));
-      for (const p of ps) nS.add(`p:${p.id}`);
-    } else {
-      const r = routes.get(key.slice(2));
-      if (r) {
-        add(r.edges.map((i) => EB.get(i) as Edge));
-        for (const p of r.projs) nS.add(`p:${p}`);
-        for (const s of r.stages) nS.add(`s:${s}`);
-        col = r.color;
-      }
-    }
-    return { eS, nS, col };
-  }
   const edgeColor = (e: Edge) =>
     e.kind === "improves"
       ? "var(--sm-imp)"
@@ -294,6 +258,50 @@ export function buildModel(input: MapInput) {
         : e.kind === "uses"
           ? "var(--sm-uses)"
           : "var(--sm-pub)";
+
+  /** The edges and nodes a selection lights, each with the colour it takes: the route's own, or its relation's. */
+  function litOf(key: string | null) {
+    const eS = new Set<string>();
+    const nS = new Set<string>();
+    let col: string | null = null;
+    if (key) {
+      nS.add(key);
+      const add = (es: Edge[]) => {
+        for (const e of es) {
+          eS.add(e.id);
+          nS.add(e.src);
+          nS.add(e.dst);
+        }
+      };
+      const t = key[0];
+      if (t === "p") {
+        add(E.filter((e) => e.src === key || (e.pp && e.dst === key)));
+        const st = P.get(key.slice(2))?.stage;
+        if (st) nS.add(`s:${st}`);
+      } else if (t === "l" || t === "d") add(E.filter((e) => e.dst === key));
+      else if (t === "s") {
+        const ps = projectsOf(key.slice(2));
+        const pk = new Set(ps.map((p) => `p:${p.id}`));
+        add(E.filter((e) => e.src === key || (pk.has(e.src) && e.dst[0] === "l")));
+        for (const p of ps) nS.add(`p:${p.id}`);
+      } else {
+        const r = routes.get(key.slice(2));
+        if (r) {
+          add(r.edges.map((i) => EB.get(i) as Edge));
+          for (const p of r.projs) nS.add(`p:${p}`);
+          for (const s of r.stages) nS.add(`s:${s}`);
+          col = r.color;
+        }
+      }
+    }
+    const ec = new Map([...eS].map((id) => [id, col ?? edgeColor(EB.get(id) as Edge)]));
+    const nc = new Map<string, string>();
+    for (const n of nS) {
+      const e = E.find((x) => eS.has(x.id) && (x.src === n || x.dst === n));
+      nc.set(n, col ?? (e ? edgeColor(e) : "var(--sm-ink)"));
+    }
+    return { eS, nS, col, ec, nc };
+  }
 
   return {
     input,
