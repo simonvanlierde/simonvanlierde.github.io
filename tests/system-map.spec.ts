@@ -80,6 +80,30 @@ test.describe("desktop", () => {
     await expect(dockTitle(page)).toHaveText("SALib");
   });
 
+  test("the first pin from the default state adds a history entry, later pins replace it", async ({ page }) => {
+    await page.goto("/");
+    await expect(dockTitle(page)).toHaveText("brightway-benchmarks");
+    const entries = () => page.evaluate(() => history.length);
+    const before = await entries();
+    await node(page, "p:sourceledger").click();
+    expect(await entries()).toBe(before + 1);
+    await node(page, "p:citesync").click();
+    expect(await entries()).toBe(before + 1);
+    await page.goBack();
+    await expect(page).toHaveURL(/#p=brightway-benchmarks/);
+    await expect(dockTitle(page)).toHaveText("brightway-benchmarks");
+  });
+
+  test("the help link is a labelled target of at least 24px that opens the keys", async ({ page }) => {
+    await page.goto("/");
+    const help = page.getByRole("button", { name: "Keyboard and help" });
+    const box = await help.boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(24);
+    expect(box?.width).toBeGreaterThanOrEqual(24);
+    await help.click();
+    await expect(page.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeVisible();
+  });
+
   test("going Back to an earlier pin puts the one tab stop on it", async ({ page }) => {
     await page.goto("/#p=sourceledger");
     await page.goto("/#p=citesync");
@@ -144,7 +168,7 @@ test.describe("desktop", () => {
     await page.goto("/#sel=none");
     const counts = await page.locator("svg.fig text.an").allTextContents();
     expect(counts.length).toBeGreaterThan(0);
-    for (const c of counts) expect(c).toMatch(/^\d+ PRs$/);
+    for (const c of counts) expect(c).toMatch(/^\d+ PRs?$/);
   });
 
   test("a route set pins a route, and the set is in the hash", async ({ page }) => {
@@ -303,6 +327,16 @@ for (const [width, height] of [
       expect(clash).toEqual([]);
     });
 
+    test("the contribution chips end at least 24px before the library column", async ({ page }) => {
+      await page.goto("/#sel=none&set=kind");
+      const gap = await page.evaluate(() => {
+        const chips = [...document.querySelectorAll<HTMLElement>('#ctrl [data-chips="kind"] .chip')];
+        const lib = document.querySelector<SVGGraphicsElement>("svg.fig .fh") as SVGGraphicsElement;
+        return lib.getBoundingClientRect().left - (chips.at(-1) as HTMLElement).getBoundingClientRect().right;
+      });
+      expect(gap).toBeGreaterThanOrEqual(24);
+    });
+
     test("every card holds its text and buttons", async ({ page }) => {
       await page.goto("/");
       expect(await cardOverflows(page)).toEqual([]);
@@ -413,6 +447,13 @@ test.describe("phone", () => {
       await expect(g).toHaveAttribute("aria-label", /no project of mine/);
     }
     await expect(page.getByRole("group", { name: /improves 1, no project of mine/ })).toHaveCount(1);
+  });
+
+  test("a dataset row sits in the station of the project that reads or publishes it", async ({ page }) => {
+    await page.goto("/#p=citesync");
+    const row = page.locator('#acc .stn[data-stn="p:codemeta-drift"] .db', { hasText: "CodeMeta crosswalks" });
+    await expect(row).toBeVisible();
+    await expect(page.locator('#acc .stn[data-stn="p:citesync"] .db')).toHaveCount(0);
   });
 
   test("Back from an expanded library sheet does not bring an expanded sheet back", async ({ page }) => {

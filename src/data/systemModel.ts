@@ -246,6 +246,19 @@ export function buildModel(input: MapInput) {
       ? `p:${busiest.id}`
       : null;
 
+  /** A stage's own PRs to libraries no project of mine is tied to: the total, by family, and the sentence that says so. */
+  const directOf = (stage: string) => {
+    const by = new Map<string, number>();
+    for (const e of E)
+      if (e.src === `s:${stage}`) {
+        const f = L.get(e.dst.slice(2))?.family ?? "";
+        by.set(f, (by.get(f) ?? 0) + e.n);
+      }
+    const n = [...by.values()].reduce((a, b) => a + b, 0);
+    const split = by.size > 1 ? ` (${[...by].map(([f, c]) => `${c} ${f}`).join(", ")})` : "";
+    return { n, by, text: `${plural(n, "merged PR")} to libraries with no project of mine${split}` };
+  };
+
   /** The stage a station, stage or dataset key belongs to. */
   const stageOf = (k: string) =>
     k[0] === "p"
@@ -337,6 +350,7 @@ export function buildModel(input: MapInput) {
     defaultPin,
     nameOf,
     stageOf,
+    directOf,
     litOf,
     edgeColor,
     projectsOf,

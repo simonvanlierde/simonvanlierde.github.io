@@ -9,7 +9,7 @@ import { card, dockHtml, esc, restHtml } from "../../src/data/systemCards.ts";
 import { COMPACT, type Geometry, LP, layout, PORTX, sample, XT } from "../../src/data/systemLayout.ts";
 import { systemInput } from "../../src/data/systemMap.ts";
 import { buildModel, type MapInput, MIN_ROUTES, MIN_STATIONS } from "../../src/data/systemModel.ts";
-import { renderSvg, twin } from "../../src/data/systemRender.ts";
+import { renderPhone, renderSvg, twin } from "../../src/data/systemRender.ts";
 import upstreamJson from "../../src/data/upstream.json" with { type: "json" };
 import { upstream } from "../../src/data/upstream.ts";
 import { stressInput } from "../fixtures/stressMap.ts";
@@ -257,7 +257,7 @@ test("a PR list runs newest first", () => {
 test("every trunk count at rest carries its unit", () => {
   const counts = [...renderSvg(model, geo, null).matchAll(/class="an"[^>]*>([^<]*)</g)].map((m) => m[1]);
   assert.ok(counts.length > 0);
-  for (const c of counts) assert.match(c, /^\d+ PRs$/);
+  for (const c of counts) assert.match(c, /^\d+ PRs?$/);
 });
 
 test("the table twin lists every edge the figure draws, in the row of its source", () => {
@@ -289,4 +289,117 @@ test("a figure with no staged project lays out and has no default pin", () => {
   assert.equal(empty.defaultPin, null);
   assert.doesNotThrow(() => layout(empty));
   assert.doesNotThrow(() => layout(empty, COMPACT));
+});
+
+const labelsByStage = (g: Geometry) => {
+  const svg = renderSvg(model, g, null);
+  const out = new Map<string, { n: number; name: string }[]>();
+  for (const m of svg.matchAll(
+    /<text class="an"[^>]*aria-label="(\d+) merged PRs? from ([^"]+?) to [^"]+"[^>]*>(\d+) PRs?</g,
+  )) {
+    // the label's name and its text give the same count, or the entry is counted as 0 and the sum fails
+    out.set(m[2], [...(out.get(m[2]) ?? []), { n: m[1] === m[3] ? Number(m[1]) : 0, name: m[0] }]);
+  }
+  return out;
+};
+
+test("every trunk is labelled, and a stage's trunk labels sum to its head and to the data", () => {
+  for (const g of [geo, compact]) {
+    const labels = labelsByStage(g);
+    const svg = renderSvg(model, g, null);
+    for (const st of real.stages) {
+      const derived = real.libs
+        .filter((l) => l.stage === st.id)
+        .reduce((a, l) => a + l.prs.filter((p) => !p.via).length, 0);
+      const head = svg.match(new RegExp(`data-k="s:${st.id}"[\\s\\S]*?</g>`))?.[0] ?? "";
+      const shown = Number(head.match(/> {3}(\d+) PRs?</)?.[1] ?? 0);
+      const sum = (labels.get(st.label) ?? []).reduce((a, l) => a + l.n, 0);
+      assert.equal(shown, derived, `${st.id} head`);
+      assert.equal(sum, derived, `${st.id} trunk labels`);
+      const flows = g.flows.filter((f) => f.src === `s:${st.id}`);
+      assert.equal(labels.get(st.label)?.length ?? 0, flows.length, `${st.id} labels every trunk`);
+      // the lines leave the stage head's own port, a short bar under its row
+      const port = g.ports.find((q) => q.key === `s:${st.id}`);
+      assert.ok(!flows.length || (port && port.y === g.hdrY[st.id] + 10 && port.h <= 14), `${st.id} port`);
+    }
+  }
+  assert.match(
+    renderSvg(model, geo, null),
+    /aria-description="[^"]*30 merged pull requests to libraries with no project of mine \(24 Other modelling tools, 6 Brightway\)/,
+  );
+  assert.match(
+    card(model, "s:model-and-assess").line,
+    /30 merged PRs to libraries with no project of mine \(24 Other modelling tools, 6 Brightway\)/,
+  );
+});
+
+test("every dataset sits with the project that reads or publishes it, in every rendering", () => {
+  const phone = renderPhone(model, null);
+  const stations = phone.split('<div class="stn').slice(1);
+  for (const d of real.dsets) {
+    const edge = model.EB.get(`w|${d.id}`);
+    assert.equal(edge?.src, `p:${d.proj}`);
+    assert.equal(model.P.get(d.proj)?.stage, d.stage, `${d.id} belongs to its project's stage`);
+    // phone: the row is inside the station of its project, and nowhere else
+    const inside = stations.filter((blk) => blk.includes(`data-k="d:${d.id}"`));
+    assert.equal(inside.length, 1, `${d.id} once in the phone list`);
+    assert.ok(inside[0].includes(`data-stn="p:${d.proj}"`), `${d.id} under ${d.proj} on the phone`);
+    // desktop and compact: the dataset's line starts at its project's row and ends at its own
+    for (const g of [geo, compact]) {
+      const path = g.paths.get(`w|${d.id}`) as string;
+      const [, y0] = (path.match(/^M[\d.-]+ ([\d.-]+)/) as RegExpMatchArray).map(Number);
+      assert.ok(Math.abs(y0 - g.stY[d.proj]) <= 6, `${d.id} leaves ${d.proj}`);
+      const nearest = real.projects
+        .map((p) => p.id)
+        .sort((a, b) => Math.abs(g.stY[a] - y0) - Math.abs(g.stY[b] - y0))[0];
+      assert.equal(nearest, d.proj, `${d.id} leaves the nearest station`);
+    }
+    // card and table twin
+    const dc = card(model, `d:${d.id}`);
+    assert.ok(dc.line.includes(`${edge?.kind === "pub" ? "Published by" : "Read by"} ${model.P.get(d.proj)?.name}`));
+    const pc = JSON.stringify(card(model, `p:${d.proj}`).rows);
+    assert.ok(pc.includes(esc(d.name)), `${d.proj} card names ${d.id}`);
+  }
+  const rows = [...twin(model).matchAll(/<tr>(.*?)<\/tr>/g)].map((m) =>
+    [...m[1].matchAll(/<t[dh][^>]*>(.*?)<\/t[dh]>/g)].map((c) => c[1].replace(/<[^>]+>/g, "").replaceAll("&amp;", "&")),
+  );
+  for (const d of real.dsets) {
+    const r = rows.find((x) => x[0] === d.name && x.length === 3);
+    assert.equal(r?.[2], model.P.get(d.proj)?.name, `table row of ${d.id}`);
+  }
+});
+
+test("every library line on the phone and in the cards hangs from a source the data has", () => {
+  const phone = renderPhone(model, null);
+  for (const sec of phone.split('<section class="grp"').slice(1)) {
+    const stage = (sec.match(/data-g="([^"]+)"/) as RegExpMatchArray)[1];
+    for (const blk of sec.split('<div class="stn').slice(1)) {
+      const proj = (blk.match(/data-stn="p:([^"]+)"/) as RegExpMatchArray)[1];
+      assert.equal(model.P.get(proj)?.stage, stage);
+      // the station block ends at the next station or at the stage's own group
+      const own = blk.split('<div class="loop improves direct')[0];
+      for (const lp of own.split('<div class="loop ').slice(1)) {
+        const kind = (lp.match(/^\w+/) as RegExpMatchArray)[0];
+        for (const l of lp.matchAll(/data-k="l:([^"]+)"/g)) {
+          const e = model.E.find((x) => x.src === `p:${proj}` && x.dst === `l:${l[1]}` && x.kind === kind);
+          assert.ok(e, `${proj} ${kind} ${l[1]}`);
+        }
+      }
+    }
+    const direct = sec.split('<div class="loop improves direct').slice(1);
+    assert.equal(direct.length, model.E.some((e) => e.src === `s:${stage}`) ? 1 : 0, `${stage} direct group`);
+    for (const blk of direct)
+      for (const l of blk.matchAll(/data-k="l:([^"]+)"/g))
+        assert.ok(
+          model.E.find((x) => x.src === `s:${stage}` && x.dst === `l:${l[1]}`),
+          `${stage} direct ${l[1]}`,
+        );
+  }
+  for (const l of real.libs) {
+    const c = card(model, `l:${l.id}`);
+    for (const pr of l.prs.filter((x) => x.via))
+      assert.ok(JSON.stringify(c.rows).includes(esc(model.P.get(pr.via as string)?.name ?? "")));
+    for (const e of model.E.filter((x) => x.dst === `l:${l.id}` && x.kind === "checks"))
+      assert.ok(JSON.stringify(c.rows).includes(esc(model.nameOf(e.src) ?? "")), `${l.id} checked by ${e.src}`);
+  }
 });

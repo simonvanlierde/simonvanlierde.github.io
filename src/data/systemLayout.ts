@@ -67,6 +67,7 @@ const GAPS = 24;
 const LIBTOP = 126;
 const PP = 2.2; // one hairline per merged PR, pitch in px
 const RR = 28; // trunk corner radius
+const FAN = 30; // run of a stage's lines from its port to their slots
 
 const f1 = (n: number) => +n.toFixed(1);
 type Pt = [number, number, number?];
@@ -150,7 +151,9 @@ export interface Flow {
   dt: string | null;
   /** At rest a stage's direct PRs into one family draw as this single line, with the count at the port. */
   rt: string | null;
-  cn: { x: number; y: number; n: number } | null;
+  cn: { x: number; y: number; w: number; n: number } | null;
+  /** Where the lines of a stage's direct PRs leave: the stage head's own port, not a station's row. */
+  py: number;
 }
 export interface Port {
   key: string;
@@ -240,6 +243,7 @@ export function layout(model: Model, k: Frame = FULL) {
         dt: null,
         rt: null,
         cn: null,
+        py: 0,
       };
       byKey.set(k, f);
       flows.push(f);
@@ -328,24 +332,29 @@ export function layout(model: Model, k: Frame = FULL) {
   for (const f of flows) {
     const s = f.up ? 1 : -1;
     const trunkShared = f.kind === "checks" && f.br.length > 1;
+    const direct = f.src[0] === "s";
+    f.py = direct ? rowOf(f.src) + 10 : f.sy;
+    // a stage's lines fan out from the point of its own port, over FAN px, into their slots
+    const x0 = PORTX + 2.5 + (direct ? FAN : 0);
     const trunkD = (o: number, endX: number) => {
-      const x0 = PORTX + 2.5;
       const y0 = f.sy + o;
       const y1 = f.yf + o;
-      if (Math.abs(y1 - y0) < 0.4) return `M${f1(x0)} ${f1(y0)}L${f1(endX)} ${f1(y1)}`;
-      if (Math.abs(f.yf - f.sy) < 2 * RR + 8) {
-        const h = Math.min(56, Math.abs(y1 - y0) * 0.7 + 26);
-        return `M${f1(x0)} ${f1(y0)}L${f1(f.xc - h)} ${f1(y0)}${sBump(f.xc - h, y0, f.xc + h, y1)}L${f1(endX)} ${f1(y1)}`;
-      }
-      return rpath([
-        [x0, y0],
-        [f.xc + s * o, y0, RR + s * o],
-        [f.xc + s * o, y1, RR - s * o],
-        [endX, y1],
-      ]);
+      let d: string;
+      if (Math.abs(y1 - y0) < 0.4) d = `M${f1(x0)} ${f1(y0)}L${f1(endX)} ${f1(y1)}`;
+      else if (Math.abs(f.yf - f.sy) < 2 * RR + 8) {
+        const h = Math.min(56, Math.abs(y1 - y0) * 0.7 + 26, f.xc - x0 - 4);
+        d = `M${f1(x0)} ${f1(y0)}L${f1(f.xc - h)} ${f1(y0)}${sBump(f.xc - h, y0, f.xc + h, y1)}L${f1(endX)} ${f1(y1)}`;
+      } else
+        d = rpath([
+          [x0, y0],
+          [f.xc + s * o, y0, RR + s * o],
+          [f.xc + s * o, y1, RR - s * o],
+          [endX, y1],
+        ]);
+      const px = PORTX + 2.5;
+      return direct ? d.replace(/^M[^L]*/, `M${px} ${f1(f.py)}${sBump(px, f.py, x0, y0)}`) : d;
     };
     f.dt = trunkShared ? trunkD(0, f.xt) : null;
-    const direct = f.src[0] === "s";
     f.rt = direct ? trunkD(0, f.xt) : null;
     for (const e of f.br) {
       let d = "";
@@ -371,11 +380,48 @@ export function layout(model: Model, k: Frame = FULL) {
     }
   }
 
-  // the count where a rest-state trunk leaves its stage, kept clear of its neighbours
-  type Cn = Item & { f: Flow };
-  const cns: Cn[] = flows.filter((f) => f.rt && f.m >= 2).map((f) => ({ f, y0: f.sy - 7, h: 13, y: 0 }));
-  spread(cns, 1);
-  for (const c of cns) c.f.cn = { x: PORTX + 22, y: f1(c.y), n: c.f.m };
+  // The count of each rest-state trunk, on its own horizontal run past the fan, above the line (below it when another
+  // trunk of the same stage runs just above), at the first place no other line or label crosses.
+  const others = flows.flatMap((f) => [
+    ...(f.dt ? [{ flow: f.key, pts: sample(f.dt) }] : []),
+    ...(f.rt ? [{ flow: f.key, pts: sample(f.rt) }] : []),
+    ...f.br.flatMap((e) => (f.rt ? [e.ap] : e.dp.split(/(?=M)/)).map((d) => ({ flow: f.key, pts: sample(d) }))),
+  ]);
+  const placed: { x: number; y: number; w: number; h: number }[] = [];
+  const hit = (b: { x: number; y: number; w: number; h: number }, key: string) =>
+    others.some(
+      (o) =>
+        o.flow !== key &&
+        o.pts.some((q, i) => {
+          if (!i) return false;
+          const [a, c] = [o.pts[i - 1], q];
+          for (let t = 0; t <= 1; t += 0.1) {
+            const px = a[0] + (c[0] - a[0]) * t;
+            const py = a[1] + (c[1] - a[1]) * t;
+            if (px > b.x && px < b.x + b.w && py > b.y && py < b.y + b.h) return true;
+          }
+          return false;
+        }),
+    ) || placed.some((q) => b.x < q.x + q.w && q.x < b.x + b.w && b.y < q.y + q.h && q.y < b.y + b.h);
+  for (const f of flows.filter((x) => x.rt)) {
+    const below = flows.some((o) => o !== f && o.src === f.src && o.sy < f.sy && f.sy - o.sy < 16);
+    const w = Math.ceil((String(f.m).length + (f.m === 1 ? 3 : 4)) * 7.4);
+    const by = below ? f.sy + 15 : f.sy - 4;
+    const near = Math.abs(f.yf - f.sy) < 2 * RR + 8;
+    const runEnd = f.xc - (near ? Math.min(56, Math.abs(f.yf - f.sy) * 0.7 + 26) : RR) - 4;
+    let best: { x: number; y: number; w: number; h: number } | null = null;
+    for (let x = PORTX + 2.5 + FAN + 8; x + w <= runEnd; x += 4) {
+      const box = { x, y: by - 10, w, h: 13 };
+      if (!hit(box, f.key)) {
+        best = box;
+        break;
+      }
+    }
+    // no clear place on the run: the first spot past the fan, which a test then flags
+    best ??= { x: PORTX + 2.5 + FAN + 8, y: by - 10, w, h: 13 };
+    placed.push(best);
+    f.cn = { x: f1(best.x), y: f1(by), w, n: f.m };
+  }
 
   // ports and the short stubs from a station to its port
   const ports: Port[] = plist.map((p) => {
@@ -383,10 +429,12 @@ export function layout(model: Model, k: Frame = FULL) {
     const x0 = isP ? XS + 9 : XS + 3;
     const y10 = p.rowY + 10;
     const ex = PORTX - 58;
+    // a stage's port sits under its own head: its lines fan out of that one point
+    const [py, ph] = isP ? [p.y, p.h] : [y10, 14];
     const stub =
       `M${x0} ${p.rowY}C${x0 + 9} ${p.rowY} ${x0 + 3} ${y10} ${x0 + 14} ${y10}` +
-      (Math.abs(p.y - y10) < 1 ? `L${PORTX} ${f1(p.y)}` : `L${ex} ${y10}${sBump(ex, y10, PORTX, p.y)}`);
-    return { key: p.key, y: p.y, h: p.h, rowY: p.rowY, rank: p.rank, stub };
+      (Math.abs(py - y10) < 1 ? `L${PORTX} ${f1(py)}` : `L${ex} ${y10}${sBump(ex, y10, PORTX, py)}`);
+    return { key: p.key, y: py, h: ph, rowY: p.rowY, rank: p.rank, stub };
   });
 
   // datasets sit beside their station, on the rail to its left
@@ -500,15 +548,7 @@ export function layout(model: Model, k: Frame = FULL) {
     for (const [i, line] of ls.entries())
       text(`d:${d.id}:${i}`, XL - 14, ds[d.id] + 5 + (i - (ls.length - 1) / 2) * 15, line, 14.5, "end");
   }
-  for (const f of flows)
-    if (f.cn)
-      boxes.push({
-        key: `n:${f.key}`,
-        x: f.cn.x,
-        y: f.cn.y - 5,
-        w: (String(f.cn.n).length + 4) * 7,
-        h: 12,
-      });
+  for (const f of flows) if (f.cn) boxes.push({ key: `n:${f.key}`, x: f.cn.x, y: f.cn.y - 10, w: f.cn.w, h: 13 });
   for (const l of input.libs) text(`l:${l.id}`, TX, lyOf[l.id] + 5, l.name, 15);
   for (const f of input.families)
     text(`f:${f}`, XT - 8, famY[f].y + 5, `${f}  ${famY[f].n} libraries · ${famY[f].prs} PRs`, 14.5);

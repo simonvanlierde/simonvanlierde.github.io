@@ -74,7 +74,12 @@ export function renderSvg(m: Model, g: Geometry, pin: string | null, sfx = "") {
   for (const f of g.flows) {
     if (!f.rt) continue;
     agg.push(path("rb improves agg", f.rt, ""), ...f.br.map((e) => path("rb improves agg", e.ap, "")));
-    if (f.cn) agg.push(`<text class="an" x="${f.cn.x}" y="${f.cn.y + 4}">${f.cn.n} PRs</text>`);
+    if (f.cn) {
+      const to = `${plural(f.cn.n, "merged PR")} from ${m.nameOf(f.src)} to ${f.fam} libraries with no project of mine`;
+      agg.push(
+        `<text class="an" x="${f.cn.x}" y="${f.cn.y}" role="img" aria-label="${esc(to)}">${plural(f.cn.n, "PR")}</text>`,
+      );
+    }
   }
   ground.push(...agg);
 
@@ -125,7 +130,7 @@ export function renderSvg(m: Model, g: Geometry, pin: string | null, sfx = "") {
   for (const s of input.stages) {
     const yy = g.hdrY[s.id];
     const direct = E.filter((e) => e.src === `s:${s.id}`).reduce((a, e) => a + e.n, 0);
-    const label = `${s.label}, stage ${s.n}, ${plural(m.projectsOf(s.id).length, "project")}${direct ? `, ${plural(direct, "merged pull request")} to libraries with no project of mine` : ""}`;
+    const label = `${s.label}, stage ${s.n}, ${plural(m.projectsOf(s.id).length, "project")}${direct ? `, ${m.directOf(s.id).text.replace("merged PR", "merged pull request")}` : ""}`;
     nodes.push(
       `<g ${nodeAttrs(`s:${s.id}`, label)} data-y="${yy}"><rect class="hit" x="${XS - 16}" y="${yy - PIT / 2}" width="${PORTX - XS + 6}" height="${PIT}"/><rect class="ring" x="${XS - 14}" y="${yy - PIT / 2 + 1}" width="${PORTX - XS + 2}" height="${PIT - 2}" rx="5"/><path class="tick" d="M${XS - 8} ${yy}H${XS + 8}"/><text class="sh" x="${LBL}" y="${yy + 5}"><tspan class="sn">${s.n < input.stages.length ? `${s.n}  ` : ""}</tspan>${esc(s.label)}${direct ? `<tspan class="sc">   ${plural(direct, "PR")}</tspan>` : ""}</text></g>`,
     );
@@ -312,6 +317,13 @@ export function renderPhone(m: Model, pin: string | null) {
     const lit = pin === `s:${stage}` || es.some((e) => e.dst === pin);
     return `<div class="loop improves direct${lit ? " lit" : ""}" data-loop="direct" role="group" aria-label="${esc(`improves ${n}, no project of mine`)}"><span class="lt" aria-hidden="true">improves ${n} · no project of mine</span><ul>${es.map((e) => cell(e.dst.slice(2), "improves", e.n)).join("")}</ul></div>`;
   };
+  // A dataset row sits in the station of the project that reads or publishes it.
+  const dsList = (proj: string, name: string) => {
+    const ds = input.dsets.filter((d) => d.proj === proj);
+    return ds.length
+      ? `<ul class="dsl" aria-label="${esc(`Datasets of ${name}`)}">${ds.map((d) => `<li><button type="button" class="db node${nS.has(`d:${d.id}`) ? " lit" : ""}${pin === `d:${d.id}` ? " sel" : ""}" data-k="d:${esc(d.id)}" aria-pressed="${pin === `d:${d.id}`}"><i></i>${esc(d.name)}<span class="meta">${d.role === "pub" ? "published" : "read"}</span></button></li>`).join("")}</ul>`
+      : "";
+  };
   return input.stages
     .map((s) => {
       const ps = m.projectsOf(s.id);
@@ -333,7 +345,7 @@ export function renderPhone(m: Model, pin: string | null) {
         const ck = es.filter((e) => e.kind === "checks");
         const im = es.filter((e) => e.kind === "improves");
         const here = pin !== null && via === `p:${p.id}`;
-        h += `<div class="stn${here ? " here" : ""}" data-stn="p:${esc(p.id)}"><button type="button" class="pb node${nS.has(`p:${p.id}`) ? " lit" : ""}${pin === `p:${p.id}` ? " sel" : ""}" data-k="p:${esc(p.id)}" aria-pressed="${pin === `p:${p.id}`}" aria-description="${esc(more(m, `p:${p.id}`, pAria(m, p.id)))}"${lc(nc.get(`p:${p.id}`))}><span class="dc"><svg viewBox="-8 -8 16 16" aria-hidden="true">${glyphPaths(p.kind)}</svg></span><span class="nm">${esc(p.name)}</span>${nl ? `<span class="meta">${plural(nl, "library", "libraries")}</span>` : ""}</button>${ck.length ? loop("checks", ck, ck.length, !here) : ""}${
+        h += `<div class="stn${here ? " here" : ""}" data-stn="p:${esc(p.id)}"><button type="button" class="pb node${nS.has(`p:${p.id}`) ? " lit" : ""}${pin === `p:${p.id}` ? " sel" : ""}" data-k="p:${esc(p.id)}" aria-pressed="${pin === `p:${p.id}`}" aria-description="${esc(more(m, `p:${p.id}`, pAria(m, p.id)))}"${lc(nc.get(`p:${p.id}`))}><span class="dc"><svg viewBox="-8 -8 16 16" aria-hidden="true">${glyphPaths(p.kind)}</svg></span><span class="nm">${esc(p.name)}</span>${nl ? `<span class="meta">${plural(nl, "library", "libraries")}</span>` : ""}</button>${dsList(p.id, p.name)}${ck.length ? loop("checks", ck, ck.length, !here) : ""}${
           im.length
             ? loop(
                 "improves",
@@ -344,8 +356,6 @@ export function renderPhone(m: Model, pin: string | null) {
             : ""
         }</div>`;
       }
-      if (dsl.length)
-        h += `<ul class="dsl" aria-label="Datasets of this stage">${dsl.map((d) => `<li><button type="button" class="db node${nS.has(`d:${d.id}`) ? " lit" : ""}${pin === `d:${d.id}` ? " sel" : ""}" data-k="d:${esc(d.id)}" aria-pressed="${pin === `d:${d.id}`}"><i></i>${esc(d.name)}<span class="meta">${d.role === "pub" ? "published" : "read"}</span></button></li>`).join("")}</ul>`;
       if (dir.length) h += directLoop(s.id, dir, dn);
       return `<section class="grp" data-g="${s.id}"><h2><button type="button" class="gh" aria-expanded="${open}" aria-controls="gb-${s.id}" data-k="s:${s.id}"><span class="gbar"></span><span class="gt"><b>${esc(s.label)}</b><span>${esc(sum)}</span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2><div class="gbody" id="gb-${s.id}"${open ? "" : " hidden"}>${h}</div></section>`;
     })

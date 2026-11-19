@@ -160,7 +160,7 @@ export function card(m: Model, key: string): Card {
       title: s.label,
       sub: `Stage ${s.n}`,
       glyph: null,
-      line: `${ps.map((p) => p.name).join(", ") || "No projects"}. ${plural(lr.length, "library", "libraries")}${n ? `, ${plural(n, "merged PR")} to libraries with no project of mine` : ""}.`,
+      line: `${ps.map((p) => p.name).join(", ") || "No projects"}. ${plural(lr.length, "library", "libraries")}${n ? `, ${m.directOf(s.id).text}` : ""}.`,
       links: "",
       rows: lr.map(([id, c]) => ({ t: k(esc(nameOf(id) ?? "")), c: c.n ? c.n : "checked" })),
       cap: `Highlighted: ${plural(ps.length, "project")}${n ? `, ${plural(n, "direct PR")}` : ""}`,
@@ -226,9 +226,15 @@ const plain = (html: string) =>
 /**
  * The height the dock needs for the tallest card in a dock `width` px wide, with the compact frame's layout
  * (header across the top, list in `cols` columns under it). Text is measured by character count, so it errs high:
- * the e2e test pins every item and fails when a card still overflows.
+ * the e2e test pins every item and fails when a card still overflows. The dock's padding and border (12), the caption
+ * under it (20) and 4px of slack come on top of the tallest card.
  */
 export function dockNeed(m: Model, width: number) {
+  return Math.ceil(Math.max(...Object.values(cardNeeds(m, width))) + 12 + 20 + 4);
+}
+
+/** The height of each card's content in a dock `width` px wide, by item key. */
+export function cardNeeds(m: Model, width: number) {
   const inner = width - 28;
   const lines = (text: string, px: number, avail: number) => Math.max(1, Math.ceil((text.length * px * 0.5) / avail));
   const keys = [
@@ -238,7 +244,7 @@ export function dockNeed(m: Model, width: number) {
     ...[...m.ST.keys()].map((i) => `s:${i}`),
     ...[...m.routes.keys()].map((i) => `r:${i}`),
   ];
-  let tallest = 0;
+  const need: Record<string, number> = {};
   for (const key of keys) {
     const c = card(m, key);
     const links = [...c.links.matchAll(/>([^<]+)<\/a>/g)].map((x) => x[1].length * 7.4 + 18);
@@ -250,8 +256,7 @@ export function dockNeed(m: Model, width: number) {
     const hs = c.rows.map((r) => lines(plain(r.t), 13, colW - (r.d || r.c !== undefined ? 92 : 0)) * 16);
     const total = hs.reduce((a, b) => a + b, 0);
     const list = cols > 1 ? Math.ceil(total / cols + Math.max(0, ...hs) / 3) : total;
-    tallest = Math.max(tallest, header + 6 + 5 + list);
+    need[key] = header + 6 + 5 + list;
   }
-  // dock padding and border (12), the caption under it (20) and a line of slack
-  return Math.ceil(tallest + 12 + 20 + 16);
+  return need;
 }
