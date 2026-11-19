@@ -5,6 +5,53 @@ const phone = { width: 390, height: 844 };
 const node = (page: Page, key: string) => page.locator(`svg.fig [data-k="${key}"]`);
 const dockTitle = (page: Page) => page.locator("#dockbody h2");
 
+/** Pins every station, dataset and library in turn and lists what its card does not hold: content past the card's
+ * edge, a list that scrolls, or a button that crosses the left column's edge. */
+async function cardOverflows(page: Page) {
+  return page.evaluate(() => {
+    const out: string[] = [];
+    for (const n of document.querySelectorAll<HTMLElement>("svg.fig .node")) {
+      if (n.getAttribute("aria-pressed") === "true") continue;
+      n.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      const dock = (document.querySelector("#dock") as HTMLElement).getBoundingClientRect();
+      for (const e of document.querySelectorAll<HTMLElement>("#dock *")) {
+        const b = e.getBoundingClientRect();
+        if (b.width && (b.bottom > dock.bottom - 2 || b.right > dock.right - 2))
+          out.push(`${n.dataset.k}: ${e.className || e.tagName} leaves the card`);
+      }
+      const col = document.querySelector("#dock .dk-a")?.getBoundingClientRect();
+      for (const a of document.querySelectorAll<HTMLElement>("#dock .links a"))
+        if (col && a.getBoundingClientRect().right > col.right + 0.5)
+          out.push(`${n.dataset.k}: ${a.textContent} crosses its column`);
+      const l = document.querySelector<HTMLElement>("#dock .dk-l");
+      if (l && l.scrollHeight > l.clientHeight + 1) out.push(`${n.dataset.k}: the list scrolls`);
+    }
+    return out;
+  });
+}
+
+/** Pins the last station on the spine and the lowest library row, as a visitor would: from the rest state, scrolling to reach it. */
+async function pinnedStaysClear(page: Page, key: "p" | "l") {
+  await page.goto("/#sel=none");
+  const k = await page.evaluate((kind) => {
+    const ns = [...document.querySelectorAll<SVGElement>(`svg.fig .node[data-k^="${kind}:"]`)];
+    return ns.sort((a, b) => Number(b.dataset.y) - Number(a.dataset.y))[0].dataset.k as string;
+  }, key);
+  const el = page.locator(`svg.fig [data-k="${k}"]`);
+  await el.scrollIntoViewIfNeeded();
+  await el.click();
+  await page.waitForTimeout(900); // the smooth scroll
+  const [box, dock] = await Promise.all([el.boundingBox(), page.locator(".dockin").boundingBox()]);
+  const vh = page.viewportSize()?.height ?? 0;
+  expect(box?.y).toBeGreaterThanOrEqual(0);
+  expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(vh);
+  const clear =
+    (box?.x ?? 0) + (box?.width ?? 0) <= (dock?.x ?? 0) ||
+    (box?.x ?? 0) >= (dock?.x ?? 0) + (dock?.width ?? 0) ||
+    (box?.y ?? 0) + (box?.height ?? 0) <= (dock?.y ?? 0);
+  expect(clear, `${k} sits under the card`).toBe(true);
+}
+
 test.describe("desktop", () => {
   test.use({ viewport: desktop });
 
@@ -126,6 +173,11 @@ test.describe("desktop", () => {
     expect((foot?.y ?? 0) + (foot?.height ?? 0)).toBeLessThanOrEqual(desktop.height);
   });
 
+  test("every card holds its text and buttons", async ({ page }) => {
+    await page.goto("/");
+    expect(await cardOverflows(page)).toEqual([]);
+  });
+
   test("Paper mode is chosen by the toggle and kept", async ({ page }) => {
     await page.goto("/");
     expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
@@ -199,6 +251,30 @@ for (const [width, height] of [
       await page.mouse.wheel(0, 300);
       await page.waitForTimeout(150);
       await inside();
+    });
+
+    test("every card holds its text and buttons", async ({ page }) => {
+      await page.goto("/");
+      expect(await cardOverflows(page)).toEqual([]);
+    });
+
+    test("pinning the last station and the last library row brings it clear of the card", async ({ page }) => {
+      await pinnedStaysClear(page, "p");
+      await pinnedStaysClear(page, "l");
+    });
+
+    test("resizing across a breakpoint keeps the page, the selection and the scroll", async ({ page }) => {
+      await page.goto("/");
+      await page.evaluate(() => {
+        (window as unknown as { marker: number }).marker = 1;
+      });
+      await page.locator('svg.fig [data-k="l:SALib/SALib"]').click();
+      await page.setViewportSize({ width: 1440, height: height });
+      await expect(page.locator("svg.fig")).toHaveCount(1);
+      await expect(page.locator("#dockbody h2")).toHaveText("SALib");
+      await page.setViewportSize({ width, height });
+      await expect(page.locator("#dockbody h2")).toHaveText("SALib");
+      expect(await page.evaluate(() => (window as unknown as { marker?: number }).marker)).toBe(1);
     });
 
     test("the rest state is one line of counts: no box and no close button", async ({ page }) => {

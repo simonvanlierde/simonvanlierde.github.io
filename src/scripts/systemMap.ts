@@ -26,16 +26,15 @@ function init() {
   const { P, L, DS, ST, E, nameOf } = M;
   const phoneMQ = matchMedia("(max-width:1119px)");
   const phone = () => phoneMQ.matches;
-  // Both frames are in the HTML; this screen keeps the one it shows. Moving to a screen that needs the other
-  // one reloads (the hash keeps the selection).
+  // Both frames are in the HTML. The one the screen shows is bound; a resize across a breakpoint swaps the other in
+  // and rebinds, so the page keeps its scroll, focus and selection.
   const compactMQ = matchMedia("(min-width:1120px) and (max-width:1389px)");
   const fullMQ = matchMedia("(min-width:1390px)");
-  const frame = compactMQ.matches ? D.compact : D.full;
-  const svg = $<SVGSVGElement>(compactMQ.matches ? "#svg-c" : "#svg-f");
-  if (compactMQ.matches || fullMQ.matches) for (const f of $$(".fig")) if (f !== (svg as unknown)) f.remove();
-  const wanted = () => (compactMQ.matches ? "svg-c" : fullMQ.matches ? "svg-f" : null);
-  for (const mq of [compactMQ, fullMQ])
-    mq.addEventListener("change", () => wanted() && wanted() !== svg.id && location.reload());
+  const figs = $$(".fig") as unknown as SVGSVGElement[];
+  const figFor = () => figs.find((f) => f.id === (compactMQ.matches ? "svg-c" : "svg-f")) as SVGSVGElement;
+  let svg = figFor();
+  let frame = compactMQ.matches ? D.compact : D.full;
+  if (compactMQ.matches || fullMQ.matches) for (const f of figs) if (f !== svg) f.remove();
   const live = $("#live");
   const state = {
     set: "relation" as SetId,
@@ -49,29 +48,40 @@ function init() {
   const NS = "http://www.w3.org/2000/svg";
 
   // ---------- handles on the drawn elements ----------
-  const nodeEl = new Map($$(".node", svg).map((g) => [g.dataset.k as string, g]));
-  const edgeEl = new Map<string, { b: Element; c: Element; g: Element }>();
-  for (const b of $$("[data-e]", svg)) {
-    const id = b.dataset.e as string;
-    edgeEl.set(id, { b, c: $(`[data-ec="${CSS.escape(id)}"]`, svg), g: $(`[data-eg="${CSS.escape(id)}"]`, svg) });
-  }
-  const trunkEl = new Map<string, { b: Element; c: Element; g: Element }>();
-  for (const b of $$("[data-t]", svg)) {
-    const k = b.dataset.t as string;
-    trunkEl.set(k, { b, c: $(`[data-tc="${CSS.escape(k)}"]`, svg), g: $(`[data-tg="${CSS.escape(k)}"]`, svg) });
-  }
-  const gid = (id: string) => $(`#${id}${svg.dataset.sfx}`, svg);
-  const rowY = (k: string) => Number(nodeEl.get(k)?.dataset.y);
-  // top to bottom as drawn, so the arrow keys follow the spine, not the order the nodes were printed in
-  const ordSpine = [...nodeEl.keys()].filter((k) => k[0] === "s" || k[0] === "p").sort((a, b) => rowY(a) - rowY(b));
-  const ordLib = [...nodeEl.keys()].filter((k) => k[0] === "l");
-  const ordDs = [...nodeEl.keys()].filter((k) => k[0] === "d").sort((a, b) => rowY(a) - rowY(b));
-  let rover = state.pin && nodeEl.has(state.pin) ? state.pin : ordSpine[0];
+  let nodeEl = new Map<string, HTMLElement>();
+  let edgeEl = new Map<string, { b: Element; c: Element; g: Element }>();
+  let trunkEl = new Map<string, { b: Element; c: Element; g: Element }>();
+  let ordSpine: string[] = [];
+  let ordLib: string[] = [];
+  let ordDs: string[] = [];
+  let rover = "";
   const flows = new Map<string, string[]>(); // trunk key -> its branch edge ids
-  for (const e of E)
-    if (e.kind === "checks")
-      for (const k of trunkEl.keys())
-        if (k.startsWith(`${e.src}|checks|`) && edgeEl.has(e.id)) flows.set(k, [...(flows.get(k) ?? []), e.id]);
+  const rowY = (k: string) => Number(nodeEl.get(k)?.dataset.y);
+  const gid = (id: string) => $(`#${id}${svg.dataset.sfx}`, svg);
+  function bind() {
+    nodeEl = new Map($$(".node", svg).map((g) => [g.dataset.k as string, g]));
+    edgeEl = new Map();
+    for (const b of $$("[data-e]", svg)) {
+      const id = b.dataset.e as string;
+      edgeEl.set(id, { b, c: $(`[data-ec="${CSS.escape(id)}"]`, svg), g: $(`[data-eg="${CSS.escape(id)}"]`, svg) });
+    }
+    trunkEl = new Map();
+    for (const b of $$("[data-t]", svg)) {
+      const k = b.dataset.t as string;
+      trunkEl.set(k, { b, c: $(`[data-tc="${CSS.escape(k)}"]`, svg), g: $(`[data-tg="${CSS.escape(k)}"]`, svg) });
+    }
+    // top to bottom as drawn, so the arrow keys follow the spine, not the order the nodes were printed in
+    ordSpine = [...nodeEl.keys()].filter((k) => k[0] === "s" || k[0] === "p").sort((a, b) => rowY(a) - rowY(b));
+    ordLib = [...nodeEl.keys()].filter((k) => k[0] === "l");
+    ordDs = [...nodeEl.keys()].filter((k) => k[0] === "d").sort((a, b) => rowY(a) - rowY(b));
+    rover = state.pin && nodeEl.has(state.pin) ? state.pin : ordSpine[0];
+    flows.clear();
+    for (const e of E)
+      if (e.kind === "checks")
+        for (const k of trunkEl.keys())
+          if (k.startsWith(`${e.src}|checks|`) && edgeEl.has(e.id)) flows.set(k, [...(flows.get(k) ?? []), e.id]);
+  }
+  bind();
   const relCol = (id: string) => M.edgeColor(M.EB.get(id) as never);
 
   // ---------- what is lit ----------
@@ -288,6 +298,7 @@ function init() {
     if (k && nodeEl.has(k)) rover = k;
     if (k) phoneOpenFor(k);
     refresh();
+    if (k && !o.fromPop) reveal(k);
     if (o.refocus && prev) {
       const el = nodeEl.get(prev);
       if (el) {
@@ -296,6 +307,24 @@ function init() {
         quiet = false;
       }
     }
+  }
+  // The pinned card sticks to the viewport's bottom, so a pinned item and its route's start scroll up above it.
+  function reveal(k: string) {
+    if (phone() || !nodeEl.has(k)) return;
+    const dock = $(".dockin").getBoundingClientRect();
+    // Only what stands over the card's columns can be covered by it.
+    const floor = (r: DOMRect) =>
+      r.right > dock.left && r.left < dock.right ? Math.min(dock.top, innerHeight) - 16 : innerHeight - 8;
+    const span = (keys: Iterable<string>) => {
+      const rs = [...keys].flatMap((n) => nodeEl.get(n)?.getBoundingClientRect() ?? []);
+      return { lo: Math.max(...rs.map((r) => r.bottom - floor(r))), hi: Math.min(...rs.map((r) => r.top)) - 8 };
+    };
+    // Scroll by d: the bottom needs d >= lo, the top needs d <= hi. When the whole route does not fit, the pinned item wins.
+    let { lo, hi } = span(M.litOf(k).nS);
+    if (lo > hi) ({ lo, hi } = span([k]));
+    const d = Math.min(Math.max(0, lo), hi);
+    if (Math.abs(d) > 1)
+      scrollBy({ top: d, behavior: matchMedia("(prefers-reduced-motion: no-preference)").matches ? "smooth" : "auto" });
   }
   const togglePin = (k: string) => setPin(state.pin === k ? null : k);
   let prevTimer: ReturnType<typeof setTimeout> | undefined;
@@ -329,24 +358,28 @@ function init() {
       syncHash();
     }
   }
-  svg.addEventListener("click", (ev) => {
+  // Both frames take the handlers once; they read the bound maps when they run.
+  const onFig = <K extends keyof SVGElementEventMap>(type: K, fn: (ev: SVGElementEventMap[K]) => void) => {
+    for (const f of figs) f.addEventListener(type, fn);
+  };
+  onFig("click", (ev) => {
     const n = (ev.target as Element).closest<HTMLElement>(".node");
     if (n) togglePin(n.dataset.k as string);
     else setPin(null);
   });
-  svg.addEventListener("pointerover", (ev) => {
+  onFig("pointerover", (ev) => {
     const n = (ev.target as Element).closest<HTMLElement>(".node");
     setHov(n ? (n.dataset.k as string) : null);
   });
-  svg.addEventListener("pointerleave", () => setHov(null));
-  svg.addEventListener("focusin", (ev) => {
+  onFig("pointerleave", () => setHov(null));
+  onFig("focusin", (ev) => {
     const n = (ev.target as Element).closest<HTMLElement>(".node");
     if (!n) return;
     rover = n.dataset.k as string;
     for (const g of nodeEl.values()) g.setAttribute("tabindex", g === n ? "0" : "-1");
     if (!quiet) setHov(rover);
   });
-  svg.addEventListener("focusout", () => setHov(null));
+  onFig("focusout", () => setHov(null));
 
   // ---------- keyboard: one Tab stop, arrows along the spine ----------
   const hintEl = $("#hint");
@@ -365,7 +398,7 @@ function init() {
     }, 2600);
   }
   const colOf = (k: string) => (k[0] === "l" ? ordLib : k[0] === "d" ? ordDs : ordSpine);
-  svg.addEventListener("keydown", (ev) => {
+  onFig("keydown", (ev) => {
     const n = (ev.target as Element).closest<HTMLElement>(".node");
     if (!n) return;
     const k = n.dataset.k as string;
@@ -709,6 +742,26 @@ function init() {
     if (state.pin && nodeEl.has(state.pin)) rover = state.pin;
   }
   refresh();
+  function swapFrame() {
+    if (!compactMQ.matches && !fullMQ.matches) return;
+    const next = figFor();
+    if (next === svg) return;
+    const hadFocus = svg.contains(document.activeElement);
+    if (next.isConnected) {
+      for (const f of figs) if (f !== next) f.remove();
+    } else svg.replaceWith(next);
+    svg = next;
+    frame = compactMQ.matches ? D.compact : D.full;
+    bind();
+    for (const g of $$("[data-lane-set]", svg)) g.classList.toggle("off", g.dataset.laneSet !== state.set);
+    refresh();
+    if (hadFocus) {
+      quiet = true;
+      nodeEl.get(rover)?.focus();
+      quiet = false;
+    }
+  }
+  for (const mq of [compactMQ, fullMQ]) mq.addEventListener("change", swapFrame);
   // Old #project-<id> and #relab links are redirected to the project page by the layout's script.
   if (!/^#(project-|relab$)/.test(location.hash)) history.replaceState(null, "", hashFor());
   lastKey = state.pin;

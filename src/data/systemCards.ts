@@ -55,9 +55,10 @@ export function card(m: Model, key: string): Card {
     const uses = out("uses");
     const pub = out("pub");
     const rows: Row[] = [];
-    // The release count is not in the CodeMeta record, so the line holds only the latest version and its date.
-    if (p.version && p.released)
-      rows.push({ t: `${k(esc(`v${p.version.replace(/^v/, "")}`))} ${dim(`· ${p.released}`)}` });
+    if (p.version && p.released && p.releases)
+      rows.push({
+        t: `${k(esc(`v${p.version.replace(/^v/, "")}`))} ${dim(`· ${p.released} · ${plural(p.releases, "release")}`)}`,
+      });
     if (ck.length)
       rows.push({
         t: `${k("Checks")} ${dim(`${plural(ck.length, "library", "libraries")}: ${ck.map((e) => esc(nameOf(e.dst) ?? "")).join(", ")}`)}`,
@@ -102,7 +103,7 @@ export function card(m: Model, key: string): Card {
       sub: `Library · ${l.family}`,
       glyph: "library",
       line: count
-        ? `${plural(count, "merged PR")}, first ${l.prs[0].d}, last ${l.prs[count - 1].d}.${untied ? ` ${untied} with no project of mine.` : ""}`
+        ? `${plural(count, "merged PR")}, ${l.prs[0].d} to ${l.prs[count - 1].d}.${untied ? ` ${untied} with no project of mine.` : ""}`
         : "No merged PRs of mine. Only checked.",
       links: [
         link(l.url, "Source"),
@@ -205,9 +206,12 @@ export function dockHtml(m: Model, c: Card) {
 export function sheetHtml(m: Model, c: Card) {
   return `<p class="ln">${esc(c.line)}</p>${c.links ? `<div class="links">${c.links}</div>` : ""}<div class="sh-more"><ol>${rowsHtml(m, c.rows)}</ol><p class="d">${esc(c.cap)}</p></div>`;
 }
-/** Nothing pinned: one line of counts. */
+/** The contribution key: one glyph per kind. */
+export const kindKey = (m: Model) =>
+  m.input.kinds.map((k) => `<span>${glyph(k.id, k.label)}${esc(k.short)}</span>`).join("");
+/** Nothing pinned: one line of counts; the compact frame also lists the glyph key here (CSS shows it). */
 export function restHtml(m: Model) {
   const i = m.input;
   const t = m.totals;
-  return `<div class="rest-l"><p><b>${i.projects.length}</b> projects in ${i.stages.length} stages, <b>${i.libs.length}</b> libraries, <b>${i.dsets.length}</b> datasets, <b>${t.prs}</b> merged PRs: <b>${t.tied}</b> through a project, <b>${t.untied}</b> to libraries with no project of mine</p></div>`;
+  return `<div class="rest-l"><p><b>${i.projects.length}</b> projects in ${i.stages.length} stages, <b>${i.libs.length}</b> libraries, <b>${i.dsets.length}</b> datasets, <b>${t.prs}</b> merged PRs: <b>${t.tied}</b> through a project, <b>${t.untied}</b> to libraries with no project of mine</p><p class="rest-k kkey" aria-label="Contribution key">${kindKey(m)}</p></div>`;
 }

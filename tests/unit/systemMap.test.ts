@@ -9,6 +9,7 @@ import { card, dockHtml, esc, restHtml } from "../../src/data/systemCards.ts";
 import { COMPACT, type Geometry, LP, layout, PORTX, sample, XT } from "../../src/data/systemLayout.ts";
 import { systemInput } from "../../src/data/systemMap.ts";
 import { buildModel, type MapInput, MIN_ROUTES, MIN_STATIONS } from "../../src/data/systemModel.ts";
+import upstreamJson from "../../src/data/upstream.json" with { type: "json" };
 import { upstream } from "../../src/data/upstream.ts";
 import { stressInput } from "../fixtures/stressMap.ts";
 
@@ -225,11 +226,20 @@ test("a route card names the stations that reach nothing", () => {
   assert.match(html, /No library or dataset reached/);
 });
 
-test("a project card gives its latest release and date, and a PR list runs newest first", () => {
-  const withRelease = real.projects.find((p) => p.version && p.released);
-  assert.ok(withRelease);
-  const first = card(model, `p:${withRelease.id}`).rows[0].t;
-  assert.ok(first.includes(`v${withRelease.version}`) && first.includes(withRelease.released as string));
+test("every project whose repo has releases shows the release line, and the others show none", () => {
+  const { releases } = upstreamJson;
+  for (const p of real.projects) {
+    const rel = (releases as Record<string, { tag: string; published: string; count: number }>)[
+      p.url.replace("https://github.com/", "")
+    ];
+    const html = JSON.stringify(card(model, `p:${p.id}`).rows[0]);
+    if (rel) assert.ok(html.includes(`>${rel.tag}<`) && html.includes(`${rel.published} · ${rel.count} release`), p.id);
+    else assert.ok(!/ · \d+ releases?/.test(html), p.id);
+  }
+  assert.match(JSON.stringify(card(model, "p:brightway-benchmarks").rows[0]), /v0\.3\.0<.*· 2026-11-16 · 3 releases/);
+});
+
+test("a PR list runs newest first", () => {
   const dates = card(model, "l:SALib/SALib").rows.flatMap((r) => (r.d ? [r.d] : []));
   assert.deepEqual(dates, [...dates].sort().reverse());
 });

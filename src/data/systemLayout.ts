@@ -21,6 +21,8 @@ export interface Frame {
   /** Dataset rail. */
   XL: number;
   compact: boolean;
+  /** Room for the pinned card, caption included: the longest card at this width. */
+  dockH: number;
 }
 export const FULL: Frame = {
   W: 1440,
@@ -33,6 +35,7 @@ export const FULL: Frame = {
   DATE: 1338,
   XL: 374,
   compact: false,
+  dockH: 166,
 };
 export const COMPACT: Frame = {
   W: 1100,
@@ -45,6 +48,7 @@ export const COMPACT: Frame = {
   DATE: null,
   XL: 192,
   compact: true,
+  dockH: 240,
 };
 export const { W, XS, LBL, PORTX, XT, TX, CNT, DATE, XL } = FULL;
 /** A dataset name on two lines when it is long, for the compact frame's narrow label column. */
@@ -147,7 +151,7 @@ export interface Flow {
   dt: string | null;
   /** At rest a stage's direct PRs into one family draw as this single line, with the count at the port. */
   rt: string | null;
-  cn: { x: number; y: number; n: number } | null;
+  cn: { x: number; y: number; n: number; unit: boolean } | null;
 }
 export interface Port {
   key: string;
@@ -372,7 +376,10 @@ export function layout(model: Model, k: Frame = FULL) {
   type Cn = Item & { f: Flow };
   const cns: Cn[] = flows.filter((f) => f.rt && f.m >= 2).map((f) => ({ f, y0: f.sy - 7, h: 13, y: 0 }));
   spread(cns, 1);
-  for (const c of cns) c.f.cn = { x: PORTX + 22, y: f1(c.y), n: c.f.m };
+  // the topmost count of each stage carries the unit, so the bare numbers below it read without a legend
+  const first = new Map<string, number>();
+  for (const c of cns) first.set(c.f.src, Math.min(first.get(c.f.src) ?? Number.POSITIVE_INFINITY, c.y));
+  for (const c of cns) c.f.cn = { x: PORTX + 22, y: f1(c.y), n: c.f.m, unit: first.get(c.f.src) === c.y };
 
   // ports and the short stubs from a station to its port
   const ports: Port[] = plist.map((p) => {
@@ -464,8 +471,8 @@ export function layout(model: Model, k: Frame = FULL) {
   }
 
   const dockTop = Math.max(spineEnd + 18, wingBottom + 10);
-  // the dock keeps 160px or more, with the caption and count line under it; the library column and its footer link fit above the line
-  const H = Math.max(900, dockTop + 190, libBottom + 80);
+  // the dock keeps its frame's dockH, with the caption and count line under it; the library column and its footer link fit above the line
+  const H = Math.max(900, dockTop + k.dockH + 30, libBottom + 80);
   const dockBottom = H - 30;
   let mx = XT - 8 - 12;
   const all = [...paths.values(), ...flows.flatMap((f) => (f.dt ? [f.dt] : [])), ...ports.map((p) => p.stub)];
@@ -496,7 +503,14 @@ export function layout(model: Model, k: Frame = FULL) {
       text(`d:${d.id}:${i}`, XL - 14, ds[d.id] + 5 + (i - (ls.length - 1) / 2) * 15, line, 14.5, "end");
   }
   for (const f of flows)
-    if (f.cn) boxes.push({ key: `n:${f.key}`, x: f.cn.x, y: f.cn.y - 5, w: String(f.cn.n).length * 7, h: 12 });
+    if (f.cn)
+      boxes.push({
+        key: `n:${f.key}`,
+        x: f.cn.x,
+        y: f.cn.y - 5,
+        w: (String(f.cn.n).length + (f.cn.unit ? 4 : 0)) * 7,
+        h: 12,
+      });
   for (const l of input.libs) text(`l:${l.id}`, TX, lyOf[l.id] + 5, l.name, 15);
   for (const f of input.families)
     text(`f:${f}`, XT - 8, famY[f].y + 5, `${f}  ${famY[f].n} libraries · ${famY[f].prs} PRs`, 14.5);

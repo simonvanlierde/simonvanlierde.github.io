@@ -81,7 +81,7 @@ export function renderSvg(m: Model, g: Geometry, pin: string | null, sfx = "") {
   for (const f of g.flows) {
     if (!f.rt) continue;
     agg.push(path("rb improves agg", f.rt, ""), ...f.br.map((e) => path("rb improves agg", e.ap, "")));
-    if (f.cn) agg.push(`<text class="an" x="${f.cn.x}" y="${f.cn.y + 4}">${f.cn.n}</text>`);
+    if (f.cn) agg.push(`<text class="an" x="${f.cn.x}" y="${f.cn.y + 4}">${f.cn.n}${f.cn.unit ? " PRs" : ""}</text>`);
   }
   ground.push(...agg);
 
@@ -220,10 +220,6 @@ export function controls(m: Model, pin: string | null, phone = false) {
     ? `<div class="sets" role="tablist" aria-label="Route sets">${tabs}</div>${chips}`
     : `<span class="cl">Routes</span><div role="tablist" aria-label="Route sets">${tabs}</div><i></i>${chips}`;
 }
-/** The contribution key: one glyph per kind, left of the route chips. */
-export const kindKey = (m: Model) =>
-  m.input.kinds.map((k) => `<span>${glyph(k.id, k.label)}${esc(k.short)}</span>`).join("");
-
 /** The same data as tables: projects, libraries, datasets. */
 export function twin(m: Model) {
   const t = (cap: string, head: string[], rows: string[][]) =>
