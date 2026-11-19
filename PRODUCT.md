@@ -77,7 +77,7 @@ Each claim is backed by a live demo, a DOI, a release or a merged PR.
 - The figure draws my projects, the upstream libraries I sent fixes to, papers, talks, datasets and
   the main third-party software a project depends on. Each item has a `stage` and, for my own
   projects, a kind of contribution. Each project lists what it `builds_on`, its `tooling` and the
-  libraries it `fixes`; "used by" is derived.
+  merged PRs it led to (`contributed_to`); "used by" is derived.
 - Shipped work is drawn solid. Work in progress that is publicly announced is drawn hollow with a
   date. Nothing unannounced is drawn.
 - The small personal web apps are one folded item outside the stages, which opens in place.
