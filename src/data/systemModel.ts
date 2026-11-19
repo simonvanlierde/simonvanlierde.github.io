@@ -16,9 +16,10 @@ export interface MapProject {
   line: string;
   url: string;
   demo?: string;
-  /** Latest release from the repo's CodeMeta record, with its date. */
+  /** Latest release tag, its date and the release count, from upstream.json. */
   version?: string;
   released?: string;
+  releases?: number;
   firstRelease?: string;
   language?: string;
 }

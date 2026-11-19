@@ -1,7 +1,7 @@
 // Fills the home figure's MapInput from the site's own graph: the same projects, relations and
 // merged PRs that produce /data/work.json. Nothing here is typed by hand but the grouping rules.
 import { libraryFamilies } from "./externals.ts";
-import { type ProjectData, projectMetadata } from "./projectSchema.ts";
+import type { ProjectData } from "./projectSchema.ts";
 import type { MapInput, MapLib, MapProject } from "./systemModel.ts";
 import merged from "./upstream.json" with { type: "json" };
 import { upstream } from "./upstream.ts";
@@ -25,7 +25,9 @@ export function systemInput(entries: { id: string; data: ProjectData }[]): MapIn
     staged
       .filter((e) => e.data.stage === s.id)
       .map(({ id, data }): MapProject => {
-        const meta = projectMetadata(data.repo);
+        const rel = (merged.releases as Record<string, { tag: string; published: string; count: number }>)[
+          data.repo.replace("https://github.com/", "")
+        ];
         return {
           id,
           name: data.title,
@@ -34,7 +36,7 @@ export function systemInput(entries: { id: string; data: ProjectData }[]): MapIn
           line: data.line ?? data.artefact,
           url: data.repo,
           ...(data.demo ? { demo: data.demo } : {}),
-          ...(meta?.version && meta.datePublished ? { version: meta.version, released: meta.datePublished } : {}),
+          ...(rel ? { version: rel.tag, released: rel.published, releases: rel.count } : {}),
           ...(data.first_release ? { firstRelease: data.first_release } : {}),
           ...(data.language ? { language: data.language } : {}),
         };

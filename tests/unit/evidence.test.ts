@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import process from "node:process";
 import { test } from "node:test";
 import { promisify } from "node:util";
-import { evidenceDrift, parseUpstream, staleEntries } from "../../scripts/evidence.mjs";
+import { evidenceDrift, parseReleases, parseUpstream, releasesGraphql, staleEntries } from "../../scripts/evidence.mjs";
 import { alsoMerged, prGroups, upstream, upstreamShowcase } from "../../src/data/upstream.ts";
 import { droppingPort } from "./driftRun.ts";
 
@@ -155,4 +155,19 @@ test("staleEntries lists card entries fetched more than 21 days ago, never a man
   assert.match(report, /`undated` was last fetched on no date/);
   assert.doesNotMatch(report, /`fresh`|`handmade`/);
   assert.equal(staleEntries("x", { fresh: { fetched_at: "2026-10-20" } }, "2026-10-29"), "");
+});
+
+test("parseReleases keeps the latest tag, its date and the count, and leaves out a repo without a release", () => {
+  const repos = ["a/b", "a/c"];
+  const body = {
+    data: {
+      r0: { latestRelease: { tagName: "v1.2.0", publishedAt: "2026-05-06T07:08:09Z" }, releases: { totalCount: 4 } },
+      r1: { latestRelease: null, releases: { totalCount: 0 } },
+    },
+  };
+  assert.deepEqual(parseReleases(body, repos), { "a/b": { tag: "v1.2.0", published: "2026-05-06", count: 4 } });
+  assert.match(releasesGraphql(repos), /r1: repository\(owner: "a", name: "c"\)/);
+  assert.throws(() => parseReleases({}, repos), /no data/);
+  const partial = { data: { r0: { latestRelease: { tagName: "v1" }, releases: { totalCount: 1 } } } };
+  assert.throws(() => parseReleases(partial, ["a/b"]), /missing a field/);
 });

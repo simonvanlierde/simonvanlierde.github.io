@@ -560,5 +560,92 @@
       "merged_at": "2026-11-17",
       "default_branch": "main"
     }
-  ]
+  ],
+  "releases": {
+    "CMLPlatform/monitoring": {
+      "tag": "v0.5.0",
+      "published": "2026-11-01",
+      "count": 6
+    },
+    "CMLPlatform/r9lab": {
+      "tag": "v0.5.0",
+      "published": "2026-10-13",
+      "count": 7
+    },
+    "simonvanlierde/6-second-scribbles": {
+      "tag": "v0.4.0",
+      "published": "2026-11-11",
+      "count": 5
+    },
+    "simonvanlierde/bikespot": {
+      "tag": "v0.4.0",
+      "published": "2026-11-10",
+      "count": 5
+    },
+    "simonvanlierde/brightway-benchmarks": {
+      "tag": "v0.3.0",
+      "published": "2026-11-16",
+      "count": 3
+    },
+    "simonvanlierde/citesync": {
+      "tag": "v0.6.0",
+      "published": "2026-11-16",
+      "count": 6
+    },
+    "simonvanlierde/codemeta-drift": {
+      "tag": "v0.8.0",
+      "published": "2026-11-10",
+      "count": 10
+    },
+    "simonvanlierde/credit-matrix": {
+      "tag": "v0.13.0",
+      "published": "2026-11-16",
+      "count": 15
+    },
+    "simonvanlierde/duinlab-today": {
+      "tag": "v0.1.0",
+      "published": "2026-11-10",
+      "count": 1
+    },
+    "simonvanlierde/jsonvet": {
+      "tag": "v3.5.1",
+      "published": "2026-11-16",
+      "count": 14
+    },
+    "simonvanlierde/project-templates": {
+      "tag": "v0.16.1",
+      "published": "2026-11-17",
+      "count": 19
+    },
+    "simonvanlierde/ramascene-explorer": {
+      "tag": "v0.8.0",
+      "published": "2026-11-16",
+      "count": 11
+    },
+    "simonvanlierde/roadmap-sh-file-integrity-checker": {
+      "tag": "v0.2.0",
+      "published": "2026-10-21",
+      "count": 2
+    },
+    "simonvanlierde/scattergories": {
+      "tag": "v0.5.1",
+      "published": "2026-11-15",
+      "count": 6
+    },
+    "simonvanlierde/sourceledger": {
+      "tag": "v0.6.0",
+      "published": "2026-11-15",
+      "count": 8
+    },
+    "simonvanlierde/tide": {
+      "tag": "v0.6.0",
+      "published": "2026-11-15",
+      "count": 7
+    },
+    "simonvanlierde/vuurtoren": {
+      "tag": "v0.2.0",
+      "published": "2026-11-10",
+      "count": 3
+    }
+  }
 }

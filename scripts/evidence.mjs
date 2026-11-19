@@ -8,6 +8,31 @@ export const upstreamQuery = "author:simonvanlierde is:pr is:merged -user:simonv
 export const upstreamGraphql = `query($q: String!) { search(query: $q, type: ISSUE, first: 100) { issueCount
   nodes { ... on PullRequest { number title url baseRefName mergedAt repository { nameWithOwner defaultBranchRef { name } } } } } }`;
 
+/** One GraphQL query for the latest release and the release count of each repo (`owner/name`), aliased r0, r1, ... */
+export const releasesGraphql = (repos) =>
+  `query { ${repos
+    .map((repo, i) => {
+      const [owner, name] = repo.split("/");
+      return `r${i}: repository(owner: ${JSON.stringify(owner)}, name: ${JSON.stringify(name)}) { latestRelease { tagName publishedAt } releases { totalCount } }`;
+    })
+    .join("\n")} }`;
+
+/** The releasesGraphql response to { "owner/name": { tag, published, count } }; a repo without a release is left out. */
+export function parseReleases(body, repos) {
+  if (!body?.data) throw new Error("release query returned no data");
+  const out = {};
+  repos.forEach((repo, i) => {
+    const r = body.data[`r${i}`];
+    if (!r?.latestRelease) return;
+    const { tagName, publishedAt } = r.latestRelease;
+    if (!tagName || !publishedAt || !Number.isInteger(r.releases?.totalCount)) {
+      throw new Error(`release record of ${repo} is missing a field`);
+    }
+    out[repo] = { tag: tagName, published: publishedAt.slice(0, 10), count: r.releases.totalCount };
+  });
+  return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
+}
+
 /** GitHub GraphQL search response to a sorted list of merged PRs. */
 export function parseUpstream(body) {
   const search = body?.data?.search;
