@@ -3,7 +3,7 @@ title: AI4IE hub
 description: "a proposed resource hub for the AI for industrial ecology working group, with {entries} literature entries and in-browser demos."
 repo: https://github.com/simonvanlierde/awesome-ai4ie
 demo: https://ai4ie.org/
-kind: resource hub
+artefact: resource hub
 category: minor
 order: 1
 figures:

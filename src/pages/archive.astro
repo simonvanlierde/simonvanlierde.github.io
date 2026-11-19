@@ -42,7 +42,7 @@ const destination = (id: string) => `/projects/${id}/`;
               <ProjectMetadata repo={p.data.repo} />
               {([['Tooling', related.get(p.id)?.tooling ?? []], ['Tooling for', related.get(p.id)?.toolingFor ?? []]] as const).map(([label, cards]) => cards.length > 0 && <div class="ref-list"><span class="ref-list__label">{label}</span>{cards.slice(0, 3).map((card) => <a class="ref" href={destination(card.id)}>{card.title}</a>)}{cards.length > 3 && <details class="ref-more"><summary>+{cards.length - 3}<span class="visually-hidden"> more {label.toLowerCase()} links for {p.data.title}</span></summary>{cards.slice(3).map((card) => <a class="ref" href={destination(card.id)}>{card.title}</a>)}</details>}</div>)}
             </th>
-            <td role="cell">{p.data.kind}</td>
+            <td role="cell">{p.data.artefact}</td>
             <td role="cell">{p.data.tags.join(", ")}</td>
             <td role="cell"><a href={p.data.repo} aria-label={`Source for ${p.data.title}`}>Source</a>{p.data.links.map((link) => <a href={link.url} aria-label={`${link.label} for ${p.data.title}`}>{link.label}</a>)}</td>
           </tr>)}</tbody>

@@ -1,3 +1,4 @@
+import { outsideRepos } from "../data/externals.ts";
 import { statsSource } from "../data/figures.ts";
 import type { ProjectData } from "../data/projectSchema.ts";
 import { roleIds } from "../data/projectSchema.ts";
@@ -6,18 +7,8 @@ import { upstream } from "../data/upstream.ts";
 
 export type MapProject = Pick<
   ProjectData,
-  | "title"
-  | "description"
-  | "repo"
-  | "demo"
-  | "layer"
-  | "threads"
-  | "builds_on"
-  | "tooling"
-  | "serves"
-  | "could_serve"
-  | "extracts"
-> & { id: string; href: string };
+  "title" | "description" | "repo" | "demo" | "layer" | "threads" | "tooling" | "serves" | "could_serve" | "extracts"
+> & { id: string; href: string; builds_on: string[] };
 export interface MapNode {
   id: string;
   label: string;
@@ -154,7 +145,7 @@ export function graph(projects: MapProject[], thread: string, compact: boolean, 
   );
   y += compact ? 20 : 12;
   const dependencies = new Set(projects.flatMap((project) => project.builds_on));
-  const libraries = upstream.filter((library) => dependencies.has(library.repo));
+  const libraries = upstream.filter((library) => dependencies.has(library.repo) && !outsideRepos.has(library.repo));
   row(
     libraries.map((library) => ({
       id: library.repo,

@@ -1,0 +1,194 @@
+// The field's libraries and datasets that projects relate to. A library with merged PRs takes its
+// name and PR count from upstream.ts; this file adds its stage, or marks it outside the stages.
+import { statsSource } from "./figures.ts";
+import stats from "./stats.json" with { type: "json" };
+import merged from "./upstream.json" with { type: "json" };
+import { upstream } from "./upstream.ts";
+import type { Stage } from "./vocabulary.gen.ts";
+
+/** A number with its unit, the page it comes from and the date it holds for. */
+export interface Quantity {
+  value: number;
+  unit: string;
+  source: string;
+  as_of: string;
+}
+
+export interface ExternalItem {
+  /** `owner/repo` for a library, kebab-case for a dataset. */
+  id: string;
+  type: "library" | "dataset";
+  name: string;
+  url: string;
+  stage?: Stage;
+  /** A general developer tool: listed, but left off the figure of the field's stages. */
+  outside?: true;
+  /** For a dataset: the project that publishes it. */
+  published_by?: string;
+  license?: string;
+  quantities: Quantity[];
+}
+
+const libraryStage: Record<string, Stage> = {
+  "codemeta/codemeta": "describe-and-link",
+  "sentier-dev/sentier_data_tools": "describe-and-link",
+  "oie-mines-paristech/lca_algebraic": "model-and-assess",
+  "SALib/SALib": "model-and-assess",
+  "LCA-ActivityBrowser/activity-browser": "model-and-assess",
+  "IndEcol/pymrio": "model-and-assess",
+  "brightway-lca/brightway2-calc": "model-and-assess",
+  "polca/premise": "model-and-assess",
+  "GreenDelta/olca-ipc.py": "model-and-assess",
+  "brightway-lca/stats_arrays": "model-and-assess",
+  "brightway-lca/bw_timex": "model-and-assess",
+  "pik-piam/flodym": "model-and-assess",
+  "Boavizta/boaviztapi": "model-and-assess",
+  "pyOpenSci/python-package-guide": "publish-and-reuse",
+  "Pseudomanifold/latex-credits": "publish-and-reuse",
+  "NLeSC/python-template": "infrastructure",
+  "brightway-lca/brightway2-data": "infrastructure",
+};
+
+export const outsideRepos = new Set([
+  "SchemaStore/schemastore",
+  "frankie567/reauth",
+  "sabuhish/fastapi-mail",
+  "streetsidesoftware/cspell-dicts",
+]);
+
+const contributed = upstream.map(
+  (library): ExternalItem => ({
+    id: library.repo,
+    type: "library",
+    name: library.name,
+    url: `https://github.com/${library.repo}`,
+    ...(outsideRepos.has(library.repo) ? { outside: true } : { stage: libraryStage[library.repo] }),
+    quantities: [
+      {
+        value: library.prs.length,
+        unit: "merged pull requests",
+        source: `https://github.com/${library.repo}/pulls?q=is%3Apr+is%3Amerged+author%3Asimonvanlierde`,
+        as_of: merged.as_of,
+      },
+    ],
+  }),
+);
+
+// Benchmarked or cross-checked, with no PRs of mine. Their stage has no ruling yet.
+const otherLibraries: ExternalItem[] = [
+  ["brightway-lca/brightway2-io", "Brightway (bw2io)"],
+  ["brightway-lca/bw_processing", "Brightway (bw_processing)"],
+  ["brightway-lca/matrix_utils", "Brightway (matrix_utils)"],
+  ["brightway-lca/bw_graph_tools", "Brightway (bw_graph_tools)"],
+].map(([id, name]) => ({ id, type: "library", name, url: `https://github.com/${id}`, quantities: [] }));
+
+const ccBy = "https://spdx.org/licenses/CC-BY-4.0.html";
+const r9labCount = (value: number, unit: string): Quantity => ({
+  value,
+  unit,
+  source: statsSource,
+  as_of: stats.as_of,
+});
+
+const datasets: ExternalItem[] = [
+  {
+    id: "r9lab-records",
+    type: "dataset",
+    name: "R9lab teardown records",
+    url: "https://api.r9lab.io",
+    published_by: "r9lab",
+    quantities: [
+      r9labCount(stats.totals.teardowns, "teardowns"),
+      r9labCount(stats.totals.parts, "parts"),
+      r9labCount(stats.totals.images, "images"),
+    ],
+  },
+  {
+    id: "hague-cooling-data",
+    type: "dataset",
+    name: "The Hague cooling-demand GIS data, v0.0.3",
+    url: "https://doi.org/10.5281/zenodo.8344580",
+    published_by: "msc-thesis-ie",
+    license: ccBy,
+    quantities: [],
+  },
+  {
+    id: "bag",
+    type: "dataset",
+    name: "BAG building register",
+    url: "https://api.pdok.nl/kadaster/bag/ogc/v2",
+    quantities: [],
+  },
+  {
+    id: "exiobase-3-3-sm",
+    type: "dataset",
+    name: "EXIOBASE v3.3.sm",
+    url: "https://doi.org/10.5281/zenodo.3533196",
+    license: ccBy,
+    quantities: [
+      {
+        value: 49,
+        unit: "regions",
+        source: "https://github.com/simonvanlierde/ramascene-explorer/blob/main/data/regions.json",
+        as_of: "2026-10-13",
+      },
+    ],
+  },
+  {
+    id: "ramascene-embodied",
+    type: "dataset",
+    name: "embodied.parquet, 153 scenarios",
+    url: "https://github.com/simonvanlierde/ramascene-explorer/releases/tag/data-2011-r2",
+    published_by: "ramascene-explorer",
+    quantities: [
+      {
+        value: 52.1,
+        unit: "MB",
+        source: "https://github.com/simonvanlierde/ramascene-explorer/releases/tag/data-2011-r2",
+        as_of: "2026-11-01",
+      },
+    ],
+  },
+  {
+    id: "ai4ie-literature",
+    type: "dataset",
+    name: "AI4IE literature list",
+    url: "https://github.com/simonvanlierde/awesome-ai4ie/blob/main/src/data/literature.yaml",
+    published_by: "ai4ie",
+    license: ccBy,
+    quantities: [
+      {
+        value: 75,
+        unit: "entries",
+        source: "https://github.com/simonvanlierde/awesome-ai4ie/blob/main/src/data/literature.yaml",
+        as_of: "2026-10-19",
+      },
+    ],
+  },
+  {
+    id: "taxonomy-ratings",
+    type: "dataset",
+    name: "Taxonomy ratings",
+    url: "https://github.com/simonvanlierde/cv-ie-taxonomy/blob/main/src/data/taxonomy.json",
+    published_by: "cv-ie-taxonomy",
+    license: ccBy,
+    quantities: [],
+  },
+  {
+    id: "codemeta-crosswalks",
+    type: "dataset",
+    name: "CodeMeta crosswalks",
+    url: "https://github.com/codemeta/codemeta/tree/master/crosswalks",
+    license: "https://spdx.org/licenses/Apache-2.0.html",
+    quantities: [
+      {
+        value: 46,
+        unit: "crosswalks",
+        source: "https://github.com/simonvanlierde/codemeta-drift#what-it-found-in-codemeta-2026-10-13",
+        as_of: "2026-10-13",
+      },
+    ],
+  },
+];
+
+export const externals: ExternalItem[] = [...contributed, ...otherLibraries, ...datasets];

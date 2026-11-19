@@ -3,7 +3,7 @@ title: scattergories
 description: "An unofficial table companion for the Scattergories party game. It draws each letter from the language's own alphabet, weighted by how often that language uses it, in {languages} languages. It also picks the categories and runs the timer."
 repo: https://github.com/simonvanlierde/scattergories
 demo: https://scattergories.duinlab.nl
-kind: web app
+artefact: web app
 tags:
   - React
   - i18next

@@ -3,7 +3,7 @@ title: jsonvet
 description: "I rewrote check-json5, a Python tool that checks JSON files for errors, in Rust. It now checks a large JSON5 file {speedup} times faster, and at release it agreed with the Python version in all {runs} side-by-side runs. It reads {dialects} JSON dialects and is on PyPI and crates.io."
 repo: https://github.com/simonvanlierde/jsonvet
 demo: https://simonvanlierde.com/jsonvet/
-kind: JSON linter
+artefact: JSON linter
 tags:
   - Rust
   - pre-commit

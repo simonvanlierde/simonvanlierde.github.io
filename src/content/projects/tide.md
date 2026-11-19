@@ -3,7 +3,7 @@ title: tide
 description: "A period tracker that keeps every entry on your device and sends nothing anywhere. On the past records of {people} people in an open dataset, its next-period prediction is off by {tide_error} days on average after {cycles} cycles, against {fixed_error} days for a fixed {fixed_cycle}-day cycle."
 repo: https://github.com/simonvanlierde/tide
 demo: https://tide.duinlab.nl
-kind: web app
+artefact: web app
 tags:
   - React
   - TypeScript

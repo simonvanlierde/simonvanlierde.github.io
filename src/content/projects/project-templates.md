@@ -5,7 +5,7 @@ repo: https://github.com/simonvanlierde/project-templates
 links:
   - label: Documentation
     url: https://simonvanlierde.com/project-templates/
-kind: project template
+artefact: project template
 tags:
   - Copier
   - GitHub Actions

@@ -3,7 +3,10 @@ import { z } from "zod";
 // unit tests can import it: that file reads the CV export through a Vite-only
 // `?raw` import.
 import codemeta from "./codemeta.json" with { type: "json" };
+import { externals } from "./externals.ts";
+import { StackName } from "./stack.ts";
 import { upstream } from "./upstream.ts";
+import { Kind, Stage } from "./vocabulary.gen.ts";
 
 export interface ProjectMetadata {
   name?: string;
@@ -33,36 +36,55 @@ export const threadIds = [
 ] as const;
 export const roleIds = ["researchers", "builders", "policy", "practitioners", "public"] as const;
 
+// What a relation row may cite: a URL, a path with its line (`docs/x.md:12`), or the basis
+// for a claim that has no file, such as "author's statement, 2026-11-19".
+const proof = z.union([
+  z.url(),
+  z.string().regex(/^[\w./-]+:\d+(-\d+)?$/),
+  z.string().regex(/^author's statement, \d{4}-\d{2}-\d{2}$/),
+]);
+const relationRow = z.strictObject({ id: z.string(), proof });
+const rows = z.array(relationRow).default([]);
+/** The relations whose rows carry a proof; `tooling` is a plain list of project ids. */
+export const provenRelations = ["builds_on", "reads", "checked_against", "benchmarks", "contributed_to"] as const;
+type ProvenRelation = (typeof provenRelations)[number];
+type RelationRow = z.infer<typeof relationRow>;
+
 /** Validate references before deriving links or drawing the work graph. */
 export function validateProjectGraph(
-  cards: { id: string; data: Pick<ProjectData, "builds_on" | "tooling" | "fixes"> }[],
+  cards: { id: string; data: Pick<ProjectData, ProvenRelation | "tooling" | "fixes"> }[],
 ) {
   const byId = new Map(cards.map((card) => [card.id, card]));
   if (byId.size !== cards.length) throw new Error("duplicate project id");
-  const libraries = new Set(upstream.map((library) => library.repo));
+  const libraries = new Map(upstream.map((library) => [library.repo, library]));
+  const external = new Set(externals.map((item) => item.id));
   for (const card of cards) {
-    for (const field of ["builds_on", "tooling", "fixes"] as const) {
+    for (const field of [...provenRelations, "tooling", "fixes"] as const) {
       const seen = new Set<string>();
-      for (const id of card.data[field]) {
+      for (const entry of card.data[field] as (string | RelationRow)[]) {
+        const id = typeof entry === "string" ? entry : entry.id;
         if (id === card.id) throw new Error(`${card.id}: ${field} cannot reference itself`);
         if (seen.has(id)) throw new Error(`${card.id}: ${field} references "${id}" twice`);
         seen.add(id);
         const valid =
-          field === "fixes"
+          field === "fixes" || field === "contributed_to"
             ? libraries.has(id)
             : field === "tooling"
               ? byId.has(id)
-              : byId.has(id) || libraries.has(id);
+              : byId.has(id) || external.has(id);
         if (!valid) throw new Error(`${card.id}: ${field} "${id}" is not a known dependency`);
       }
     }
+    for (const row of card.data.contributed_to)
+      if (!libraries.get(row.id)?.prs.includes(row.pr))
+        throw new Error(`${card.id}: contributed_to ${row.id}#${row.pr} is not a merged PR in upstream.ts`);
   }
   const visited = new Set<string>();
   const visit = (id: string, path: string[]) => {
     if (path.includes(id)) throw new Error(`builds_on cycle: ${[...path, id].join(" → ")}`);
     if (visited.has(id)) return;
     for (const next of byId.get(id)?.data.builds_on ?? []) {
-      if (byId.has(next)) visit(next, [...path, id]);
+      if (byId.has(next.id)) visit(next.id, [...path, id]);
     }
     visited.add(id);
   };
@@ -78,7 +100,13 @@ export const ProjectSchema = z
     demo: z.url().optional(),
     // The kind of artefact in two or three words ("pre-commit hook"). Fills the
     // plate's left rail.
-    kind: z.string(),
+    artefact: z.string(),
+    // The research stage the project serves and the kind of contribution it is (vocabulary.yaml).
+    // Required unless the project is personal, and absent when it is.
+    stage: Stage.optional(),
+    kind: Kind.optional(),
+    // Frameworks and services from its manifests, by their names in stack.ts.
+    stack: z.array(StackName).default([]),
     tags: z.array(z.string()).default([]),
     // Extra labelled links (publications, datasets, etc.). A dataset link needs
     // the license URL its record gives, for the Dataset node.
@@ -91,9 +119,16 @@ export const ProjectSchema = z
       .default({}),
     // Project category is independent of its featured selection.
     category: z.enum(["work", "personal", "minor"]).default("work"),
+    // NOTE: layer, threads, extracts, serves, could_serve and fixes go when the new home replaces
+    // WorkMap; nothing new reads them.
     layer: z.enum(["data", "software", "tools-and-apps"]),
     threads: z.array(z.enum(threadIds)).min(1),
-    builds_on: z.array(z.string()).default([]),
+    builds_on: rows,
+    reads: rows,
+    checked_against: rows,
+    benchmarks: rows,
+    // Each row names one merged PR from upstream.ts that this project led to.
+    contributed_to: z.array(relationRow.extend({ pr: z.number().int().positive() })).default([]),
     tooling: z.array(z.string()).default([]),
     extracts: z
       .array(
@@ -125,6 +160,14 @@ export const ProjectSchema = z
     order: z.number().default(0),
   })
   .superRefine((card, ctx) => {
+    const personal = card.category === "personal";
+    for (const field of ["stage", "kind"] as const)
+      if (personal === (card[field] !== undefined))
+        ctx.addIssue({
+          code: "custom",
+          path: [field],
+          message: personal ? `a personal project has no ${field}` : `a ${card.category} project needs a ${field}`,
+        });
     const doi = projectMetadata(card.repo)?.doi;
     if (!doi) return;
     for (const [index, link] of card.links.entries()) {
@@ -204,7 +247,7 @@ export interface CardLink {
 
 /** Tooling links and their reverse links for the project register. */
 export function relatedCards(
-  cards: { id: string; data: { title: string; tooling: string[]; builds_on: string[]; fixes: string[] } }[],
+  cards: { id: string; data: Pick<ProjectData, "title" | ProvenRelation | "tooling" | "fixes"> }[],
 ) {
   validateProjectGraph(cards);
   const byId = new Map(cards.map((c) => [c.id, { id: c.id, title: c.data.title }]));

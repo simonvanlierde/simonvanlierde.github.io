@@ -4,7 +4,16 @@ import { relatedCards } from "../../src/data/projectSchema.ts";
 
 const card = (id: string, tooling: string[] = []) => ({
   id,
-  data: { title: id.toUpperCase(), tooling, builds_on: [], fixes: [] },
+  data: {
+    title: id.toUpperCase(),
+    tooling,
+    builds_on: [],
+    reads: [],
+    checked_against: [],
+    benchmarks: [],
+    contributed_to: [],
+    fixes: [],
+  },
 });
 
 test("reverse tooling links are derived from the other cards", () => {
