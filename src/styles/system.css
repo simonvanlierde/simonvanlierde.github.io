@@ -1665,6 +1665,24 @@ html.boot * {
   .sm .loop.improves .lt {
     color: var(--sm-imp);
   }
+  /* A stage's own PRs: no connector from the spine, grey until the stage or one of its libraries is selected. */
+  .sm .loop.direct {
+    margin-left: 14px;
+    border: 1.6px solid var(--sm-line);
+    box-shadow: none;
+  }
+  .sm .loop.direct::before {
+    display: none;
+  }
+  .sm .loop.direct .lt {
+    color: var(--sm-dim);
+  }
+  .sm .loop.direct.lit {
+    border: 2.6px solid var(--sm-imp);
+  }
+  .sm .loop.direct.lit .lt {
+    color: var(--sm-imp);
+  }
   .sm .loop ul {
     list-style: none;
     margin: 0;

@@ -306,6 +306,12 @@ export function renderPhone(m: Model, pin: string | null) {
   };
   const loop = (kind: "checks" | "improves", es: typeof E, n: number, hidden: boolean) =>
     `<div class="loop ${kind}" data-loop="${kind}"${hidden ? " hidden" : ""}><span class="lt">${kind} ${n}</span><ul>${es.map((e) => cell(e.dst.slice(2), kind, e.n)).join("")}</ul></div>`;
+  // A stage's own PRs to libraries no project of mine is tied to: not a station's loop, so it has no connector from the
+  // spine and is grey unless the stage or one of its libraries is selected.
+  const directLoop = (stage: string, es: typeof E, n: number) => {
+    const lit = pin === `s:${stage}` || es.some((e) => e.dst === pin);
+    return `<div class="loop improves direct${lit ? " lit" : ""}" data-loop="direct" role="group" aria-label="${esc(`improves ${n}, no project of mine`)}"><span class="lt" aria-hidden="true">improves ${n} · no project of mine</span><ul>${es.map((e) => cell(e.dst.slice(2), "improves", e.n)).join("")}</ul></div>`;
+  };
   return input.stages
     .map((s) => {
       const ps = m.projectsOf(s.id);
@@ -340,7 +346,7 @@ export function renderPhone(m: Model, pin: string | null) {
       }
       if (dsl.length)
         h += `<ul class="dsl" aria-label="Datasets of this stage">${dsl.map((d) => `<li><button type="button" class="db node${nS.has(`d:${d.id}`) ? " lit" : ""}${pin === `d:${d.id}` ? " sel" : ""}" data-k="d:${esc(d.id)}" aria-pressed="${pin === `d:${d.id}`}"><i></i>${esc(d.name)}<span class="meta">${d.role === "pub" ? "published" : "read"}</span></button></li>`).join("")}</ul>`;
-      if (dir.length) h += loop("improves", dir, dn, false);
+      if (dir.length) h += directLoop(s.id, dir, dn);
       return `<section class="grp" data-g="${s.id}"><h2><button type="button" class="gh" aria-expanded="${open}" aria-controls="gb-${s.id}" data-k="s:${s.id}"><span class="gbar"></span><span class="gt"><b>${esc(s.label)}</b><span>${esc(sum)}</span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2><div class="gbody" id="gb-${s.id}"${open ? "" : " hidden"}>${h}</div></section>`;
     })
     .join("");

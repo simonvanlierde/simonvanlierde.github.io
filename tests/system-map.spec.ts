@@ -402,6 +402,19 @@ test.describe("phone", () => {
     await expect(page.locator("#sheet")).toBeHidden();
   });
 
+  test("a direct-improvements group is its own thing: grey with a station pinned, named for no project", async ({
+    page,
+  }) => {
+    await page.goto("/#p=citesync");
+    const direct = page.locator("#acc .loop.direct");
+    await expect(direct.first()).toBeVisible();
+    for (const g of await direct.all()) {
+      await expect(g).not.toHaveClass(/lit/);
+      await expect(g).toHaveAttribute("aria-label", /no project of mine/);
+    }
+    await expect(page.getByRole("group", { name: /improves 1, no project of mine/ })).toHaveCount(1);
+  });
+
   test("Back from an expanded library sheet does not bring an expanded sheet back", async ({ page }) => {
     await page.goto("/#p=citesync");
     await page.locator("#sheet .cls").click();

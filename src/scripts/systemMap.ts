@@ -641,6 +641,10 @@ function init() {
       ($(".gbody", sec) as HTMLElement).hidden = !open;
       sec.classList.toggle("lit", state.pin?.[0] === "r" && nS.has(`s:${id}`));
     }
+    for (const g of $$("#acc .loop.direct")) {
+      const id = (g.closest(".grp") as HTMLElement).dataset.g;
+      g.classList.toggle("lit", state.pin === `s:${id}` || $$(".lb", g).some((b) => b.dataset.k === state.pin));
+    }
     for (const stn of $$("#acc .stn")) {
       const here = !!state.pin && via === stn.dataset.stn;
       stn.classList.toggle("here", here);
