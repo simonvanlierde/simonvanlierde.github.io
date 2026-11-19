@@ -8,30 +8,44 @@ export const upstreamQuery = "author:simonvanlierde is:pr is:merged -user:simonv
 export const upstreamGraphql = `query($q: String!) { search(query: $q, type: ISSUE, first: 100) { issueCount
   nodes { ... on PullRequest { number title url baseRefName mergedAt repository { nameWithOwner defaultBranchRef { name } } } } } }`;
 
-/** One GraphQL query for the latest release and the release count of each repo (`owner/name`), aliased r0, r1, ... */
-export const releasesGraphql = (repos) =>
+/**
+ * One GraphQL query for a page of releases of each repo (`owner/name`), aliased r0, r1, ...; `after` maps a repo to
+ * the cursor of its next page. Drafts and pre-releases come back flagged and are left out by foldReleases.
+ */
+export const releasesGraphql = (repos, after = {}) =>
   `query { ${repos
     .map((repo, i) => {
       const [owner, name] = repo.split("/");
-      return `r${i}: repository(owner: ${JSON.stringify(owner)}, name: ${JSON.stringify(name)}) { latestRelease { tagName publishedAt } releases { totalCount } }`;
+      const cursor = after[repo] ? `, after: ${JSON.stringify(after[repo])}` : "";
+      return `r${i}: repository(owner: ${JSON.stringify(owner)}, name: ${JSON.stringify(name)}) { releases(first: 100${cursor}, orderBy: {field: CREATED_AT, direction: DESC}) { nodes { tagName publishedAt isDraft isPrerelease } pageInfo { hasNextPage endCursor } } }`;
     })
     .join("\n")} }`;
 
-/** The releasesGraphql response to { "owner/name": { tag, published, count } }; a repo without a release is left out. */
-export function parseReleases(body, repos) {
+/**
+ * Adds one releasesGraphql response to `acc` ({ repo: { tag, published, count } }): the count of published releases
+ * (no drafts, no pre-releases) and the latest of them. Returns the cursors of the repos that have another page.
+ */
+export function foldReleases(acc, body, repos) {
   if (!body?.data) throw new Error("release query returned no data");
-  const out = {};
+  const more = {};
   repos.forEach((repo, i) => {
-    const r = body.data[`r${i}`];
-    if (!r?.latestRelease) return;
-    const { tagName, publishedAt } = r.latestRelease;
-    if (!tagName || !publishedAt || !Number.isInteger(r.releases?.totalCount)) {
-      throw new Error(`release record of ${repo} is missing a field`);
+    const page = body.data[`r${i}`]?.releases;
+    if (!page) return;
+    for (const r of page.nodes) {
+      if (r.isDraft || r.isPrerelease) continue;
+      if (!r.tagName || !r.publishedAt) throw new Error(`release record of ${repo} is missing a field`);
+      const cur = acc[repo] ?? { tag: r.tagName, published: r.publishedAt.slice(0, 10), count: 0 };
+      if (r.publishedAt.slice(0, 10) > cur.published)
+        Object.assign(cur, { tag: r.tagName, published: r.publishedAt.slice(0, 10) });
+      acc[repo] = { ...cur, count: cur.count + 1 };
     }
-    out[repo] = { tag: tagName, published: publishedAt.slice(0, 10), count: r.releases.totalCount };
+    if (page.pageInfo?.hasNextPage) more[repo] = page.pageInfo.endCursor;
   });
-  return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
+  return more;
 }
+
+/** The accumulated releases, sorted by repo, as stored in upstream.json. */
+export const sortedReleases = (acc) => Object.fromEntries(Object.entries(acc).sort(([a], [b]) => a.localeCompare(b)));
 
 /** GitHub GraphQL search response to a sorted list of merged PRs. */
 export function parseUpstream(body) {

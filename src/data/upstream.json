@@ -570,7 +570,7 @@
     "CMLPlatform/r9lab": {
       "tag": "v0.5.0",
       "published": "2026-10-13",
-      "count": 7
+      "count": 6
     },
     "simonvanlierde/6-second-scribbles": {
       "tag": "v0.4.0",
@@ -620,7 +620,7 @@
     "simonvanlierde/ramascene-explorer": {
       "tag": "v0.8.0",
       "published": "2026-11-16",
-      "count": 11
+      "count": 9
     },
     "simonvanlierde/roadmap-sh-file-integrity-checker": {
       "tag": "v0.2.0",

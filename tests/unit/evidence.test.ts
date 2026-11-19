@@ -6,7 +6,14 @@ import { join, resolve } from "node:path";
 import process from "node:process";
 import { test } from "node:test";
 import { promisify } from "node:util";
-import { evidenceDrift, parseReleases, parseUpstream, releasesGraphql, staleEntries } from "../../scripts/evidence.mjs";
+import {
+  evidenceDrift,
+  foldReleases,
+  parseUpstream,
+  releasesGraphql,
+  sortedReleases,
+  staleEntries,
+} from "../../scripts/evidence.mjs";
 import { alsoMerged, prGroups, upstream, upstreamShowcase } from "../../src/data/upstream.ts";
 import { droppingPort } from "./driftRun.ts";
 
@@ -157,17 +164,46 @@ test("staleEntries lists card entries fetched more than 21 days ago, never a man
   assert.equal(staleEntries("x", { fresh: { fetched_at: "2026-10-20" } }, "2026-10-29"), "");
 });
 
-test("parseReleases keeps the latest tag, its date and the count, and leaves out a repo without a release", () => {
+test("foldReleases counts published releases only, keeps the latest, and reports the next page", () => {
   const repos = ["a/b", "a/c"];
-  const body = {
-    data: {
-      r0: { latestRelease: { tagName: "v1.2.0", publishedAt: "2026-05-06T07:08:09Z" }, releases: { totalCount: 4 } },
-      r1: { latestRelease: null, releases: { totalCount: 0 } },
+  const node = (tagName: string, publishedAt: string, flags = {}) => ({
+    tagName,
+    publishedAt,
+    isDraft: false,
+    isPrerelease: false,
+    ...flags,
+  });
+  const page = (nodes: object[], next: string | null = null) => ({
+    releases: { nodes, pageInfo: { hasNextPage: !!next, endCursor: next } },
+  });
+  const acc = {};
+  const more = foldReleases(
+    acc,
+    {
+      data: {
+        r0: page(
+          [
+            node("v1.3.0-rc1", "2026-06-01T00:00:00Z", { isPrerelease: true }),
+            node("v1.2.0", "2026-05-06T07:08:09Z"),
+            node("v9", "2026-07-01T00:00:00Z", { isDraft: true }),
+          ],
+          "c1",
+        ),
+        r1: page([]),
+      },
     },
-  };
-  assert.deepEqual(parseReleases(body, repos), { "a/b": { tag: "v1.2.0", published: "2026-05-06", count: 4 } });
-  assert.match(releasesGraphql(repos), /r1: repository\(owner: "a", name: "c"\)/);
-  assert.throws(() => parseReleases({}, repos), /no data/);
-  const partial = { data: { r0: { latestRelease: { tagName: "v1" }, releases: { totalCount: 1 } } } };
-  assert.throws(() => parseReleases(partial, ["a/b"]), /missing a field/);
+    repos,
+  );
+  assert.deepEqual(more, { "a/b": "c1" });
+  foldReleases(acc, { data: { r0: page([node("v1.1.0", "2026-04-01T00:00:00Z")]) } }, ["a/b"]);
+  assert.deepEqual(sortedReleases(acc), { "a/b": { tag: "v1.2.0", published: "2026-05-06", count: 2 } });
+  assert.match(
+    releasesGraphql(repos, { "a/c": "x" }),
+    /r1: repository\(owner: "a", name: "c"\) \{ releases\(first: 100, after: "x"/,
+  );
+  assert.throws(() => foldReleases({}, {}, repos), /no data/);
+  assert.throws(
+    () => foldReleases({}, { data: { r0: page([{ tagName: "v1", isDraft: false, isPrerelease: false }]) } }, ["a/b"]),
+    /missing a field/,
+  );
 });

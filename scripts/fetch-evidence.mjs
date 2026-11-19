@@ -1,14 +1,15 @@
 // Refreshes src/data/upstream.json (`pnpm fetch:evidence`): my merged PRs in other people's repos, from one
-// GitHub search, and the latest release and release count of each project repo (needs GITHUB_TOKEN). If the fetch fails, the script prints a ::warning::, keeps the file as it
-// is and exits 0, so a failed fetch never fails the refresh workflow or the build.
+// GitHub search, and the latest release and release count of each project repo, without drafts and pre-releases
+// (needs GITHUB_TOKEN). If the fetch fails, the script prints a ::warning::, keeps the file as it is and exits 0, so a failed fetch never fails the refresh workflow or the build.
 
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import process from "node:process";
 import {
-  parseReleases,
+  foldReleases,
   parseUpstream,
   releasesGraphql,
+  sortedReleases,
   upstreamGraphql,
   upstreamQuery,
   withAsOf,
@@ -41,7 +42,15 @@ try {
   const repos = (await readCards())
     .map(({ card }) => card.repo.match(/^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/?$/)?.[1])
     .filter(Boolean);
-  const releases = parseReleases(await post({ query: releasesGraphql(repos) }), repos);
+  // 100 releases a page; a repo with more is asked again from its cursor.
+  const acc = {};
+  let after = {};
+  let todo = repos;
+  while (todo.length) {
+    after = foldReleases(acc, await post({ query: releasesGraphql(todo, after) }), todo);
+    todo = Object.keys(after);
+  }
+  const releases = sortedReleases(acc);
   const previous = await readFile(out, "utf8").then(JSON.parse, () => null);
   const next = withAsOf(previous, { prs: parseUpstream(body), releases }, new Date().toISOString().slice(0, 10));
   await writeFile(out, `${JSON.stringify(next, null, 2)}\n`);
