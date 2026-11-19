@@ -2,6 +2,7 @@
 title: cml-gallery
 description: "a demo gallery of CML's research projects, one Markdown file per project, filtered in the browser."
 repo: https://github.com/CMLPlatform/cml-gallery
+language: javascript
 demo: https://cmlplatform.github.io/cml-gallery/
 artefact: project gallery
 category: minor

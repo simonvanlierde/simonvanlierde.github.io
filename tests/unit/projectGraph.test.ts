@@ -76,6 +76,8 @@ test("all published cards satisfy the confirmed graph and preserve dataset licen
     assert.ok(entry, id);
     return entry.data;
   };
+  const noLanguage = cards.filter((card) => card.data.stage && !card.data.language).map((card) => card.id);
+  assert.deepEqual(noLanguage, [], "every research project needs a language");
   assert.deepEqual(
     data("r9lab").builds_on.map((entry) => entry.id),
     ["sabuhish/fastapi-mail"],

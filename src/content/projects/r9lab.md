@@ -2,6 +2,8 @@
 title: R9lab
 description: "R9lab records what products are made of by taking them apart, component by component. Researchers and students collect parts, materials and photos in an open platform, with an API for using the records in other studies."
 repo: https://github.com/CMLPlatform/r9lab
+language: typescript
+first_release: "2025-07-31"
 demo: https://app.r9lab.io
 artefact: research platform
 tags:

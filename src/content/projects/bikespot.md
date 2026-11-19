@@ -2,6 +2,8 @@
 title: bikespot
 description: "Remembers where you parked your bike, the way a station bike park labels it (lane, rack level, rack number), with an optional photo and GPS position. It installs from the browser, works offline, keeps everything on your device, and speaks {languages} languages."
 repo: https://github.com/simonvanlierde/bikespot
+language: typescript
+first_release: "2026-07-03"
 demo: https://bikespot.duinlab.nl
 artefact: web app
 tags:

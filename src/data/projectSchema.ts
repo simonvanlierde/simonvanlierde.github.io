@@ -97,6 +97,11 @@ export const ProjectSchema = z
     // One or two honest sentences, plain text.
     description: z.string(),
     repo: z.url(),
+    // Primary implementation language by share of the repo, leaving out generated files. A Svelte
+    // or Astro project counts as the language its code is written in.
+    language: z.enum(["python", "rust", "typescript", "javascript", "shell"]).optional(),
+    // Date of the first public release; absent when there is none.
+    first_release: z.iso.date().optional(),
     demo: z.url().optional(),
     // The kind of artefact in two or three words ("pre-commit hook"). Fills the
     // plate's left rail.

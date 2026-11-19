@@ -2,6 +2,8 @@
 title: 6-second-scribbles
 description: "A drawing and guessing game you play live with friends in the browser, built with Svelte 5 and FastAPI. In a load test, one server container with one CPU kept about {rooms} rooms of {players} players going, with {share} of messages arriving within {latency} ms."
 repo: https://github.com/simonvanlierde/6-second-scribbles
+language: python
+first_release: "2026-06-27"
 demo: https://6ss.duinlab.nl
 artefact: multiplayer game
 tags:
