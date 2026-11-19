@@ -51,3 +51,12 @@ Schibsted and Atlas Mono include `→`, `↗` and `≥`. Newsreader has no arrow
 render arrows in the grotesque or mono family. Latin Extended characters outside
 this range, Greek and Cyrillic need another subset or the system fallback.
 Schibsted and Newsreader retain `tnum`; Atlas Mono’s digits have equal advances.
+
+## Home figure fonts
+
+The home figure sets its text in two variable fonts, kept as Google Fonts' Latin subsets with
+every weight: `hanken-grotesk-var-latin.woff2` (weights 300 to 700; 34,704 bytes) and
+`jetbrains-mono-var-latin.woff2` (weights 400 to 600; 31,432 bytes). Both are under the SIL Open
+Font License 1.1, with the licence in `hanken-grotesk-OFL.txt` and `jetbrains-mono-OFL.txt`.
+Upstream projects: [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk),
+[JetBrains Mono](https://github.com/JetBrains/JetBrainsMono).
