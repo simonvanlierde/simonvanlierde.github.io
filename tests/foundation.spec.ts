@@ -62,6 +62,9 @@ for (const width of [320, 390, 1200]) {
       const header = page.getByRole("banner");
       await expect(header).toHaveCount(1);
       await expect(header.getByRole("link", { name: "Simon van Lierde", exact: true })).toHaveAttribute("href", "/");
+      // The home page keeps its links behind a Menu button on narrow screens.
+      const menu = page.getByRole("button", { name: "Menu", exact: true });
+      if (await menu.isVisible()) await menu.click();
       const primary = page.getByRole("navigation", { name: "Primary" });
       for (const [name, href] of [
         ["Work", "/"],
@@ -142,9 +145,9 @@ test("keyboard users can skip content, navigate the shell and change theme", asy
 
 test("the homepage leads with the map while the CV retains the portrait", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Connected work");
-  await expect(page.locator(".map-home")).toBeVisible();
-  await expect(page.locator(".map-home").getByRole("img", { name: "Portrait of Simon van Lierde" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("I build and improve");
+  await expect(page.locator("[data-sm]")).toBeVisible();
+  await expect(page.locator("[data-sm]").getByRole("img", { name: "Portrait of Simon van Lierde" })).toHaveCount(0);
   await page.goto("/cv/");
   await expect(page.getByRole("img", { name: "Portrait of Simon van Lierde" })).toBeVisible();
 });

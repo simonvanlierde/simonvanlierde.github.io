@@ -61,7 +61,7 @@ for (const path of ["/", "/cv/", "/archive/", "/notes/hub-and-spoke-observabilit
   });
 }
 
-// The index always has the chart, so a missing "Components" button fails the scan of its state.
+// The r9lab page always has the chart, so a missing "Components" button fails the scan of its state.
 async function pressComponents(page: Page) {
   const parts = page.getByRole("button", { name: "Components" });
   await expect(parts).toHaveCount(1);
@@ -83,17 +83,26 @@ async function pressComponents(page: Page) {
 // Scan states a first-paint scan never reaches: another
 // chart measure, and the light theme reached through the toggle.
 test("no axe violations after interaction", async ({ page }) => {
-  await page.goto("/?project=r9lab");
+  await page.goto("/projects/r9lab/");
   await pressComponents(page);
 
   const toggle = page.getByRole("button", { name: "Dark mode" });
   const pressed = await toggle.getAttribute("aria-pressed");
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", String(pressed !== "true"));
-  // The footer toggle scrolls the page so far that the sticky reading bar covers the pane's first link.
-  await page.evaluate(() => {
-    for (const element of [document.scrollingElement, document.querySelector(".map-detail")]) element?.scrollTo(0, 0);
-  });
+  await page.evaluate(() => document.scrollingElement?.scrollTo(0, 0));
 
   expect(await axeViolations(page)).toEqual([]);
+});
+
+// The home figure in each state a first-paint scan never reaches: a library pinned, a route pinned, paper mode, a miss.
+test("no axe violations on the home figure in its other states", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const hash of ["#l=lca_algebraic", "#set=kind&r=performance", "#p=jsonvet&mode=paper", "#sel=none"]) {
+    await page.goto(`/${hash}`);
+    expect(await axeViolations(page), hash).toEqual([]);
+  }
+  await page.keyboard.press("/");
+  await page.keyboard.type("zzqx");
+  expect(await axeViolations(page), "no match").toEqual([]);
 });

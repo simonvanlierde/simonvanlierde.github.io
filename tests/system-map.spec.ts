@@ -1,0 +1,239 @@
+import { expect, type Page, test } from "@playwright/test";
+
+const desktop = { width: 1440, height: 900 };
+const phone = { width: 390, height: 844 };
+const node = (page: Page, key: string) => page.locator(`#svg [data-k="${key}"]`);
+const dockTitle = (page: Page) => page.locator("#dockbody h2");
+
+test.describe("desktop", () => {
+  test.use({ viewport: desktop });
+
+  test("loads with brightway-benchmarks pinned, Escape clears it, a library shows its PR titles", async ({ page }) => {
+    await page.goto("/");
+    await expect(dockTitle(page)).toHaveText("brightway-benchmarks");
+    await expect(node(page, "p:brightway-benchmarks")).toHaveAttribute("aria-pressed", "true");
+    await node(page, "p:brightway-benchmarks").focus();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#dockbody .rest-l")).toContainText("merged PRs");
+    await expect(page).toHaveURL(/#sel=none/);
+
+    await node(page, "l:oie-mines-paristech/lca_algebraic").click();
+    await expect(dockTitle(page)).toHaveText("lca_algebraic");
+    await expect(page.locator("#dockbody .dk-l a").first()).toContainText(/^#\d+ \S/);
+    await expect(page.locator("#dockbody .dk-l time").first()).toHaveText(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  test("the selection lives in the hash: reload and Back restore it", async ({ page }) => {
+    await page.goto("/#p=sourceledger");
+    await expect(dockTitle(page)).toHaveText("sourceledger");
+    await page.reload();
+    await expect(dockTitle(page)).toHaveText("sourceledger");
+    await node(page, "p:citesync").click();
+    await expect(dockTitle(page)).toHaveText("citesync");
+    await expect(page).toHaveURL(/#p=citesync/);
+    await page.goBack();
+    await expect(dockTitle(page)).toHaveText("sourceledger");
+    await page.goForward();
+    await expect(dockTitle(page)).toHaveText("citesync");
+  });
+
+  test("a route set pins a route, and the set is in the hash", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("tab", { name: "Contribution" }).click();
+    await page
+      .getByRole("button", { name: /Performance/ })
+      .first()
+      .click();
+    await expect(page).toHaveURL(/set=kind/);
+    await expect(dockTitle(page)).toHaveText("Performance work");
+    await expect(page.getByRole("tab", { name: "Family" })).toHaveCount(0);
+    await expect(page.getByRole("tab", { name: "Theme" })).toHaveCount(0);
+  });
+
+  test("keyboard: Tab in, arrows along the spine, Right to a library, Home and End, Enter pins", async ({ page }) => {
+    await page.goto("/#sel=none");
+    const focused = () => page.evaluate(() => document.activeElement?.getAttribute("data-k"));
+    await page.locator("#svg [tabindex='0']").focus();
+    const first = await focused();
+    expect(first?.[0]).toMatch(/[sp]/);
+    await page.keyboard.press("End");
+    const last = await focused();
+    expect(last).not.toBe(first);
+    await page.keyboard.press("Home");
+    expect(await focused()).toBe("s:collect");
+    await page.keyboard.press("ArrowDown");
+    const station = await focused();
+    expect(station?.[0]).toBe("p");
+    await page.keyboard.press("Enter");
+    await expect(node(page, station as string)).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("ArrowRight");
+    expect((await focused())?.[0]).toMatch(/[ld]|p/);
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL(/#sel=none/);
+  });
+
+  test("search: a miss quotes the query, and Escape clears it", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("/");
+    await expect(page.locator("#q")).toBeFocused();
+    await page.keyboard.type("zzqx");
+    await expect(page.locator("#dockbody")).toContainText("matches “zzqx”");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#q")).toHaveValue("");
+  });
+
+  test("every spine and library row is clickable within 8px of its centre", async ({ page }) => {
+    await page.goto("/#sel=none");
+    const keys = await page
+      .locator("#svg g.node[data-k]")
+      .evaluateAll((els) => els.map((e) => e.getAttribute("data-k")));
+    expect(keys.length).toBeGreaterThan(40);
+    const bad: string[] = [];
+    for (const key of keys) {
+      const box = await node(page, key as string)
+        .locator(".hit")
+        .first()
+        .boundingBox();
+      if (!box) continue;
+      const cx = box.x + box.width / 2;
+      const cy = box.y + box.height / 2;
+      for (const dy of [-8, 8]) {
+        const hit = await page.evaluate(
+          ([x, y]) => document.elementFromPoint(x, y)?.closest("[data-k]")?.getAttribute("data-k"),
+          [Math.min(cx, box.x + 40), cy + dy],
+        );
+        if (hit !== key) bad.push(`${key} at ${dy}: ${hit}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  test("interactive targets are at least 24px tall", async ({ page }) => {
+    await page.goto("/");
+    const small = await page
+      .locator("#svg .hit")
+      .evaluateAll((els) =>
+        els
+          .map((e) => ({ k: e.closest("[data-k]")?.getAttribute("data-k"), h: e.getBoundingClientRect().height }))
+          .filter((r) => r.h < 24),
+      );
+    expect(small).toEqual([]);
+  });
+
+  test("the figure needs no scroll to show the dock and the footer line", async ({ page }) => {
+    await page.goto("/");
+    const foot = await page.locator("#foot").boundingBox();
+    expect((foot?.y ?? 0) + (foot?.height ?? 0)).toBeLessThanOrEqual(desktop.height);
+  });
+
+  test("Paper mode is chosen by the toggle and kept", async ({ page }) => {
+    await page.goto("/");
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
+    await page.locator("[data-theme-set=light]").click();
+    expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe("light");
+    await page.reload();
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("light");
+  });
+
+  test("no console errors and no third-party requests", async ({ page, baseURL }) => {
+    const errors: string[] = [];
+    const foreign: string[] = [];
+    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("request", (r) => {
+      if (!r.url().startsWith(baseURL as string) && !r.url().startsWith("data:")) foreign.push(r.url());
+    });
+    await page.goto("/");
+    await node(page, "p:jsonvet").click();
+    await page.getByRole("tab", { name: "Stack" }).click();
+    await page.waitForTimeout(300);
+    expect(errors).toEqual([]);
+    expect(foreign).toEqual([]);
+  });
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ viewport: desktop, javaScriptEnabled: false });
+
+  test("the figure, the pinned card and the table twin are in the page", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#svg")).toBeVisible();
+    await expect(dockTitle(page)).toHaveText("brightway-benchmarks");
+    await expect(page.locator("#foot")).toContainText("Counted 20");
+    await page.locator("#twin summary").click();
+    await expect(page.locator("#twin table").first()).toBeVisible();
+    await expect(page.locator("#twin").getByRole("link", { name: "jsonvet" })).toHaveAttribute(
+      "href",
+      "/projects/jsonvet/",
+    );
+  });
+});
+
+test.describe("phone", () => {
+  test.use({ viewport: phone, hasTouch: true });
+
+  test("no sideways scroll, rows are 44px, text is at least 12px", async ({ page }) => {
+    await page.goto("/");
+    const [sw, cw] = await page.evaluate(() => [
+      document.documentElement.scrollWidth,
+      document.documentElement.clientWidth,
+    ]);
+    expect(sw).toBeLessThanOrEqual(cw);
+    const heights = await page
+      .locator("#acc .gh, #acc .pb")
+      .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height).filter((h) => h > 0));
+    expect(heights.length).toBeGreaterThan(6);
+    for (const h of heights) expect(h).toBeGreaterThanOrEqual(44);
+    const tiny = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>(".sm .phone *")]
+        .filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim()))
+        .filter((e) => parseFloat(getComputedStyle(e).fontSize) < 12 && e.getBoundingClientRect().width > 0)
+        .map((e) => e.className || e.tagName),
+    );
+    expect(tiny).toEqual([]);
+  });
+
+  test("a station opens its libraries, the card is a sheet, close and Back work", async ({ page }) => {
+    await page.goto("/#p=citesync");
+    await page.locator("#sheet .cls").click();
+    await expect(page.locator("#sheet")).toBeHidden();
+    await page.locator('#acc .pb[data-k="p:citesync"]').tap();
+    await expect(page.locator("#sheet")).toBeVisible();
+    await expect(page.locator("#sheet h2")).toContainText("citesync");
+    await page.locator("#sheet .cls").click();
+    await expect(page.locator("#sheet")).toBeHidden();
+    await page.locator('#acc .pb[data-k="p:citesync"]').click();
+    await expect(page.locator("#sheet")).toBeVisible();
+    await page.goBack();
+    await expect(page.locator("#sheet")).toBeHidden();
+  });
+});
+
+test.describe("transition to a project page", () => {
+  test.use({ viewport: desktop });
+
+  test("Read the story lands on the project, and no transition name is left behind", async ({ page }) => {
+    await page.goto("/#p=jsonvet");
+    await page.getByRole("link", { name: "Read the story" }).click();
+    await expect(page).toHaveURL(/\/projects\/jsonvet\/$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("jsonvet");
+    await expect(page.locator(".locator")).toBeVisible();
+    await page.waitForTimeout(600);
+    const left = await page.evaluate(
+      () => [...document.querySelectorAll<HTMLElement>("*")].filter((e) => e.style.viewTransitionName).length,
+    );
+    expect(left).toBe(0);
+    expect(await page.evaluate(() => document.querySelectorAll(".sm-standin").length)).toBe(0);
+  });
+
+  test("the arrows walk along the spine, and the locator leads back to the map", async ({ page }) => {
+    await page.goto("/projects/citesync/");
+    const next = page.locator("a[rel=next]");
+    const name = (await next.textContent())?.replace(/\s*→\s*/, "").trim() as string;
+    await next.click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+    await page.locator(".locator").click();
+    await expect(page).toHaveURL(/\/#p=/);
+    await expect(dockTitle(page)).toHaveText(name);
+  });
+});

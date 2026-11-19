@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 test("renders the page shell: title, main landmark, single h1", async ({ page }) => {
   await expect(page).toHaveTitle(/Simon van Lierde/);
   await expect(page.getByRole("main")).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Connected work");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("I build and improve");
 });
 
 // Check the complete page at narrow and wide viewport sizes.
@@ -54,13 +54,11 @@ test("skip link is the first tab stop and lands before the h1", async ({ page })
   await expect(page.locator("#main").getByRole("heading", { level: 1 })).toHaveCount(1);
 });
 
-test("the homepage uses the map and exposes every project through the text alternative", async ({ page }) => {
-  await expect(page.locator(".bom-row")).toHaveCount(0);
-  const list = page.locator("#work-map-list");
-  await list.locator("summary").click();
-  await list.getByRole("link", { name: "bikespot", exact: true }).click();
-  await expect(page).toHaveURL(/\/projects\/bikespot\/$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("bikespot");
+test("the homepage table twin links every project on the map", async ({ page }) => {
+  await page.locator("#twin summary").first().click();
+  await page.locator("#twin").getByRole("link", { name: "jsonvet", exact: true }).click();
+  await expect(page).toHaveURL(/\/projects\/jsonvet\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("jsonvet");
 });
 
 const showcase = ["Brightway", "Activity Browser", "premise", "pymrio", "lca_algebraic", "flodym"];
@@ -72,9 +70,10 @@ test("upstream contributions remain available in the archive", async ({ page }) 
 });
 
 test("shared map URLs open the selected project directly", async ({ page }) => {
-  await page.goto("/?project=sourceledger");
-  await expect(page.getByRole("complementary", { name: "sourceledger", exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "Open sourceledger as a page", exact: true }).click();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#p=sourceledger");
+  await expect(page.locator("#dockbody h2")).toHaveText("sourceledger");
+  await page.getByRole("link", { name: "Read the story" }).click();
   await expect(page).toHaveURL(/\/projects\/sourceledger\/$/);
 });
 
