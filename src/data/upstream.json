@@ -1,341 +1,439 @@
 {
-  "as_of": "2026-11-16",
-  "fetched_at": "2026-11-16",
+  "as_of": "2026-11-19",
+  "fetched_at": "2026-11-19",
   "prs": [
     {
       "repo": "ASSERT-KTH/awesome-open-science-software",
       "number": 28,
       "base": "gh-pages",
+      "merged_at": "2026-10-24",
       "default_branch": "gh-pages"
     },
     {
       "repo": "Boavizta/boaviztapi",
       "number": 583,
       "base": "main",
+      "merged_at": "2026-10-16",
       "default_branch": "main"
     },
     {
       "repo": "brightway-lca/brightway2-calc",
       "number": 167,
       "base": "main",
+      "merged_at": "2026-10-13",
       "default_branch": "main"
     },
     {
       "repo": "brightway-lca/brightway2-calc",
       "number": 168,
       "base": "main",
+      "merged_at": "2026-10-14",
       "default_branch": "main"
     },
     {
       "repo": "brightway-lca/brightway2-data",
       "number": 295,
       "base": "main",
+      "merged_at": "2026-10-15",
+      "default_branch": "main"
+    },
+    {
+      "repo": "brightway-lca/brightway2-io",
+      "number": 352,
+      "base": "main",
+      "merged_at": "2026-11-18",
+      "default_branch": "main"
+    },
+    {
+      "repo": "brightway-lca/bw_processing",
+      "number": 113,
+      "base": "main",
+      "merged_at": "2026-11-19",
+      "default_branch": "main"
+    },
+    {
+      "repo": "brightway-lca/bw_processing",
+      "number": 115,
+      "base": "main",
+      "merged_at": "2026-11-19",
       "default_branch": "main"
     },
     {
       "repo": "brightway-lca/bw_timex",
       "number": 244,
       "base": "main",
+      "merged_at": "2026-10-29",
       "default_branch": "main"
     },
     {
       "repo": "brightway-lca/stats_arrays",
       "number": 43,
       "base": "main",
+      "merged_at": "2026-10-20",
       "default_branch": "main"
     },
     {
       "repo": "codemeta/codemeta",
       "number": 505,
       "base": "master",
+      "merged_at": "2026-10-15",
       "default_branch": "master"
     },
     {
       "repo": "frankie567/reauth",
       "number": 34,
       "base": "main",
+      "merged_at": "2026-11-07",
       "default_branch": "main"
     },
     {
       "repo": "GreenDelta/olca-ipc.py",
       "number": 48,
       "base": "master",
+      "merged_at": "2026-11-02",
       "default_branch": "master"
     },
     {
       "repo": "GreenDelta/olca-ipc.py",
       "number": 49,
       "base": "master",
+      "merged_at": "2026-11-02",
       "default_branch": "master"
     },
     {
       "repo": "helenahartmann/awesome-PhD",
       "number": 51,
       "base": "main",
+      "merged_at": "2026-10-13",
       "default_branch": "main"
     },
     {
       "repo": "IndEcol/pymrio",
       "number": 179,
       "base": "master",
+      "merged_at": "2026-10-13",
       "default_branch": "master"
     },
     {
       "repo": "IndEcol/pymrio",
       "number": 180,
       "base": "master",
+      "merged_at": "2026-10-13",
       "default_branch": "master"
     },
     {
       "repo": "IndEcol/pymrio",
       "number": 181,
       "base": "master",
+      "merged_at": "2026-10-13",
       "default_branch": "master"
     },
     {
       "repo": "LCA-ActivityBrowser/activity-browser",
       "number": 1743,
       "base": "major",
+      "merged_at": "2026-10-03",
       "default_branch": "main"
     },
     {
       "repo": "LCA-ActivityBrowser/activity-browser",
       "number": 1744,
       "base": "major",
+      "merged_at": "2026-10-03",
       "default_branch": "main"
     },
     {
       "repo": "LCA-ActivityBrowser/activity-browser",
       "number": 1754,
       "base": "major",
+      "merged_at": "2026-11-15",
       "default_branch": "main"
     },
     {
       "repo": "LCA-ActivityBrowser/activity-browser",
       "number": 1766,
       "base": "major",
+      "merged_at": "2026-11-15",
       "default_branch": "main"
+    },
+    {
+      "repo": "mlco2/codecarbon",
+      "number": 1492,
+      "base": "master",
+      "merged_at": "2026-11-16",
+      "default_branch": "master"
     },
     {
       "repo": "NLeSC/python-template",
       "number": 715,
       "base": "main",
+      "merged_at": "2026-10-28",
       "default_branch": "main"
     },
     {
       "repo": "NLeSC/python-template",
       "number": 716,
       "base": "main",
+      "merged_at": "2026-10-28",
       "default_branch": "main"
     },
     {
       "repo": "NLeSC/python-template",
       "number": 718,
       "base": "main",
+      "merged_at": "2026-10-29",
       "default_branch": "main"
     },
     {
       "repo": "oie-mines-paristech/lca_algebraic",
       "number": 106,
       "base": "dev",
+      "merged_at": "2026-10-08",
       "default_branch": "main"
     },
     {
       "repo": "oie-mines-paristech/lca_algebraic",
       "number": 107,
       "base": "dev",
+      "merged_at": "2026-10-08",
       "default_branch": "main"
     },
     {
       "repo": "oie-mines-paristech/lca_algebraic",
       "number": 108,
       "base": "dev",
+      "merged_at": "2026-10-08",
       "default_branch": "main"
     },
     {
       "repo": "oie-mines-paristech/lca_algebraic",
       "number": 109,
       "base": "dev",
+      "merged_at": "2026-10-19",
       "default_branch": "main"
     },
     {
       "repo": "oie-mines-paristech/lca_algebraic",
       "number": 110,
       "base": "dev",
+      "merged_at": "2026-10-19",
       "default_branch": "main"
     },
     {
       "repo": "open-wanderer/wanderer",
       "number": 1417,
       "base": "dev",
+      "merged_at": "2026-10-22",
       "default_branch": "dev"
     },
     {
       "repo": "open-wanderer/wanderer",
       "number": 1423,
       "base": "dev",
+      "merged_at": "2026-11-01",
       "default_branch": "dev"
     },
     {
       "repo": "open-wanderer/wanderer",
       "number": 1425,
       "base": "dev",
+      "merged_at": "2026-10-31",
       "default_branch": "dev"
     },
     {
       "repo": "open-wanderer/wanderer",
       "number": 1426,
       "base": "dev",
+      "merged_at": "2026-11-11",
       "default_branch": "dev"
     },
     {
       "repo": "open-wanderer/wanderer",
       "number": 1430,
       "base": "dev",
+      "merged_at": "2026-10-25",
       "default_branch": "dev"
     },
     {
       "repo": "perma-id/w3id.org",
       "number": 7130,
       "base": "master",
+      "merged_at": "2026-11-10",
       "default_branch": "master"
     },
     {
       "repo": "pik-piam/flodym",
       "number": 198,
       "base": "main",
+      "merged_at": "2026-10-09",
       "default_branch": "main"
     },
     {
       "repo": "pogopaule/awesome-sustainability-jobs",
       "number": 21,
       "base": "main",
+      "merged_at": "2022-09-08",
       "default_branch": "main"
     },
     {
       "repo": "polca/premise",
       "number": 316,
       "base": "master",
+      "merged_at": "2026-10-14",
       "default_branch": "master"
     },
     {
       "repo": "polca/premise",
       "number": 317,
       "base": "master",
+      "merged_at": "2026-10-14",
       "default_branch": "master"
     },
     {
       "repo": "Pseudomanifold/latex-credits",
       "number": 13,
       "base": "main",
+      "merged_at": "2026-11-01",
       "default_branch": "main"
     },
     {
       "repo": "Pseudomanifold/latex-credits",
       "number": 14,
       "base": "main",
+      "merged_at": "2026-11-08",
       "default_branch": "main"
     },
     {
       "repo": "pyOpenSci/python-package-guide",
       "number": 823,
       "base": "main",
+      "merged_at": "2026-10-13",
       "default_branch": "main"
     },
     {
       "repo": "pyOpenSci/python-package-guide",
       "number": 824,
       "base": "main",
+      "merged_at": "2026-10-14",
       "default_branch": "main"
     },
     {
       "repo": "pyOpenSci/python-package-guide",
       "number": 827,
       "base": "main",
+      "merged_at": "2026-10-16",
       "default_branch": "main"
     },
     {
       "repo": "sabuhish/fastapi-mail",
       "number": 283,
       "base": "master",
+      "merged_at": "2026-08-22",
       "default_branch": "master"
     },
     {
       "repo": "sabuhish/fastapi-mail",
       "number": 284,
       "base": "master",
+      "merged_at": "2025-12-08",
       "default_branch": "master"
     },
     {
       "repo": "SALib/SALib",
       "number": 700,
       "base": "main",
+      "merged_at": "2026-10-29",
       "default_branch": "main"
     },
     {
       "repo": "SALib/SALib",
       "number": 706,
       "base": "main",
+      "merged_at": "2026-10-30",
       "default_branch": "main"
     },
     {
       "repo": "SALib/SALib",
       "number": 710,
       "base": "main",
+      "merged_at": "2026-11-15",
       "default_branch": "main"
     },
     {
       "repo": "SALib/SALib",
       "number": 713,
       "base": "main",
+      "merged_at": "2026-11-05",
+      "default_branch": "main"
+    },
+    {
+      "repo": "SALib/SALib",
+      "number": 714,
+      "base": "main",
+      "merged_at": "2026-11-17",
       "default_branch": "main"
     },
     {
       "repo": "SALib/SALib",
       "number": 715,
       "base": "main",
+      "merged_at": "2026-11-11",
       "default_branch": "main"
     },
     {
       "repo": "SchemaStore/schemastore",
       "number": 6522,
       "base": "master",
+      "merged_at": "2026-10-19",
       "default_branch": "master"
     },
     {
       "repo": "SchemaStore/schemastore",
       "number": 6531,
       "base": "master",
+      "merged_at": "2026-10-21",
       "default_branch": "master"
     },
     {
       "repo": "sentier-dev/sentier_data_tools",
       "number": 2,
       "base": "main",
+      "merged_at": "2024-10-09",
       "default_branch": "main"
     },
     {
       "repo": "streetsidesoftware/cspell-dicts",
       "number": 5339,
       "base": "main",
+      "merged_at": "2026-03-03",
       "default_branch": "main"
     },
     {
       "repo": "streetsidesoftware/cspell-dicts",
       "number": 5364,
       "base": "main",
+      "merged_at": "2026-03-22",
       "default_branch": "main"
     },
     {
       "repo": "typst/packages",
       "number": 6284,
       "base": "main",
+      "merged_at": "2026-11-06",
       "default_branch": "main"
     },
     {
       "repo": "typst/packages",
       "number": 6377,
       "base": "main",
+      "merged_at": "2026-11-13",
+      "default_branch": "main"
+    },
+    {
+      "repo": "typst/packages",
+      "number": 6420,
+      "base": "main",
+      "merged_at": "2026-11-17",
       "default_branch": "main"
     }
   ]

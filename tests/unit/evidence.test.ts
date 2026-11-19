@@ -16,6 +16,7 @@ const root = resolve(import.meta.dirname, "../..");
 const node = (repo: string, number: number) => ({
   number,
   baseRefName: "main",
+  mergedAt: "2026-01-02T03:04:05Z",
   repository: { nameWithOwner: repo, defaultBranchRef: { name: "main" } },
 });
 
@@ -24,9 +25,24 @@ test("parseUpstream refuses an empty, partial or truncated search, so the last g
   assert.throws(() => parseUpstream({ data: { search: { issueCount: 101, nodes: [node("a/b", 1)] } } }), /101/);
   const partial = { ...node("a/b", 1), baseRefName: null };
   assert.throws(() => parseUpstream({ data: { search: { issueCount: 1, nodes: [partial] } } }), /missing a field/);
+  assert.throws(
+    () => parseUpstream({ data: { search: { issueCount: 1, nodes: [{ ...node("a/b", 1), mergedAt: null }] } } }),
+    /missing a field/,
+  );
 });
 
-const pr = (repo: string, number: number, base = "main") => ({ repo, number, base, default_branch: "main" });
+test("parseUpstream records each merge as a YYYY-MM-DD date", () => {
+  const [parsed] = parseUpstream({ data: { search: { issueCount: 1, nodes: [node("a/b", 1)] } } });
+  assert.equal(parsed.merged_at, "2026-01-02");
+});
+
+const pr = (repo: string, number: number, base = "main") => ({
+  repo,
+  number,
+  base,
+  merged_at: "2026-01-02",
+  default_branch: "main",
+});
 
 test("the six showcase entries and also-merged line account for every curated repository once", () => {
   assert.deepEqual(

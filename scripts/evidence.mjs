@@ -6,7 +6,7 @@
 export const upstreamQuery = "author:simonvanlierde is:pr is:merged -user:simonvanlierde -user:CMLPlatform";
 
 export const upstreamGraphql = `query($q: String!) { search(query: $q, type: ISSUE, first: 100) { issueCount
-  nodes { ... on PullRequest { number baseRefName repository { nameWithOwner defaultBranchRef { name } } } } } }`;
+  nodes { ... on PullRequest { number baseRefName mergedAt repository { nameWithOwner defaultBranchRef { name } } } } } }`;
 
 /** GitHub GraphQL search response to a sorted list of merged PRs. */
 export function parseUpstream(body) {
@@ -18,13 +18,14 @@ export function parseUpstream(body) {
   }
   return search.nodes
     .map((pr) => {
-      if (!pr?.repository?.nameWithOwner || !pr.number || !pr.baseRefName) {
+      if (!pr?.repository?.nameWithOwner || !pr.number || !pr.baseRefName || !pr.mergedAt) {
         throw new Error(`pull request ${pr?.repository?.nameWithOwner ?? "?"}#${pr?.number ?? "?"} is missing a field`);
       }
       return {
         repo: pr.repository.nameWithOwner,
         number: pr.number,
         base: pr.baseRefName,
+        merged_at: pr.mergedAt.slice(0, 10),
         default_branch: pr.repository.defaultBranchRef?.name ?? pr.baseRefName,
       };
     })
