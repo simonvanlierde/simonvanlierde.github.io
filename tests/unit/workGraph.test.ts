@@ -112,6 +112,27 @@ test("every upstream library is an external item with a stage, or one of the fou
   }
 });
 
+test("every node but the person, the outside libraries and the personal projects has a stage the vocabulary defines", () => {
+  const stages = new Set(
+    readVocabulary()
+      .concepts.filter((term) => term.scheme === "stage")
+      .map((term) => term.id),
+  );
+  for (const node of workGraph(cards).nodes) {
+    if (node.type === "person" || node.outside || node.category === "personal") continue;
+    assert.ok(node.stage && stages.has(node.stage), `${node.id} has no valid stage`);
+  }
+});
+
+test("a library with merged pull requests carries its first and latest merge date", () => {
+  const nodes = new Map(workGraph(cards).nodes.map((node) => [node.id, node]));
+  for (const library of upstream) {
+    const { first, latest } = nodes.get(library.repo) ?? {};
+    assert.match(first ?? "", /^\d{4}-\d{2}-\d{2}$/, library.repo);
+    assert.ok(latest && first && latest >= first, library.repo);
+  }
+});
+
 test("every vocabulary term and stack name is used by the data, or the term is reserved", () => {
   const { concepts, properties } = readVocabulary();
   const { nodes, edges } = workGraph(cards);

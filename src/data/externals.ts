@@ -74,13 +74,20 @@ const contributed = upstream.map(
   }),
 );
 
-// Benchmarked or cross-checked, with no PRs of mine. Their stage has no ruling yet.
+// Benchmarked or cross-checked, with no PRs of mine.
 const otherLibraries: ExternalItem[] = [
   ["brightway-lca/brightway2-io", "Brightway (bw2io)"],
   ["brightway-lca/bw_processing", "Brightway (bw_processing)"],
   ["brightway-lca/matrix_utils", "Brightway (matrix_utils)"],
   ["brightway-lca/bw_graph_tools", "Brightway (bw_graph_tools)"],
-].map(([id, name]) => ({ id, type: "library", name, url: `https://github.com/${id}`, quantities: [] }));
+].map(([id, name]) => ({
+  id,
+  type: "library",
+  name,
+  url: `https://github.com/${id}`,
+  stage: "model-and-assess",
+  quantities: [],
+}));
 
 const ccBy = "https://spdx.org/licenses/CC-BY-4.0.html";
 const r9labCount = (value: number, unit: string): Quantity => ({
@@ -90,10 +97,12 @@ const r9labCount = (value: number, unit: string): Quantity => ({
   as_of: stats.as_of,
 });
 
+// A dataset takes the stage of the project that publishes it, or of the one that reads it.
 const datasets: ExternalItem[] = [
   {
     id: "r9lab-records",
     type: "dataset",
+    stage: "collect",
     name: "R9lab teardown records",
     url: "https://api.r9lab.io",
     published_by: "r9lab",
@@ -106,6 +115,7 @@ const datasets: ExternalItem[] = [
   {
     id: "hague-cooling-data",
     type: "dataset",
+    stage: "model-and-assess",
     name: "The Hague cooling-demand GIS data, v0.0.3",
     url: "https://doi.org/10.5281/zenodo.8344580",
     published_by: "msc-thesis-ie",
@@ -115,6 +125,7 @@ const datasets: ExternalItem[] = [
   {
     id: "bag",
     type: "dataset",
+    stage: "model-and-assess",
     name: "BAG building register",
     url: "https://api.pdok.nl/kadaster/bag/ogc/v2",
     quantities: [],
@@ -122,6 +133,7 @@ const datasets: ExternalItem[] = [
   {
     id: "exiobase-3-3-sm",
     type: "dataset",
+    stage: "analyse-at-scale",
     name: "EXIOBASE v3.3.sm",
     url: "https://doi.org/10.5281/zenodo.3533196",
     license: ccBy,
@@ -137,6 +149,7 @@ const datasets: ExternalItem[] = [
   {
     id: "ramascene-embodied",
     type: "dataset",
+    stage: "analyse-at-scale",
     name: "embodied.parquet, 153 scenarios",
     url: "https://github.com/simonvanlierde/ramascene-explorer/releases/tag/data-2011-r2",
     published_by: "ramascene-explorer",
@@ -152,6 +165,7 @@ const datasets: ExternalItem[] = [
   {
     id: "ai4ie-literature",
     type: "dataset",
+    stage: "publish-and-reuse",
     name: "AI4IE literature list",
     url: "https://github.com/simonvanlierde/awesome-ai4ie/blob/main/src/data/literature.yaml",
     published_by: "ai4ie",
@@ -168,6 +182,7 @@ const datasets: ExternalItem[] = [
   {
     id: "taxonomy-ratings",
     type: "dataset",
+    stage: "collect",
     name: "Taxonomy ratings",
     url: "https://github.com/simonvanlierde/cv-ie-taxonomy/blob/main/src/data/taxonomy.json",
     published_by: "cv-ie-taxonomy",
@@ -177,6 +192,7 @@ const datasets: ExternalItem[] = [
   {
     id: "codemeta-crosswalks",
     type: "dataset",
+    stage: "describe-and-link",
     name: "CodeMeta crosswalks",
     url: "https://github.com/codemeta/codemeta/tree/master/crosswalks",
     license: "https://spdx.org/licenses/Apache-2.0.html",

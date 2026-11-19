@@ -21,6 +21,9 @@ export interface WorkNode {
   published_by?: string;
   license?: string;
   quantities?: Quantity[];
+  /** A library with merged PRs of mine: the dates (YYYY-MM-DD) of the first and the latest merge. */
+  first?: string;
+  latest?: string;
 }
 
 export interface WorkEdge {
@@ -33,6 +36,15 @@ export interface WorkEdge {
 }
 
 const PERSON = "person";
+
+function mergeDates(repo: string) {
+  const numbers = upstream.find((library) => library.repo === repo)?.prs ?? [];
+  const dates = merged.prs
+    .filter((pr) => pr.repo === repo && numbers.includes(pr.number))
+    .map((pr) => pr.merged_at)
+    .sort();
+  return dates.length ? { first: dates[0], latest: dates[dates.length - 1] } : {};
+}
 
 export function workGraph(projects: { id: string; data: ProjectData }[]) {
   validateProjectGraph(projects);
@@ -50,7 +62,7 @@ export function workGraph(projects: { id: string; data: ProjectData }[]) {
         stack: data.stack,
       }),
     ),
-    ...externals.map((item: ExternalItem): WorkNode => item),
+    ...externals.map((item: ExternalItem): WorkNode => ({ ...item, ...mergeDates(item.id) })),
   ];
   if (new Set(nodes.map((node) => node.id)).size !== nodes.length) throw new Error("duplicate node id in the graph");
   const edges: WorkEdge[] = [
