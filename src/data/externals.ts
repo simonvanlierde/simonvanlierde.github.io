@@ -150,7 +150,7 @@ const datasets: ExternalItem[] = [
     id: "ramascene-embodied",
     type: "dataset",
     stage: "analyse-at-scale",
-    name: "embodied.parquet, 153 scenarios",
+    name: "embodied.parquet, 155 scenarios",
     url: "https://github.com/simonvanlierde/ramascene-explorer/releases/tag/data-2011-r2",
     published_by: "ramascene-explorer",
     quantities: [
