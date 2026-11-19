@@ -16,4 +16,10 @@ threads:
   - open-and-reproducible-ml
 serves:
   - researchers
+stage: publish-and-reuse
+kind: resource
+stack:
+  - Astro
+  - Starlight
+  - React
 ---

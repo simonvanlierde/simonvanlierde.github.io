@@ -23,4 +23,13 @@ threads:
   - built-to-scale-and-last
 serves:
   - builders
+stage: infrastructure
+kind: platform
+stack:
+  - OpenTelemetry
+  - Grafana
+  - Loki
+  - Tempo
+  - Prometheus
+  - OpenTofu
 ---

@@ -35,4 +35,9 @@ threads:
   - built-to-scale-and-last
 serves:
   - builders
+stage: infrastructure
+kind: performance
+stack:
+  - wasm-bindgen
+  - Starlight
 ---

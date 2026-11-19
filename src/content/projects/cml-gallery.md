@@ -12,4 +12,8 @@ threads:
 serves:
   - researchers
   - public
+stage: publish-and-reuse
+kind: resource
+stack:
+  - Astro
 ---

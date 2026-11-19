@@ -15,10 +15,13 @@ order: 9
 layer: software
 threads:
   - open-and-fair-research-software
-builds_on:
-  - codemeta-drift
 serves:
   - builders
 could_serve:
   - researchers
+stage: describe-and-link
+kind: tool
+reads:
+  - id: codemeta-drift
+    proof: "https://github.com/simonvanlierde/citesync/blob/ba91852652f14682078fc0d93d7123ad5131d289/GOVERNANCE.md#L21"
 ---

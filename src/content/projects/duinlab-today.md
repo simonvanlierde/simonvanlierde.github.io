@@ -15,4 +15,8 @@ threads:
   - tools-that-respect-people
 serves:
   - public
+stack:
+  - Astro
+  - Svelte
+  - Cloudflare Workers
 ---

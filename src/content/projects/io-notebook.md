@@ -11,4 +11,9 @@ threads:
   - footprints-and-flows
 serves:
   - researchers
+stage: model-and-assess
+kind: resource
+stack:
+  - marimo
+  - NumPy
 ---

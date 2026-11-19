@@ -40,4 +40,18 @@ extracts:
     unit: buildings
     source: https://github.com/simonvanlierde/msc-thesis-ie/blob/main/dashboard/README.md
     as_of: "2026-10-28"
+stage: model-and-assess
+kind: tool
+stack:
+  - Snakemake
+  - GeoPandas
+  - pandas
+  - rasterio
+  - React
+  - Vite
+  - MapLibre
+  - Nivo
+reads:
+  - id: bag
+    proof: "https://github.com/simonvanlierde/msc-thesis-ie/blob/299b0c6f1872f132ae0154bc0e5327c214107e80/README.md#L43"
 ---

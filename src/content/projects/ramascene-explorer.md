@@ -34,8 +34,6 @@ figures:
 layer: tools-and-apps
 threads:
   - footprints-and-flows
-builds_on:
-  - IndEcol/pymrio
 serves:
   - researchers
 could_serve:
@@ -47,4 +45,27 @@ extracts:
     unit: regions
     source: https://github.com/simonvanlierde/ramascene-explorer/blob/main/data/regions.json
     as_of: "2026-10-13"
+stage: analyse-at-scale
+kind: tool
+stack:
+  - Svelte
+  - Vite
+  - D3
+  - hyparquet
+  - Django
+  - NumPy
+  - SciPy
+  - faer
+reads:
+  - id: exiobase-3-3-sm
+    proof: "https://github.com/simonvanlierde/ramascene-explorer/blob/c436b028a0a4b3e56433c85a85ce85b751aa83ac/README.md#L36"
+checked_against:
+  - id: IndEcol/pymrio
+    proof: "https://github.com/simonvanlierde/ramascene-explorer/blob/c436b028a0a4b3e56433c85a85ce85b751aa83ac/brightway-check/pyproject.toml#L15"
+  - id: brightway-lca/brightway2-calc
+    proof: "https://github.com/simonvanlierde/ramascene-explorer/blob/c436b028a0a4b3e56433c85a85ce85b751aa83ac/brightway-check/pyproject.toml#L12"
+  - id: brightway-lca/brightway2-data
+    proof: "https://github.com/simonvanlierde/ramascene-explorer/blob/c436b028a0a4b3e56433c85a85ce85b751aa83ac/brightway-check/pyproject.toml#L13"
+  - id: brightway-lca/brightway2-io
+    proof: "https://github.com/simonvanlierde/ramascene-explorer/blob/c436b028a0a4b3e56433c85a85ce85b751aa83ac/brightway-check/pyproject.toml#L14"
 ---

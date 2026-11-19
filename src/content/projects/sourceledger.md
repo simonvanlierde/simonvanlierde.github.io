@@ -22,4 +22,10 @@ could_serve:
   - researchers
 fixes:
   - SchemaStore/schemastore
+stage: describe-and-link
+kind: tool
+contributed_to:
+  - id: SchemaStore/schemastore
+    pr: 6522
+    proof: "https://github.com/SchemaStore/schemastore/pull/6522"
 ---

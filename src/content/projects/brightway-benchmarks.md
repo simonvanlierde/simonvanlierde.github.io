@@ -26,9 +26,35 @@ layer: software
 threads:
   - footprints-and-flows
   - built-to-scale-and-last
-builds_on:
-  - brightway-lca/brightway2-calc
 serves:
   - builders
   - researchers
+stage: model-and-assess
+kind: performance
+stack:
+  - NumPy
+  - SciPy
+  - Astro
+  - Svelte
+  - Observable Plot
+benchmarks:
+  - id: brightway-lca/brightway2-calc
+    proof: "https://github.com/simonvanlierde/brightway-benchmarks/blob/25bb4fffbe363a896a764e1fb9d41188b23ab800/asv/bw2calc.json#L5"
+  - id: brightway-lca/brightway2-data
+    proof: "https://github.com/simonvanlierde/brightway-benchmarks/blob/25bb4fffbe363a896a764e1fb9d41188b23ab800/asv/bw2data.json#L5"
+  - id: brightway-lca/bw_timex
+    proof: "https://github.com/simonvanlierde/brightway-benchmarks/blob/25bb4fffbe363a896a764e1fb9d41188b23ab800/asv/bw_timex.json#L5"
+  - id: brightway-lca/bw_processing
+    proof: "https://github.com/simonvanlierde/brightway-benchmarks/blob/25bb4fffbe363a896a764e1fb9d41188b23ab800/asv/bw_processing.json#L5"
+  - id: brightway-lca/matrix_utils
+    proof: "https://github.com/simonvanlierde/brightway-benchmarks/blob/25bb4fffbe363a896a764e1fb9d41188b23ab800/asv/matrix_utils.json#L5"
+  - id: brightway-lca/bw_graph_tools
+    proof: "https://github.com/simonvanlierde/brightway-benchmarks/blob/25bb4fffbe363a896a764e1fb9d41188b23ab800/asv/bw_graph_tools.json#L5"
+contributed_to:
+  - id: brightway-lca/bw_timex
+    pr: 244
+    proof: "author's statement, 2026-11-19"
+  - id: oie-mines-paristech/lca_algebraic
+    pr: 109
+    proof: "https://github.com/oie-mines-paristech/lca_algebraic/pull/109"
 ---

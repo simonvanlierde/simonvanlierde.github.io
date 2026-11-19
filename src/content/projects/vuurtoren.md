@@ -15,4 +15,12 @@ threads:
   - tools-that-respect-people
 serves:
   - public
+stack:
+  - FastAPI
+  - SQLAlchemy
+  - PyO3
+  - React
+  - Vite
+  - Tailwind CSS
+  - Pyodide
 ---

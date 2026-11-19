@@ -37,4 +37,12 @@ threads:
   - tools-that-respect-people
 serves:
   - public
+stack:
+  - FastAPI
+  - SQLAlchemy
+  - PostgreSQL
+  - Redis
+  - Svelte
+  - Vite
+  - Tailwind CSS
 ---

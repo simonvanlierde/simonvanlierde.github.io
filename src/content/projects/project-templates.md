@@ -23,4 +23,8 @@ serves:
   - builders
 could_serve:
   - researchers
+stage: infrastructure
+kind: tool
+stack:
+  - Copier
 ---

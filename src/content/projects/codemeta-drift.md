@@ -24,4 +24,13 @@ serves:
   - builders
 fixes:
   - codemeta/codemeta
+stage: describe-and-link
+kind: check-or-standard
+reads:
+  - id: codemeta-crosswalks
+    proof: "https://github.com/simonvanlierde/codemeta-drift/blob/4476ab9e62f700c72220a2a09e611eeeb5ec6abb/README.md#L9"
+contributed_to:
+  - id: codemeta/codemeta
+    pr: 505
+    proof: "https://github.com/simonvanlierde/codemeta-drift/blob/4476ab9e62f700c72220a2a09e611eeeb5ec6abb/CHANGELOG.md#L131"
 ---

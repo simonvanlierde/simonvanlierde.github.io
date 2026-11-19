@@ -23,4 +23,8 @@ threads:
   - tools-that-respect-people
 serves:
   - public
+stack:
+  - React
+  - Vite
+  - Lingui
 ---

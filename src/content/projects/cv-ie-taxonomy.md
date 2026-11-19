@@ -14,11 +14,11 @@ order: 4
 figures:
   repair:
     value: "95.7%"
-    source: https://github.com/simonvanlierde/cv-ie-taxonomy
+    source: https://doi.org/10.1111/jiec.13279
     as_of: "2026-10-28"
   recycler:
     value: "39.7%"
-    source: https://github.com/simonvanlierde/cv-ie-taxonomy
+    source: https://doi.org/10.1111/jiec.13279
     as_of: "2026-10-28"
 layer: data
 threads:
@@ -28,4 +28,12 @@ serves:
   - researchers
 could_serve:
   - builders
+stage: collect
+kind: check-or-standard
+stack:
+  - React
+  - Vite
+  - Transformers.js
+  - ONNX Runtime
+  - Tesseract.js
 ---

@@ -6,7 +6,7 @@ demo: https://credit.duinlab.nl
 artefact: web app
 tags:
   - TypeScript
-  - Next.js 16
+  - Vite
   - Python
   - DuckDB
   - machine learning
@@ -30,4 +30,14 @@ serves:
   - researchers
 could_serve:
   - builders
+stage: publish-and-reuse
+kind: tool
+stack:
+  - React
+  - Vite
+  - Tailwind CSS
+  - Zustand
+  - Lingui
+  - pdf-lib
+  - DuckDB
 ---

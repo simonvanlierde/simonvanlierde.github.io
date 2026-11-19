@@ -23,4 +23,7 @@ threads:
   - tools-that-respect-people
 serves:
   - public
+stack:
+  - Preact
+  - Vite
 ---
