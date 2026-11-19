@@ -45,6 +45,7 @@ const libraryStage: Record<string, Stage> = {
   "brightway-lca/bw_timex": "model-and-assess",
   "pik-piam/flodym": "model-and-assess",
   "Boavizta/boaviztapi": "model-and-assess",
+  "mlco2/codecarbon": "model-and-assess",
   "pyOpenSci/python-package-guide": "publish-and-reuse",
   "Pseudomanifold/latex-credits": "publish-and-reuse",
   "NLeSC/python-template": "infrastructure",

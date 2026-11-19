@@ -14,6 +14,7 @@ export const leftOut = [
   "perma-id/w3id.org#7130",
   "typst/packages#6284",
   "typst/packages#6377",
+  "typst/packages#6420",
 ];
 
 export interface UpstreamProject {
@@ -102,6 +103,12 @@ export const upstream: UpstreamProject[] = [
     repo: "Boavizta/boaviztapi",
     what: "fixed a missing use-phase impact factor and accepted zero-valued bounds for impact criteria that returned 'not implemented'",
     prs: [583],
+  },
+  {
+    name: "CodeCarbon",
+    repo: "mlco2/codecarbon",
+    what: "added the Intel Core i9-14900F, K, KF and KS to the CPU power table",
+    prs: [1492],
   },
   {
     name: "CodeMeta",
