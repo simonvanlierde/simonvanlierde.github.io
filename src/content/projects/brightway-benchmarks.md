@@ -25,9 +25,9 @@ featured: true
 order: 1
 figures:
   slowdown:
-    value: "five"
-    source: https://github.com/simonvanlierde/brightway-benchmarks#results-so-far
-    as_of: "2026-10-29"
+    value: "12"
+    source: https://github.com/simonvanlierde/brightway-benchmarks/blob/main/docs/findings.md#bw2calc-300-slowed-iterativelca-without-pypardiso-and-310-fixed-it
+    as_of: "2026-11-19"
 layer: software
 threads:
   - footprints-and-flows

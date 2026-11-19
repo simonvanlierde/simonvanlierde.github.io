@@ -58,7 +58,7 @@ projects:
     summary: "My MSc thesis model, rebuilt as a Snakemake pipeline: an hourly heat balance for The Hague’s buildings from the BAG, then LCA, with a dashboard (Nivo, MapLibre)."
   - name: RaMa-Scene explorer
     url: https://simonvanlierde.com/ramascene-explorer/
-    summary: "Map of where a country's consumption causes emissions, jobs and metal-ore extraction, over a baseline and 153 RaMa-Scene scenarios on EXIOBASE (Svelte, D3). It loads under 1 MB of a 52.1 MB Parquet file by range request, and Brightway, pymrio and numpy give the same footprint. Zenodo DOI."
+    summary: "Map of where a country's consumption causes emissions, jobs and metal-ore extraction, over a baseline and 155 RaMa-Scene scenarios on EXIOBASE (Svelte, D3). It loads about 1.1 MB of a 52.1 MB Parquet file by range request, and Brightway, pymrio and numpy give the same footprint. Zenodo DOI."
   - name: jsonvet
     url: https://github.com/simonvanlierde/jsonvet
     summary: "Pre-commit hook and Rust library that checks JSON, JSONC, JSON5 and three other dialects, released on PyPI and crates.io. Matched the Python original on all 40,228 test runs at 2.0, with every later difference documented; fuzz-tested."
@@ -136,4 +136,4 @@ interests:
   - Multi-day treks in the mountains
   - Fermenting (kimchi, kombucha, tempeh) and cooking for friends
   - Climbing and via ferrata
-exported: "2026-11-19T17:15:58Z"
+exported: "2026-11-19T17:26:52Z"
