@@ -2,7 +2,7 @@
 // controls and the table twin. Astro prints these strings; the page script then only toggles classes,
 // so the figure, the pinned card and the table are all there with JavaScript off.
 import { card, dockHtml, esc, glyph, glyphPaths, restHtml, sheetHtml } from "./systemCards.ts";
-import { CNT, DATE, type Geometry, LBL, LP, PIT, PORTX, TX, XL, XS, XT } from "./systemLayout.ts";
+import { type Geometry, LP, PIT, wrapName } from "./systemLayout.ts";
 import { type Edge, type Model, plural, SET_NAMES, type SetId } from "./systemModel.ts";
 
 const f1 = (n: number) => +n.toFixed(1);
@@ -30,10 +30,11 @@ export function connector(g: Geometry, pin: string | null) {
   if (pin?.[0] !== "p") return null;
   const y = g.stY[pin.slice(2)];
   const top = g.dock.top + 2;
-  return y > top - 10 ? null : { y, x: 410, top };
+  return y > top - 10 ? null : { y, x: g.k.XS - 60, top };
 }
 
-export function renderSvg(m: Model, g: Geometry, pin: string | null) {
+export function renderSvg(m: Model, g: Geometry, pin: string | null, sfx = "") {
+  const { XS, LBL, PORTX, XT, TX, CNT, DATE, XL, W, compact } = g.k;
   const { input, E, L, P } = m;
   const { eS, nS, ec, nc } = m.litOf(pin);
   const edgeFlow = new Map<string, Geometry["flows"][number]>();
@@ -48,7 +49,11 @@ export function renderSvg(m: Model, g: Geometry, pin: string | null) {
     const on = eS.has(e.id);
     const c = ec.get(e.id);
     const thin = e.kind === "improves" && (edgeFlow.get(e.id)?.m ?? 0) > 2 ? " thin" : "";
-    const b = path(`rb ${e.kind}${thin}${on ? " lit" : ""}`, d, `data-e="${esc(e.id)}"${lc(c)}`);
+    const b = path(
+      `rb ${e.kind}${thin}${e.direct ? " direct" : ""}${on ? " lit" : ""}`,
+      d,
+      `data-e="${esc(e.id)}"${lc(c)}`,
+    );
     (on ? lit : ground).push(b);
     casing.push(
       path(`case${on ? " on" : ""}`, d, `stroke-width="${e.kind === "improves" ? 6.4 : 4.4}" data-ec="${esc(e.id)}"`),
@@ -71,6 +76,15 @@ export function renderSvg(m: Model, g: Geometry, pin: string | null) {
     glow.push(path(`glow${on ? " on" : ""}`, f.dt, `stroke-width="6" data-tg="${esc(f.key)}"${lc(c)}`));
   }
 
+  // At rest a stage's direct PRs are one line per family, with its count where it leaves the stage.
+  const agg: string[] = [];
+  for (const f of g.flows) {
+    if (!f.rt) continue;
+    agg.push(path("rb improves agg", f.rt, ""), ...f.br.map((e) => path("rb improves agg", e.ap, "")));
+    if (f.cn) agg.push(`<text class="an" x="${f.cn.x}" y="${f.cn.y + 4}">${f.cn.n}</text>`);
+  }
+  ground.push(...agg);
+
   const spine: string[] = [
     `<path class="spine sp" d="M${XS} 188V${g.spineEnd}" stroke-width="4" pathLength="1"/>`,
     `<path class="spine" d="M${XS - 34} ${g.spineEnd + 2}H${XS + 66}" stroke-width="7"/>`,
@@ -79,7 +93,7 @@ export function renderSvg(m: Model, g: Geometry, pin: string | null) {
   ];
   const dys = Object.values(g.ds);
   if (dys.length) spine.push(`<path class="wspine" d="M${XL + 0.5} ${Math.min(...dys)}V${Math.max(...dys)}"/>`);
-  spine.push(`<text class="hd" x="28" y="212">Data cycle</text>`);
+  spine.push(`<text class="hd" x="28" y="${compact ? 196 : 212}">Data cycle</text>`);
   const words = new Map<string, string>();
   for (const d of input.dsets) {
     const cur = words.get(d.role);
@@ -87,7 +101,7 @@ export function renderSvg(m: Model, g: Geometry, pin: string | null) {
   }
   for (const [role, id] of words)
     spine.push(
-      `<text class="sc" x="${XL + 22}" y="${g.ds[id] - 8}" font-weight="600">${role === "pub" ? "publishes" : "reads"}</text>`,
+      `<text class="sc" x="${XL + (compact ? 10 : 22)}" y="${g.ds[id] - 8}" font-weight="600">${role === "pub" ? "publishes" : "reads"}</text>`,
     );
   for (const p of g.ports) {
     const on = nS.has(p.key) && [...eS].some((id) => m.EB.get(id)?.src === p.key);
@@ -129,18 +143,23 @@ export function renderSvg(m: Model, g: Geometry, pin: string | null) {
       `<g ${nodeAttrs(`p:${p.id}`, pAria(m, p.id))} data-y="${yy}"><rect class="hit" x="${XS - 16}" y="${yy - PIT / 2}" width="${PORTX - XS + 6}" height="${PIT}"/><rect class="ring" x="${XS - 14}" y="${yy - PIT / 2 + 1}" width="${PORTX - XS + 2}" height="${PIT - 2}" rx="5"/><circle class="disc" cx="${XS}" cy="${yy}" r="9"/><g transform="translate(${XS} ${yy})" class="glyph" role="img" aria-label="${esc(m.kindLabel(p.kind))}">${glyphPaths(p.kind)}<title>${esc(m.kindLabel(p.kind))}</title></g><text class="pn" x="${LBL}" y="${yy + 5}">${esc(p.name)}</text></g>`,
     );
   }
+  const dsText = (name: string, yy: number) => {
+    const ls = compact ? wrapName(name) : [name];
+    return `<text class="dn" x="${XL - 14}" y="${f1(yy + 5 + (ls.length > 1 ? -7.5 : 0))}">${ls.map((t, i) => `<tspan x="${XL - 14}"${i ? ' dy="15"' : ""}>${esc(t)}</tspan>`).join("")}</text>`;
+  };
   for (const d of input.dsets) {
     const yy = g.ds[d.id];
+    const dh = compact && wrapName(d.name).length > 1 ? 32 : 24;
     const label = `${d.name}, dataset, ${d.role === "pub" ? "published by" : "read by"} ${P.get(d.proj)?.name}`;
     nodes.push(
-      `<g ${nodeAttrs(`d:${d.id}`, label)} data-y="${f1(yy)}"><rect class="hit" x="28" y="${f1(yy - 12)}" width="${XL - 28 + 18}" height="24"/><rect class="ring" x="30" y="${f1(yy - 13)}" width="${XL - 30 + 14}" height="26" rx="5"/><rect class="dsq${d.role === "pub" ? " fill" : ""}" x="${XL - 4.5}" y="${f1(yy - 4.5)}" width="9" height="9"/><text class="dn" x="${XL - 14}" y="${f1(yy + 5)}">${esc(d.name)}</text></g>`,
+      `<g ${nodeAttrs(`d:${d.id}`, label)} data-y="${f1(yy)}"><rect class="hit" x="28" y="${f1(yy - dh / 2)}" width="${XL - 28 + 18}" height="${dh}"/><rect class="ring" x="30" y="${f1(yy - dh / 2 - 1)}" width="${XL - 30 + 14}" height="${dh + 2}" rx="5"/><rect class="dsq${d.role === "pub" ? " fill" : ""}" x="${XL - 4.5}" y="${f1(yy - 4.5)}" width="9" height="9"/>${dsText(d.name, yy)}</g>`,
     );
   }
 
-  let lib = `<text class="hd" x="${XT - 8}" y="108" style="font-weight:600">Software cycle</text><text class="hd sm" x="${CNT}" y="108" text-anchor="end">merged PRs</text><text class="hd sm" x="${DATE}" y="108">last merged</text>`;
+  let lib = `<text class="hd" x="${XT - 8}" y="108" style="font-weight:600">Software cycle</text><text class="hd sm" x="${CNT}" y="108" text-anchor="end">merged PRs</text>${DATE ? `<text class="hd sm" x="${DATE}" y="108">last merged</text>` : ""}`;
   for (const f of input.families) {
     const fy = g.famY[f];
-    lib += `<text class="fh" x="${XT - 8}" y="${fy.y + 5}">${esc(f)}<tspan class="fs">  ${plural(fy.n, "library", "libraries")} · ${fy.prs} PRs</tspan></text><path d="M${XT - 8} ${fy.y + 15}H1412" stroke="var(--sm-rule)" stroke-width="1"/>`;
+    lib += `<text class="fh" x="${XT - 8}" y="${fy.y + 5}">${esc(f)}<tspan class="fs">  ${plural(fy.n, "library", "libraries")} · ${fy.prs} PRs</tspan></text><path d="M${XT - 8} ${fy.y + 15}H${W - 28}" stroke="var(--sm-rule)" stroke-width="1"/>`;
   }
   for (const id of g.libOrder) {
     const l = L.get(id);
@@ -150,12 +169,12 @@ export function renderSvg(m: Model, g: Geometry, pin: string | null) {
     const latest = l.prs[n - 1]?.d;
     const ch = Math.max(9, g.cap[id] ?? 0);
     const label = `${l.name}, library, ${n ? `${plural(n, "merged pull request")}, last merged ${latest}` : "checked only, no merged pull requests of mine"}`;
-    lib += `<g ${nodeAttrs(`l:${id}`, label)} data-y="${f1(ly)}"><rect class="hit" x="${XT - 12}" y="${ly - LP / 2}" width="${1412 - XT + 12}" height="${LP}"/><rect class="ring" x="${XT - 10}" y="${ly - LP / 2 + 1}" width="${1412 - XT + 8}" height="${LP - 2}" rx="5"/><rect class="cap-r" x="${XT - 3}" y="${f1(ly - ch / 2)}" width="6" height="${f1(ch)}" rx="3"/><text class="ln" x="${TX}" y="${ly + 5}">${esc(l.name)}</text><text class="rc" x="${CNT}" y="${ly + 4.5}">${n || "–"}</text><text class="rd" x="${DATE}" y="${ly + 4.5}">${latest ?? "–"}</text></g>`;
+    lib += `<g ${nodeAttrs(`l:${id}`, label)} data-y="${f1(ly)}"><rect class="hit" x="${XT - 12}" y="${ly - LP / 2}" width="${W - 28 - XT + 12}" height="${LP}"/><rect class="ring" x="${XT - 10}" y="${ly - LP / 2 + 1}" width="${W - 28 - XT + 8}" height="${LP - 2}" rx="5"/><rect class="cap-r" x="${XT - 3}" y="${f1(ly - ch / 2)}" width="6" height="${f1(ch)}" rx="3"/><text class="ln" x="${TX}" y="${ly + 5}">${esc(l.name)}</text><text class="rc" x="${CNT}" y="${ly + 4.5}">${n || "–"}</text>${DATE ? `<text class="rd" x="${DATE}" y="${ly + 4.5}">${latest ?? "–"}</text>` : ""}</g>`;
   }
 
   const conn = connector(g, pin);
   const labels = pin?.[0] === "p" ? (g.labels[pin.slice(2)] ?? []) : [];
-  return `<defs></defs><rect id="sm-ground" width="1440" height="${g.H}" fill="transparent"/><g id="gGlow">${glow.join("")}</g><g id="gGround">${ground.join("")}</g><g id="gCase">${casing.join("")}</g><g id="gLit">${lit.join("")}</g><g id="gLab">${labels.map((q) => `<text class="ll" x="${q.x}" y="${q.y}">${q.kind} ${q.n}</text>`).join("")}</g><g id="gSpine">${spine.join("")}</g><g id="gLanes">${lanes}</g><g id="gConn">${conn ? `<path d="M${XS - 16} ${conn.y}H${conn.x}V${conn.top}" class="conn"/><circle cx="${conn.x}" cy="${conn.top}" r="3" class="cdot"/>` : ""}</g><g id="gNodes">${nodes.join("")}</g><g id="gLibCol">${lib}</g>`;
+  return `<defs></defs><rect id="sm-ground${sfx}" width="${W}" height="${g.H}" fill="transparent"/><g id="gGlow${sfx}">${glow.join("")}</g><g id="gGround${sfx}">${ground.join("")}</g><g id="gCase${sfx}">${casing.join("")}</g><g id="gLit${sfx}">${lit.join("")}</g><g id="gLab${sfx}">${labels.map((q) => `<text class="ll" x="${q.x}" y="${q.y}">${q.kind} ${q.n}</text>`).join("")}</g><g id="gSpine${sfx}">${spine.join("")}</g><g id="gLanes${sfx}">${lanes}</g><g id="gConn${sfx}">${conn ? `<path d="M${XS - 16} ${conn.y}H${conn.x}V${conn.top}" class="conn"/><circle cx="${conn.x}" cy="${conn.top}" r="3" class="cdot"/>` : ""}</g><g id="gNodes${sfx}">${nodes.join("")}</g><g id="gLibCol${sfx}">${lib}</g>`;
 }
 
 /** What the figure's text equivalent says to a screen reader, before the table. */

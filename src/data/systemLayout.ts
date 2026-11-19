@@ -4,20 +4,61 @@
 // corners, so no layout runs in the browser.
 import type { Edge, Model } from "./systemModel.ts";
 
-export const W = 1440;
-export const XS = 470; // the spine
-const LANE0 = XS + 17;
-const LANEP = 6;
-export const LBL = XS + 56;
-export const PORTX = XS + 262;
-export const XT = 1074; // library column
-export const TX = 1090;
-export const CNT = 1326;
-export const DATE = 1338;
-export const XL = XS - 96; // dataset rail
-const XE = XT - 4;
+/** Horizontal frame of the figure: the full one is 1440px wide, the compact one fits screens from 1120 to 1389px. */
+export interface Frame {
+  W: number;
+  /** The spine of stages and stations. */
+  XS: number;
+  LBL: number;
+  /** Where the lines leave the spine. */
+  PORTX: number;
+  /** Library column: its edge, its names and its right-aligned counts. */
+  XT: number;
+  TX: number;
+  CNT: number;
+  /** The last-merged date column; the compact frame leaves it to the card. */
+  DATE: number | null;
+  /** Dataset rail. */
+  XL: number;
+  compact: boolean;
+}
+export const FULL: Frame = {
+  W: 1440,
+  XS: 470,
+  LBL: 526,
+  PORTX: 732,
+  XT: 1074,
+  TX: 1090,
+  CNT: 1326,
+  DATE: 1338,
+  XL: 374,
+  compact: false,
+};
+export const COMPACT: Frame = {
+  W: 1100,
+  XS: 272,
+  LBL: 328,
+  PORTX: 534,
+  XT: 796,
+  TX: 812,
+  CNT: 1068,
+  DATE: null,
+  XL: 192,
+  compact: true,
+};
+export const { W, XS, LBL, PORTX, XT, TX, CNT, DATE, XL } = FULL;
+/** A dataset name on two lines when it is long, for the compact frame's narrow label column. */
+export const wrapName = (name: string, max = 21) => {
+  if (name.length <= max) return [name];
+  const mid = name.length / 2;
+  const cut = [...name.matchAll(/ /g)]
+    .map((m) => m.index as number)
+    .sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0];
+  return cut === undefined ? [name] : [name.slice(0, cut), name.slice(cut + 1)];
+};
 export const PIT = 24; // station pitch, also the height of a hit area
 export const LP = 25; // library row pitch
+const LANEP = 6;
 const Y0 = 190;
 const GAPS = 24;
 const LIBTOP = 126;
@@ -93,7 +134,7 @@ export interface Flow {
   src: string;
   kind: Edge["kind"];
   fam: string;
-  br: (Edge & { ty: number; dp: string; j0: number; xa: number })[];
+  br: (Edge & { ty: number; dp: string; ap: string; j0: number; xa: number })[];
   m: number;
   slot: number;
   ly: number;
@@ -104,6 +145,9 @@ export interface Flow {
   xt: number;
   /** Shared trunk of a project's checks into one family; its edges branch from the end of it. */
   dt: string | null;
+  /** At rest a stage's direct PRs into one family draw as this single line, with the count at the port. */
+  rt: string | null;
+  cn: { x: number; y: number; n: number } | null;
 }
 export interface Port {
   key: string;
@@ -129,7 +173,10 @@ export interface Lane {
   dots: number[];
 }
 
-export function layout(model: Model) {
+export function layout(model: Model, k: Frame = FULL) {
+  const { XS, LBL, PORTX, XT, TX, DATE, XL } = k;
+  const LANE0 = XS + 17;
+  const XE = XT - 4;
   const { input, E, L, P, DS } = model;
   const stageProjects = model.projectsOf;
   const hdrY: Record<string, number> = {};
@@ -142,21 +189,17 @@ export function layout(model: Model) {
     y = (ps.length ? stY[ps.at(-1)?.id as string] : y) + GAPS;
   }
   const spineEnd = Math.max(...Object.values(stY)) + 16;
-  const rowOf = (k: string) => (k[0] === "p" ? stY[k.slice(2)] : hdrY[k.slice(2)]);
+  const rowOf = (key: string) => (key[0] === "p" ? stY[key.slice(2)] : hdrY[key.slice(2)]);
 
-  // libraries, family by family; within a family the order follows where their lines come from, so lines cross less
+  // libraries, family by family, ranked by merged PRs and then name; the families keep the stage order
   const lyOf: Record<string, number> = {};
   const famY: Record<string, { y: number; n: number; prs: number }> = {};
   const libOrder: string[] = [];
-  const bary = (id: string) => {
-    const ys = E.filter((e) => e.dst === `l:${id}`).map((e) => rowOf(e.src));
-    return ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : Number.POSITIVE_INFINITY;
-  };
   let t = LIBTOP;
   for (const f of input.families) {
     const ls = input.libs
       .filter((l) => l.family === f)
-      .sort((a, b) => bary(a.id) - bary(b.id) || b.prs.length - a.prs.length || a.name.localeCompare(b.name));
+      .sort((a, b) => b.prs.length - a.prs.length || a.name.localeCompare(b.name));
     famY[f] = { y: t, n: ls.length, prs: ls.reduce((s, l) => s + l.prs.length, 0) };
     t += 22;
     for (const l of ls) {
@@ -192,11 +235,13 @@ export function layout(model: Model) {
         xc: 0,
         xt: 0,
         dt: null,
+        rt: null,
+        cn: null,
       };
       byKey.set(k, f);
       flows.push(f);
     }
-    f.br.push({ ...e, ty: 0, dp: "", j0: 0, xa: 0 });
+    f.br.push({ ...e, ty: 0, dp: "", ap: "", j0: 0, xa: 0 });
   }
   const edgeFlow = new Map<string, Flow>();
   for (const f of flows) {
@@ -297,6 +342,8 @@ export function layout(model: Model) {
       ]);
     };
     f.dt = trunkShared ? trunkD(0, f.xt) : null;
+    const direct = f.src[0] === "s";
+    f.rt = direct ? trunkD(0, f.xt) : null;
     for (const e of f.br) {
       let d = "";
       for (let l = 0; l < (f.kind === "checks" ? 1 : e.n); l++) {
@@ -311,8 +358,21 @@ export function layout(model: Model) {
             : `${head}L${f1(e.xa)} ${f1(y1)}${sBump(e.xa, y1, XE - 6, ty)}L${XE} ${f1(ty)}`;
       }
       e.dp = d;
+      if (direct) {
+        const head = `M${f1(f.xt)} ${f1(f.yf)}`;
+        e.ap =
+          Math.abs(e.ty - f.yf) < 0.4
+            ? `${head}L${XE} ${f1(e.ty)}`
+            : `${head}L${f1(e.xa)} ${f1(f.yf)}${sBump(e.xa, f.yf, XE - 6, e.ty)}L${XE} ${f1(e.ty)}`;
+      }
     }
   }
+
+  // the count where a rest-state trunk leaves its stage, kept clear of its neighbours
+  type Cn = Item & { f: Flow };
+  const cns: Cn[] = flows.filter((f) => f.rt && f.m >= 2).map((f) => ({ f, y0: f.sy - 7, h: 13, y: 0 }));
+  spread(cns, 1);
+  for (const c of cns) c.f.cn = { x: PORTX + 22, y: f1(c.y), n: c.f.m };
 
   // ports and the short stubs from a station to its port
   const ports: Port[] = plist.map((p) => {
@@ -338,8 +398,8 @@ export function layout(model: Model) {
     for (const [i, d] of arr.entries())
       its.push({
         d,
-        y0: stY[pid] + (i - (arr.length - 1) / 2) * 24,
-        h: 14,
+        y0: stY[pid] + (i - (arr.length - 1) / 2) * 24 + (k.compact ? 14 : 0), // compact: clear of the "Data cycle" heading
+        h: k.compact && wrapName(d.name).length > 1 ? 28 : 14,
         y: 0,
         sy: stY[pid] + (arr.length > 1 ? (i - (arr.length - 1) / 2) * 5 : 0),
       });
@@ -419,11 +479,27 @@ export function layout(model: Model) {
     const w = str.length * size * 0.52;
     boxes.push({ key, x: anchor === "end" ? x - w : x, y: yy - size * 0.8, w, h: size });
   };
-  for (const s of input.stages) text(`s:${s.id}`, LBL, hdrY[s.id] + 5, `${s.n}  ${s.label}  99 PRs`, 15);
+  for (const s of input.stages) {
+    const direct = flows.filter((f) => f.src === `s:${s.id}`).reduce((a, f) => a + f.m, 0);
+    text(
+      `s:${s.id}`,
+      LBL,
+      hdrY[s.id] + 5,
+      `${s.n < input.stages.length ? `${s.n}  ` : ""}${s.label}${direct ? `  ${direct} PRs` : ""}`,
+      15,
+    );
+  }
   for (const p of input.projects) text(`p:${p.id}`, LBL, stY[p.id] + 5, p.name, 15);
-  for (const d of input.dsets) text(`d:${d.id}`, XL - 14, ds[d.id] + 5, d.name, 14.5, "end");
+  for (const d of input.dsets) {
+    const ls = k.compact ? wrapName(d.name) : [d.name];
+    for (const [i, line] of ls.entries())
+      text(`d:${d.id}:${i}`, XL - 14, ds[d.id] + 5 + (i - (ls.length - 1) / 2) * 15, line, 14.5, "end");
+  }
+  for (const f of flows)
+    if (f.cn) boxes.push({ key: `n:${f.key}`, x: f.cn.x, y: f.cn.y - 5, w: String(f.cn.n).length * 7, h: 12 });
   for (const l of input.libs) text(`l:${l.id}`, TX, lyOf[l.id] + 5, l.name, 15);
-  for (const f of input.families) text(`f:${f}`, XT - 8, famY[f].y + 5, `${f}  99 libraries · 99 PRs`, 14.5);
+  for (const f of input.families)
+    text(`f:${f}`, XT - 8, famY[f].y + 5, `${f}  ${famY[f].n} libraries · ${famY[f].prs} PRs`, 14.5);
   return {
     H,
     hdrY,
@@ -443,6 +519,7 @@ export function layout(model: Model) {
     labels,
     dock,
     boxes,
+    k,
     P,
     DS,
   };
@@ -450,7 +527,7 @@ export function layout(model: Model) {
 export type Geometry = ReturnType<typeof layout>;
 
 /** Points along an M/L/C path, for the dock's edge. */
-function sample(d: string): [number, number][] {
+export function sample(d: string): [number, number][] {
   const out: [number, number][] = [];
   let cx = 0;
   let cy = 0;

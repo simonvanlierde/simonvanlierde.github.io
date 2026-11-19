@@ -37,6 +37,7 @@ export interface Card {
   cols?: number;
 }
 
+const byNewest = (a: { d: string; n: number }, b: { d: string; n: number }) => b.d.localeCompare(a.d) || b.n - a.n;
 const link = (href: string, text: string, cls = "") =>
   `<a href="${esc(href)}"${cls ? ` class="${cls}"` : ""}${href.startsWith("http") ? ' rel="noopener"' : ""}>${esc(text)}</a>`;
 const k = (t: string) => `<span class="k">${t}</span>`;
@@ -54,10 +55,9 @@ export function card(m: Model, key: string): Card {
     const uses = out("uses");
     const pub = out("pub");
     const rows: Row[] = [];
+    // The release count is not in the CodeMeta record, so the line holds only the latest version and its date.
     if (p.version && p.released)
-      rows.push({ t: `${k(esc(`v${p.version.replace(/^v/, "")}`))} ${dim("latest release")}`, d: p.released });
-    else if (p.firstRelease) rows.push({ t: `${k("First release")}`, d: p.firstRelease });
-    else rows.push({ t: k("No release yet") });
+      rows.push({ t: `${k(esc(`v${p.version.replace(/^v/, "")}`))} ${dim(`· ${p.released}`)}` });
     if (ck.length)
       rows.push({
         t: `${k("Checks")} ${dim(`${plural(ck.length, "library", "libraries")}: ${ck.map((e) => esc(nameOf(e.dst) ?? "")).join(", ")}`)}`,
@@ -66,7 +66,7 @@ export function card(m: Model, key: string): Card {
     if (pub.length) rows.push({ t: `${k("Publishes")} ${dim(pub.map((e) => esc(nameOf(e.dst) ?? "")).join(", "))}` });
     for (const e of imp) {
       const l = L.get(e.dst.slice(2));
-      for (const x of l?.prs.filter((pr) => pr.via === p.id) ?? [])
+      for (const x of [...(l?.prs.filter((pr) => pr.via === p.id) ?? [])].sort(byNewest))
         rows.push({ t: `${k("Improves")} ${link(x.u, `${l?.name} #${x.n} ${x.t}`)}`, d: x.d });
     }
     const nI = imp.reduce((s, e) => s + e.n, 0);
@@ -89,7 +89,7 @@ export function card(m: Model, key: string): Card {
     const l = L.get(key.slice(2));
     if (!l) throw new Error(`no library ${key}`);
     const ck = E.filter((e) => e.dst === key && e.kind === "checks" && e.src[0] === "p");
-    const rows: Row[] = l.prs.map((x) => ({
+    const rows: Row[] = [...l.prs].sort(byNewest).map((x) => ({
       t: `${link(x.u, `#${x.n} ${x.t}`)}${x.via ? ` ${dim(`via ${esc(P.get(x.via)?.name ?? "")}`)}` : ""}`,
       d: x.d,
     }));
@@ -172,6 +172,12 @@ export function card(m: Model, key: string): Card {
   const rows: Row[] = [{ t: `${k("Stations")} ${dim(r.projs.map((id) => esc(P.get(id)?.name ?? "")).join(", "))}` }];
   if (libs.length) rows.push({ t: `${k("Libraries")} ${dim(esc(libs.join(", ")))}` });
   if (dsets.length) rows.push({ t: `${k("Datasets")} ${dim(esc(dsets.join(", ")))}` });
+  const reaching = new Set(r.edges.map((id) => m.EB.get(id)?.src));
+  const idle = r.projs.filter((id) => !reaching.has(`p:${id}`));
+  if (idle.length)
+    rows.push({
+      t: `${k("No library or dataset reached")} ${dim(esc(idle.map((id) => P.get(id)?.name ?? "").join(", ")))}`,
+    });
   return {
     title: r.label,
     sub: `${SET_NAMES[r.set]} route`,
@@ -183,14 +189,11 @@ export function card(m: Model, key: string): Card {
   };
 }
 
-const days = (asOf: string, d: string) => (Date.parse(asOf) - Date.parse(d)) / 864e5;
-/** Newer dates print darker: within 30 days, within 120 days, older (never below the 4.5:1 contrast text needs). */
-const fade = (asOf: string, d: string) => [1, 0.85, 0.75][days(asOf, d) <= 30 ? 0 : days(asOf, d) <= 120 ? 1 : 2];
 const rowsHtml = (m: Model, rows: Row[]) =>
   rows
     .map(
       (r) =>
-        `<li><span class="fv">${r.t}</span>${r.c !== undefined ? `<span class="fd">${r.c}</span>` : r.d ? `<time class="fd" style="opacity:${fade(m.input.asOf, r.d)}" datetime="${r.d}">${r.d}</time>` : "<span></span>"}</li>`,
+        `<li><span class="fv">${r.t}</span>${r.c !== undefined ? `<span class="fd">${r.c}</span>` : r.d ? `<time class="fd" datetime="${r.d}">${r.d}</time>` : "<span></span>"}</li>`,
     )
     .join("");
 
