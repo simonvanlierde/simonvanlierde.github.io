@@ -31,7 +31,7 @@ Every pull request and every push to `main` runs these checks:
   choice made with the footer toggle.
 - When the system asks for reduced motion, nothing slides, scales or scrolls smoothly: no page
   transitions and no animated drawing or chart. Short colour fades stay.
-- The map has a semantic project list linking to full static project pages. Its nodes are native buttons; clusters report their expanded state. On phones, expanded reading moves focus to the project title and keeps keyboard navigation inside the reading view. The background becomes inert until closing or showing the map again. Returning to the summary restores its Read more control; resizing keeps the selected node above the sheet.
+- The map's stations, libraries and datasets are native buttons or SVG groups with `role="button"` and a roving tabindex: Left and Right move between the spine and the libraries, Home and End jump to the ends, Enter pins, Escape clears, and `/` focuses search. The pinned card, a prose summary for screen readers and a table of the same data are in the HTML without JavaScript, and a live region announces each selection. On phones the stages open to their stations, and a card opens as a bottom sheet with a close button; Back closes it. Motion, including the page transition, is off under `prefers-reduced-motion`.
 - The R9lab chart's “Monthly data” disclosure opens a table with the same numbers and row/column
   headers. It works with keyboard, touch and without JavaScript, so reading the SVG is optional.
 - The CV PDF is a tagged PDF that claims PDF/UA-1 (accessible) and PDF/A-2a (archivable). The build

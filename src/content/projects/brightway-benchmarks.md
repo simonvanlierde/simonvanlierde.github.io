@@ -31,10 +31,6 @@ figures:
     value: "12"
     source: https://github.com/simonvanlierde/brightway-benchmarks/blob/main/docs/findings.md#bw2calc-300-slowed-iterativelca-without-pypardiso-and-310-fixed-it
     as_of: "2026-11-19"
-layer: software
-threads:
-  - footprints-and-flows
-  - built-to-scale-and-last
 serves:
   - builders
   - researchers

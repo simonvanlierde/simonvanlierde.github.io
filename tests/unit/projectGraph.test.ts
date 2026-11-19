@@ -12,18 +12,16 @@ const minimal = () => ({
   artefact: "tool",
   stage: "collect",
   kind: "tool",
-  layer: "software",
-  threads: ["built-to-scale-and-last"],
 });
 const card = (id: string, data = {}) => ({ id, data: ProjectSchema.parse({ ...minimal(), ...data }) });
 const row = (id: string) => ({ id, proof: "https://example.org/proof" });
 
-test("project schema requires a layer and thread and rejects unknown fields", () => {
+test("project schema rejects unknown fields", () => {
   assert.ok(ProjectSchema.safeParse(minimal()).success);
   for (const change of [
-    { layer: undefined },
-    { threads: [] },
-    { threads: ["unknown"] },
+    { layer: "software" },
+    { threads: ["built-to-scale-and-last"] },
+    { fixes: [] },
     { uses: [] },
     { cluster: "apps" },
   ]) {
@@ -44,7 +42,6 @@ test("dependencies resolve against cards and upstream libraries and reject cycle
   for (const [field, entry] of [
     ["builds_on", row("missing")],
     ["tooling", "missing"],
-    ["fixes", "missing"],
   ] as const) {
     assert.throws(() => validateProjectGraph([card("app", { [field]: [entry] })]), /app.*missing/);
   }
@@ -59,7 +56,6 @@ test("dependencies resolve against cards and upstream libraries and reject cycle
     /cycle.*a.*b.*c.*a/,
   );
   assert.throws(() => validateProjectGraph([card("a", { tooling: ["b", "b"] }), card("b")]), /a.*b.*twice/);
-  assert.throws(() => validateProjectGraph([card("a", { fixes: ["b"] }), card("b")]), /a.*fixes.*b/);
 });
 
 test("all published cards satisfy the confirmed graph and preserve dataset licensing", () => {

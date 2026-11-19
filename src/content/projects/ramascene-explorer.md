@@ -34,9 +34,6 @@ figures:
     value: "1.10"
     source: https://github.com/simonvanlierde/ramascene-explorer/blob/main/docs/architecture.md#first-load-size
     as_of: "2026-11-19"
-layer: tools-and-apps
-threads:
-  - footprints-and-flows
 serves:
   - researchers
 could_serve:

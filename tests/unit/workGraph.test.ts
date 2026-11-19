@@ -26,8 +26,6 @@ const minimal = () => ({
   artefact: "tool",
   stage: "collect",
   kind: "tool",
-  layer: "software",
-  threads: ["built-to-scale-and-last"],
 });
 const card = (id: string, data = {}) => ({ id, data: ProjectSchema.parse({ ...minimal(), ...data }) });
 const row = (id: string) => ({ id, proof: "https://example.org/proof" });

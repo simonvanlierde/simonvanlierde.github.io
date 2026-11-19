@@ -26,14 +26,6 @@ export interface ProjectMetadata {
 export const projectMetadata = (repo: string): ProjectMetadata | undefined =>
   (codemeta as Record<string, ProjectMetadata>)[repo];
 
-export const threadIds = [
-  "circular-data-economy",
-  "footprints-and-flows",
-  "open-and-fair-research-software",
-  "open-and-reproducible-ml",
-  "tools-that-respect-people",
-  "built-to-scale-and-last",
-] as const;
 export const roleIds = ["researchers", "builders", "policy", "practitioners", "public"] as const;
 
 // What a relation row may cite: a URL, a path with its line (`docs/x.md:12`), or the basis
@@ -51,15 +43,13 @@ type ProvenRelation = (typeof provenRelations)[number];
 type RelationRow = z.infer<typeof relationRow>;
 
 /** Validate references before deriving links or drawing the work graph. */
-export function validateProjectGraph(
-  cards: { id: string; data: Pick<ProjectData, ProvenRelation | "tooling" | "fixes"> }[],
-) {
+export function validateProjectGraph(cards: { id: string; data: Pick<ProjectData, ProvenRelation | "tooling"> }[]) {
   const byId = new Map(cards.map((card) => [card.id, card]));
   if (byId.size !== cards.length) throw new Error("duplicate project id");
   const libraries = new Map(upstream.map((library) => [library.repo, library]));
   const external = new Set(externals.map((item) => item.id));
   for (const card of cards) {
-    for (const field of [...provenRelations, "tooling", "fixes"] as const) {
+    for (const field of [...provenRelations, "tooling"] as const) {
       const seen = new Set<string>();
       for (const entry of card.data[field] as (string | RelationRow)[]) {
         const id = typeof entry === "string" ? entry : entry.id;
@@ -67,7 +57,7 @@ export function validateProjectGraph(
         if (seen.has(id)) throw new Error(`${card.id}: ${field} references "${id}" twice`);
         seen.add(id);
         const valid =
-          field === "fixes" || field === "contributed_to"
+          field === "contributed_to"
             ? libraries.has(id)
             : field === "tooling"
               ? byId.has(id)
@@ -126,10 +116,7 @@ export const ProjectSchema = z
       .default({}),
     // Project category is independent of its featured selection.
     category: z.enum(["work", "personal", "minor"]).default("work"),
-    // NOTE: layer, threads, extracts, serves, could_serve and fixes go when the new home replaces
-    // WorkMap; nothing new reads them.
-    layer: z.enum(["data", "software", "tools-and-apps"]),
-    threads: z.array(z.enum(threadIds)).min(1),
+    // NOTE: extracts, serves and could_serve are not read by the home figure; a later page uses them.
     builds_on: rows,
     reads: rows,
     checked_against: rows,
@@ -150,7 +137,6 @@ export const ProjectSchema = z
       .default([]),
     serves: z.array(z.enum(roleIds)).default([]),
     could_serve: z.array(z.enum(roleIds)).default([]),
-    fixes: z.array(z.string()).default([]),
     // A featured card leads the work list and shows its demo's social card beside the text.
     featured: z.boolean().default(false),
     // Where a featured card's close-up is cut from its demo's social card: the centre as fractions of the card
@@ -253,9 +239,7 @@ export interface CardLink {
 }
 
 /** Tooling links and their reverse links for the project register. */
-export function relatedCards(
-  cards: { id: string; data: Pick<ProjectData, "title" | ProvenRelation | "tooling" | "fixes"> }[],
-) {
+export function relatedCards(cards: { id: string; data: Pick<ProjectData, "title" | ProvenRelation | "tooling"> }[]) {
   validateProjectGraph(cards);
   const byId = new Map(cards.map((c) => [c.id, { id: c.id, title: c.data.title }]));
   const related = new Map(cards.map((c) => [c.id, { tooling: [] as CardLink[], toolingFor: [] as CardLink[] }]));

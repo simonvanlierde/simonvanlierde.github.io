@@ -10,7 +10,7 @@ University. It has selected work, a CV, a project archive and technical notes (w
 it to GitHub Pages at [simonvanlierde.com](https://simonvanlierde.com).
 
 The homepage is an interactive metabolism of the work: its data sources, dependencies and downstream
-users. Projects open in a reading pane beside the map, or a sheet on phones. Clusters unfold in place.
+users. Selecting an item opens its card under the figure, or in a sheet on phones; "Read the story" opens the project page.
 The same project content is available without JavaScript at `/projects/<id>/`. R9lab's disassembly data
 refreshes weekly.
 

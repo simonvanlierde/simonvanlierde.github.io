@@ -33,9 +33,6 @@ figures:
     value: "1,965"
     source: https://github.com/simonvanlierde/jsonvet/blob/main/docs/design.md#speed
     as_of: "2026-11-19"
-layer: software
-threads:
-  - built-to-scale-and-last
 serves:
   - builders
 stage: infrastructure

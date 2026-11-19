@@ -12,7 +12,6 @@ const card = (id: string, tooling: string[] = []) => ({
     checked_against: [],
     benchmarks: [],
     contributed_to: [],
-    fixes: [],
   },
 });
 

@@ -20,9 +20,6 @@ figures:
     value: "nine"
     source: https://github.com/simonvanlierde/scattergories/blob/main/src/i18n/locales/registry.json
     as_of: "2026-10-19"
-layer: tools-and-apps
-threads:
-  - tools-that-respect-people
 serves:
   - public
 stack:

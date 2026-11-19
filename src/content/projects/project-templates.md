@@ -19,9 +19,6 @@ tooling:
   - sourceledger
   - citesync
 order: 7
-layer: software
-threads:
-  - built-to-scale-and-last
 serves:
   - builders
 could_serve:

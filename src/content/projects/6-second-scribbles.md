@@ -34,9 +34,6 @@ figures:
     value: "250"
     source: https://github.com/simonvanlierde/6-second-scribbles/blob/main/docs/capacity.md
     as_of: "2026-10-21"
-layer: tools-and-apps
-threads:
-  - tools-that-respect-people
 serves:
   - public
 stack:

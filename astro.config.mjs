@@ -5,7 +5,6 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import process from "node:process";
 import preact from "@astrojs/preact";
-import svelte from "@astrojs/svelte";
 import { defineConfig } from "astro/config";
 
 // The commit this build came from, for the title block's "Site rev". Actions sets
@@ -27,7 +26,7 @@ const ogVersion = createHash("sha256").update(readFileSync("public/og.png")).dig
 export default defineConfig({
   site: "https://simonvanlierde.com",
   base: "/",
-  integrations: [preact(), svelte()],
+  integrations: [preact()],
   // Fenced code: both themes' colours land as CSS variables, and global.css picks one by colour-scheme.
   // The high-contrast pair clears 4.5:1 on --surface in both themes.
   markdown: {

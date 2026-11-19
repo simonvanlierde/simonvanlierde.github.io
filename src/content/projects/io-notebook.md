@@ -8,9 +8,6 @@ demo: https://simonvanlierde.com/io-notebook/
 artefact: teaching notebook
 category: minor
 order: 3
-layer: tools-and-apps
-threads:
-  - footprints-and-flows
 serves:
   - researchers
 stage: model-and-assess

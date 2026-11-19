@@ -37,10 +37,6 @@ figures:
     value: "0.862"
     source: https://github.com/simonvanlierde/credit-matrix/blob/main/census/README.md
     as_of: "2026-11-19"
-layer: tools-and-apps
-threads:
-  - open-and-fair-research-software
-  - tools-that-respect-people
 serves:
   - researchers
 could_serve:

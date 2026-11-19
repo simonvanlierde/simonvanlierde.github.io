@@ -201,7 +201,7 @@ test("Astro rejects a manual DOI supplied by CodeMeta but accepts a different DO
     );
     const cardPath = join(dir, "src/content/projects/example.md");
     const card = (doi: string) =>
-      `---\ntitle: Example\ndescription: Example\nartefact: Tool\nstage: describe-and-link\nkind: tool\nlayer: software\nthreads: [built-to-scale-and-last]\nrepo: https://github.com/simonvanlierde/credit-matrix\nlinks:\n  - label: Paper\n    url: ${doi}\n---\n`;
+      `---\ntitle: Example\ndescription: Example\nartefact: Tool\nstage: describe-and-link\nkind: tool\nrepo: https://github.com/simonvanlierde/credit-matrix\nlinks:\n  - label: Paper\n    url: ${doi}\n---\n`;
     const build = () =>
       promisify(execFile)(process.execPath, [join(root, "node_modules/astro/bin/astro.mjs"), "build", "--root", dir], {
         cwd: dir,

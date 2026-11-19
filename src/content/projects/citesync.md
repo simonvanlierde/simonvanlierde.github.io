@@ -15,9 +15,6 @@ tags:
 tooling:
   - project-templates
 order: 9
-layer: software
-threads:
-  - open-and-fair-research-software
 serves:
   - builders
 could_serve:

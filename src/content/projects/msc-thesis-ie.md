@@ -29,9 +29,6 @@ figures:
     value: "79%"
     source: https://github.com/simonvanlierde/msc-thesis-ie#key-findings
     as_of: "2026-10-28"
-layer: data
-threads:
-  - circular-data-economy
 serves:
   - researchers
 could_serve:

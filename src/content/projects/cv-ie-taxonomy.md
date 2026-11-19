@@ -22,10 +22,6 @@ figures:
     value: "39.7%"
     source: https://doi.org/10.1111/jiec.13279
     as_of: "2026-10-28"
-layer: data
-threads:
-  - circular-data-economy
-  - open-and-reproducible-ml
 serves:
   - researchers
 could_serve:

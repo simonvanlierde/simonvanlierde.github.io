@@ -14,10 +14,6 @@ tags:
 links:
   - label: Documentation
     url: https://docs.r9lab.io
-layer: tools-and-apps
-threads:
-  - circular-data-economy
-  - open-and-reproducible-ml
 tooling:
   - monitoring
   - jsonvet

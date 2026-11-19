@@ -20,13 +20,8 @@ figures:
     value: "30"
     source: https://github.com/simonvanlierde/codemeta-drift#how-the-crosswalks-hold-up
     as_of: "2026-11-19"
-layer: software
-threads:
-  - open-and-fair-research-software
 serves:
   - builders
-fixes:
-  - codemeta/codemeta
 stage: describe-and-link
 kind: check-or-standard
 reads:

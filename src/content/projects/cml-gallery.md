@@ -8,9 +8,6 @@ demo: https://cmlplatform.github.io/cml-gallery/
 artefact: project gallery
 category: minor
 order: 2
-layer: tools-and-apps
-threads:
-  - open-and-fair-research-software
 serves:
   - researchers
   - public
