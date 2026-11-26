@@ -13,6 +13,7 @@ import {
   releasesGraphql,
   sortedReleases,
   staleEntries,
+  staleFigures,
 } from "../../scripts/evidence.mjs";
 import { alsoMerged, prGroups, upstream, upstreamShowcase } from "../../src/data/upstream.ts";
 import { droppingPort } from "./driftRun.ts";
@@ -162,6 +163,32 @@ test("staleEntries lists card entries fetched more than 21 days ago, never a man
   assert.match(report, /`undated` was last fetched on no date/);
   assert.doesNotMatch(report, /`fresh`|`handmade`/);
   assert.equal(staleEntries("x", { fresh: { fetched_at: "2026-10-20" } }, "2026-10-29"), "");
+});
+
+test("staleFigures lists a figure older than 30 days whose source can change, never one read from a pull request", () => {
+  const card = `---
+title: Example
+figures:
+  old:
+    value: "30"
+    source: https://github.com/example/tool#what-it-found
+    as_of: "2026-09-01"
+  fresh:
+    value: "36"
+    source: https://github.com/example/tool#what-it-found
+    as_of: "2026-10-20"
+  pinned:
+    value: "40,228"
+    source: https://github.com/example/tool/pull/34
+    as_of: "2026-09-01"
+serves:
+  - builders
+---
+`;
+  const report = staleFigures({ tool: card, plain: "---\ntitle: No figures\n---\n" }, "2026-10-29");
+  assert.match(report, /`tool` `old` is from 2026-09-01: https:\/\/github.com\/example\/tool#what-it-found/);
+  assert.doesNotMatch(report, /`fresh`|`pinned`|`plain`|builders/);
+  assert.equal(staleFigures({ plain: "---\ntitle: No figures\n---\n" }, "2026-10-29"), "");
 });
 
 test("foldReleases counts published releases only, keeps the latest, and reports the next page", () => {

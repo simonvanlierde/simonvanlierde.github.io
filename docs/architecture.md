@@ -81,6 +81,8 @@ Each pull request also gets a preview. Once CI passes, its `preview` job uploads
 
 The same issue lists what `scripts/evidence-drift.mjs` finds in `upstream.json`: a merged PR that is neither in `src/data/upstream.ts` nor in its `leftOut` list (a PR as `owner/repo#n`, or a whole repo as `owner/repo`), a listed PR the search no longer finds merged, and a `fetched_at` more than 21 days old. It does the same age check on each fetched entry in `cardImages.json` and `codemeta.json`, whose refresh keeps the last good entry when a fetch fails.
 
+It also lists each figure typed into a project file whose `as_of` is more than 30 days old, unless its source is a pull request, issue, release tag or commit, which cannot change. Nothing refetches these figures: reread the source, then update `value` and `as_of`.
+
 Renovate opens one PR a month for minor and patch updates and merges it once CI passes, which triggers a deploy. Major updates get their own PRs and wait for me to merge them.
 
 ## Non-goals

@@ -2,7 +2,8 @@
 # Reports where the homepage or the GitHub profile README has fallen behind the
 # repos: public repos with new commits since the page was last edited that the
 # page does not link yet, and links to repos that are gone, renamed or archived.
-# Also adds what scripts/evidence-drift.mjs finds in src/data/upstream.json.
+# Also adds what scripts/evidence-drift.mjs finds in src/data/upstream.json and
+# in the figures typed into src/content/projects.
 # Prints a Markdown report and exits 0 either way; prints nothing when clean.
 # Needs gh (authenticated; GITHUB_TOKEN is enough), jq and Node 26.
 # A gh call that fails stops the script, so an outage never reads as "nothing behind".

@@ -137,3 +137,41 @@ export function staleEntries(file, entries, today) {
     ? `### Stale entries in ${file}\n\n${lines.join("\n")}\n\nCheck the refresh-data workflow.\n\n`
     : "";
 }
+
+export const maxFigureAgeDays = 30;
+
+/** The `figures` of one project file as [key, source, as_of] rows, read line by line: the drift check runs without dependencies. */
+export function figuresOf(markdown) {
+  const rows = [];
+  let inFigures = false;
+  for (const line of markdown.split("\n")) {
+    if (/^\S/.test(line)) inFigures = line === "figures:";
+    else if (inFigures && /^ {2}\S/.test(line)) rows.push([line.trim().replace(/:$/, "")]);
+    else if (inFigures && rows.length) {
+      const field = line.match(/^ {4}(source|as_of): "?([^"\s]+)"?/);
+      if (field) rows.at(-1)[field[1] === "source" ? 1 : 2] = field[2];
+    }
+  }
+  return rows;
+}
+
+// A pull request, issue, release tag or commit cannot change, so a figure read from one never goes stale.
+const pinnedSource = /\/(pull|issues|commit|releases\/tag)\/|\/(blob|tree)\/[0-9a-f]{40}\//;
+
+/**
+ * The drift issue's section for typed figures: each one whose source page can change and whose `as_of` is more than
+ * maxFigureAgeDays old. `projects` maps a project id to its file's text.
+ */
+export function staleFigures(projects, today) {
+  const lines = Object.entries(projects).flatMap(([id, markdown]) =>
+    figuresOf(markdown)
+      .filter(
+        ([, source = "", asOf]) =>
+          !pinnedSource.test(source) && !((Date.parse(today) - Date.parse(asOf)) / 86_400_000 <= maxFigureAgeDays),
+      )
+      .map(([key, source, asOf]) => `- \`${id}\` \`${key}\` is from ${asOf ?? "no date"}: ${source}`),
+  );
+  return lines.length
+    ? `### Figures to reread (older than ${maxFigureAgeDays} days)\n\n${lines.join("\n")}\n\nReread each source, then update \`value\` and \`as_of\` in \`src/content/projects/\`.\n\n`
+    : "";
+}
