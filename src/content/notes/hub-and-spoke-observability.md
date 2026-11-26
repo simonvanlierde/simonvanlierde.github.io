@@ -43,6 +43,6 @@ Today that is R9lab, CML's platform for recording what products are made of, in 
 
 ## Scale and limits
 
-Each project server adds about 1,400 metric series. The hub holds about 7,000 with one server reporting and warns at 30,000, which leaves room for about 18 servers.
+Each project server adds about 1,400 metric series. The hub holds about 7,000 with one server reporting and warns at 30,000, which leaves room for about 16 more.
 
 Prometheus accepts OpenTelemetry metrics on a path its own docs reserve for low volumes. The ADR names when to revisit that: a server with more than a few thousand distinct metric series.
