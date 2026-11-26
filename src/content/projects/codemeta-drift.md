@@ -17,9 +17,9 @@ tooling:
 order: 8
 figures:
   crosswalks:
-    value: "30"
-    source: https://github.com/simonvanlierde/codemeta-drift#how-the-crosswalks-hold-up
-    as_of: "2026-11-19"
+    value: "36"
+    source: https://github.com/simonvanlierde/codemeta-drift#what-it-found
+    as_of: "2026-11-26"
 serves:
   - builders
 stage: describe-and-link
