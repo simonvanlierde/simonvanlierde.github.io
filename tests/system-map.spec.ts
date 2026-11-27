@@ -32,9 +32,8 @@ async function cardOverflows(page: Page) {
 
 /** Pins one item from the rest state, as a visitor would, and says whether its box is in the viewport and clear of the card. */
 async function pinnedClear(page: Page, key: string) {
-  const el = page.locator(`svg.fig [data-k="${key}"]`);
-  await el.scrollIntoViewIfNeeded();
-  await el.click();
+  // Firefox does not scroll to an SVG <g>, so the click goes to the node's hit rect, which scrolls in every engine.
+  await page.locator(`svg.fig [data-k="${key}"] .hit`).click();
   await expect(page.locator("#dock.rest")).toHaveCount(0);
   const clear = () =>
     page.evaluate((k) => {
@@ -312,9 +311,14 @@ for (const [width, height] of [
       ]);
       expect(sw).toBeLessThanOrEqual(cw);
       const clash = await page.evaluate(() => {
+        // Firefox's client rect for SVG text takes in the glyphs' ink (3px a side), so the box comes from getBBox.
+        const box = (t: SVGTextElement) => {
+          const [b, m] = [t.getBBox(), t.getScreenCTM() as DOMMatrix];
+          return new DOMRect(b.x * m.a + m.e, b.y * m.d + m.f, b.width * m.a, b.height * m.d);
+        };
         const rects = [...document.querySelectorAll<SVGTextElement>("svg.fig text")]
           .filter((t) => t.textContent?.trim() && t.getBoundingClientRect().width > 0)
-          .map((t) => ({ t: t.textContent?.trim(), r: t.getBoundingClientRect() }));
+          .map((t) => ({ t: t.textContent?.trim(), r: box(t) }));
         const out: string[] = [];
         for (let i = 0; i < rects.length; i++)
           for (let j = i + 1; j < rects.length; j++) {
@@ -355,6 +359,24 @@ for (const [width, height] of [
       });
       expect(keys.filter((k) => k.startsWith("p:"))).toHaveLength(15);
       for (const k of keys) await pinnedClear(page, k);
+    });
+
+    test("the arrow keys bring the last library row into view", async ({ page }) => {
+      await page.goto("/#sel=none");
+      const libs = await page.evaluate(() =>
+        [...document.querySelectorAll<SVGElement>('svg.fig .node[data-k^="l:"]')]
+          .sort((a, b) => Number(a.dataset.y) - Number(b.dataset.y))
+          .map((n) => n.dataset.k as string),
+      );
+      await node(page, libs[libs.length - 3]).focus();
+      for (let i = 0; i < 2; i++) await page.keyboard.press("ArrowDown");
+      await expect(node(page, libs[libs.length - 1])).toBeFocused();
+      const inView = () =>
+        page.evaluate(() => {
+          const r = (document.activeElement as Element).getBoundingClientRect();
+          return r.top >= 0 && r.bottom <= innerHeight;
+        });
+      await expect.poll(inView).toBe(true);
     });
 
     test("resizing across a breakpoint keeps the page, the selection and the scroll", async ({ page }) => {
@@ -486,6 +508,40 @@ test.describe("transition to a project page", () => {
       );
     await expect.poll(named).toBe(0);
     expect(await page.evaluate(() => document.querySelectorAll(".sm-standin").length)).toBe(0);
+  });
+
+  test("without the navigation global, as in Safari before 26.2, Back still grows the station's stand-in", async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName === "firefox", "Firefox has no cross-document view transitions");
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(String(e)));
+    await page.addInitScript(() => {
+      delete (Window.prototype as { navigation?: unknown }).navigation;
+      delete (window as { navigation?: unknown }).navigation;
+      // The names live only until the transition ends: record them once its pseudo-elements exist.
+      addEventListener("pagereveal", (e) => {
+        (e as Event & { viewTransition?: { ready: Promise<void> } }).viewTransition?.ready.then(() => {
+          sessionStorage.setItem(
+            "named",
+            [...document.querySelectorAll<HTMLElement>("*")]
+              .filter((el) => el.style.viewTransitionName)
+              .map((el) => `${el.style.viewTransitionName}:${el.className}`)
+              .join(" "),
+          );
+        });
+      });
+    });
+    await page.goto("/#p=jsonvet");
+    expect(await page.evaluate(() => "navigation" in window)).toBe(false);
+    await page.getByRole("link", { name: "Read the story" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("jsonvet");
+    await page.evaluate(() => sessionStorage.removeItem("named"));
+    await page.goBack();
+    await expect(dockTitle(page)).toHaveText("jsonvet");
+    await expect.poll(() => page.evaluate(() => sessionStorage.getItem("named"))).toContain("node:sm-standin");
+    expect(errors).toEqual([]);
   });
 
   test("the arrows walk along the spine, and the locator leads back to the map", async ({ page }) => {

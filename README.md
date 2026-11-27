@@ -31,7 +31,8 @@ pnpm fetch:evidence # refresh merged upstream PRs in src/data/upstream.json
 pnpm gen:card     # a poster social card (name, line, address, an app icon via `--mark` above the name and/or a proof visual via `--visual` in the right panel) for another site (needs Docker); run it bare for its flags
                   # the visual is one element captured at 3x and cropped tight, or the app icon: a whole screen is unreadable in the panel
 pnpm check        # lint + typecheck + unit tests
-pnpm test:e2e     # playwright: axe a11y + behaviour, against the built site (pnpm build first)
+pnpm test:e2e     # playwright in Chromium: axe a11y + behaviour, against the built site (pnpm build first)
+pnpm test:e2e:browsers # the same suite in Firefox, WebKit and an iPhone-sized WebKit (WebKit needs its system libraries)
 ```
 
 Every pull request and push to `main` runs `pnpm check` and `pnpm test:e2e`.
