@@ -97,6 +97,8 @@ test("no axe violations after interaction", async ({ page }) => {
 
 // The home figure in each state a first-paint scan never reaches: a library pinned, a route pinned, paper mode, a miss.
 test("no axe violations on the home figure in its other states", async ({ page }) => {
+  // Four full axe scans take about 20 s alone and pass the 30 s limit when the whole suite runs in parallel.
+  test.slow();
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const hash of ["#l=lca_algebraic", "#set=kind&r=performance", "#p=jsonvet&mode=paper", "#sel=none"]) {
     await page.goto(`/${hash}`);
