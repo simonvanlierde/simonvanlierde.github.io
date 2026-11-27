@@ -484,6 +484,11 @@ function init() {
       rover = next;
       refresh();
       target.focus();
+      // Firefox does not scroll a focused SVG <g> into view; the node's scroll-margin keeps it clear of the card.
+      const r = target.getBoundingClientRect();
+      const below = r.bottom + parseFloat(getComputedStyle(target).scrollMarginBottom) - innerHeight;
+      const d = r.top < 0 ? r.top - 8 : Math.max(0, below);
+      if (d) scrollBy({ top: d });
     } else if (!next) hint(msg, k);
   });
   const inInput = (t: EventTarget | null) => !!(t as Element)?.matches?.("input,textarea");
