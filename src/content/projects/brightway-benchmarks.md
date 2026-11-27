@@ -1,7 +1,7 @@
 ---
 title: brightway-benchmarks
 line: "Times Brightway's calculations so slowdowns show up"
-description: "This suite caught Brightway's LCA calculator, bw2calc 3.0.0, running its iterative solver about {slowdown} times slower when the optional PyPardiso solver is missing. I reported it, and the maintainer's fix shipped in 3.1.0. It tracks speed across Brightway releases and checks each score against an independent calculation, on made-up databases shaped like ecoinvent."
+description: "This suite caught Brightway's LCA calculator, bw2calc 3.0.0, running its iterative solver about {slowdown} times slower with UMFPACK when the optional PyPardiso solver is missing. I reported it, and the maintainer's fix shipped in 3.1.0. It tracks speed across Brightway releases and checks each score against an independent calculation, on made-up databases shaped like ecoinvent."
 repo: https://github.com/simonvanlierde/brightway-benchmarks
 language: python
 first_release: "2026-10-28"
@@ -30,7 +30,7 @@ figures:
   slowdown:
     value: "12"
     source: https://github.com/simonvanlierde/brightway-benchmarks/blob/main/docs/findings.md#bw2calc-300-slowed-iterativelca-without-pypardiso-and-310-fixed-it
-    as_of: "2026-11-19"
+    as_of: "2026-11-27"
 serves:
   - builders
   - researchers
@@ -58,7 +58,7 @@ benchmarks:
 contributed_to:
   - id: brightway-lca/bw_timex
     pr: 244
-    proof: "author's statement, 2026-11-19"
+    proof: "https://github.com/brightway-lca/bw_timex/pull/244"
   - id: oie-mines-paristech/lca_algebraic
     pr: 109
     proof: "https://github.com/oie-mines-paristech/lca_algebraic/pull/109"
