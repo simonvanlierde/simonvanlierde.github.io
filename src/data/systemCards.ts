@@ -42,6 +42,8 @@ const link = (href: string, text: string, cls = "") =>
   `<a href="${esc(href)}"${cls ? ` class="${cls}"` : ""}${href.startsWith("http") ? ' rel="noopener"' : ""}>${esc(text)}</a>`;
 const k = (t: string) => `<span class="k">${t}</span>`;
 const dim = (t: string) => `<span class="d">${t}</span>`;
+/** A range's end date without a repeated year: Firefox will not wrap inside a date, so the full form needs a line the wide card lacks. */
+const sameYear = (from: string, to: string) => (from.slice(0, 5) === to.slice(0, 5) ? to.slice(5) : to);
 
 export function card(m: Model, key: string): Card {
   const { P, L, DS, ST, E, nameOf } = m;
@@ -103,7 +105,7 @@ export function card(m: Model, key: string): Card {
       sub: `Library · ${l.family}`,
       glyph: "library",
       line: count
-        ? `${plural(count, "merged PR")}, ${l.prs[0].d} to ${l.prs[count - 1].d}.${untied ? ` ${untied} with no project of mine.` : ""}`
+        ? `${plural(count, "merged PR")}, ${l.prs[0].d} to ${sameYear(l.prs[0].d, l.prs[count - 1].d)}.${untied ? ` ${untied} with no project of mine.` : ""}`
         : "No merged PRs of mine. Only checked.",
       links: [
         link(l.url, "Source"),
