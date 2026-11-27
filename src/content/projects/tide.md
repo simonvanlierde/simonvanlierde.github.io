@@ -62,3 +62,9 @@ stack:
   - Vite
   - Lingui
 ---
+
+Tide is a period tracker that keeps every entry on the device. It predicts the next period from the median length of your last six cycles.
+
+I tested that on a public dataset of 581 women and 3,324 cycles. Once it has six cycles to learn from, it is off by 2.00 days on average. Assuming 28 days is off by 2.61, and repeating the last cycle by 2.58. Over all predictions, including the early ones with little history, the three are off by 3.37, 3.84 and 3.69 days. A rule with a 28-day reference added gained 0.13 days, so I kept the median.
+
+The fertile window is untested.

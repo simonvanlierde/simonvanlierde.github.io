@@ -16,3 +16,7 @@ stack:
   - marimo
   - NumPy
 ---
+
+I wanted to play around a bit, and this notebook came out of it. It teaches input-output analysis, the maths behind the carbon footprint of what an economy consumes, on a made-up economy of 9 sectors.
+
+In 21 cells it goes from the basic model to a scenario you change with a slider, and it ends by checking its own answers. It needs only numpy, so it runs in the browser with nothing to install.

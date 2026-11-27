@@ -69,3 +69,11 @@ checked_against:
   - id: brightway-lca/brightway2-io
     proof: "https://github.com/simonvanlierde/ramascene-explorer/blob/c436b028a0a4b3e56433c85a85ce85b751aa83ac/brightway-check/pyproject.toml#L14"
 ---
+
+RaMa-Scene is a web tool from CML, Leiden University's environmental institute, for exploring EXIOBASE, a database of the world economy and its emissions. Its maintainer is rebuilding it, and I wanted to play around with a modern front end at the same time, one that could plug into the new version once it's ready.
+
+The original needs a server, and every scenario is a job that server has to compute. The explorer has no server. The page and a 52 MB results file sit on Cloudflare's network, the page reads only the parts it needs, and a scenario you make up yourself is computed in your own browser.
+
+You can also ask it in plain words, such as "Car factories in Europe use a fifth less steel. What happens?" A small language model I fine-tuned turns the question into a scenario, and the browser runs it, so every number comes from the calculation. On 60 reworded questions it picked the right scenario for 53, about as many as models thirty times its size. It is still poor at telling when a question is off topic, and it runs on your own machine for now.
+
+Along the way I sped up the original too. A scenario only changes a small block of the matrix, so you can update the answer you already have and skip redoing the whole calculation. That trick comes from a 2020 paper by the tool's own authors. A scenario went from 29.8 seconds to 0.28. I sent it upstream as three pull requests. They weren't merged. The maintainer wrote the same update into his rebuild.

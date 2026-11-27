@@ -19,3 +19,7 @@ stack:
   - Svelte
   - Cloudflare Workers
 ---
+
+I made this page to replace a scattered bookmarks folder and a dozen open tabs. It brings together pictures, sourced facts, the weather in The Hague, a short quiz and the day's web games, from more than ten sources.
+
+A small program rebuilds the day every hour and keeps one copy per day, so the quiz and pictures stay the same when you reload. The page reads in full without JavaScript, and your streaks stay in your browser. One settings file moves it to another city.

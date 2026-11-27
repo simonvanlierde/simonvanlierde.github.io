@@ -35,3 +35,9 @@ stack:
   - ONNX Runtime
   - Tesseract.js
 ---
+
+My review paper asks how far computer vision has come in reading discarded products: what a thing is, what is in it, what it is made of. This page shows the answer on a desk fan.
+
+As you scroll, the fan comes apart, from product to component to material. Each label opens one of the twelve cells of the paper's taxonomy. In one cell, reading the model number off a washing-machine label works on 95.7% of photos at a repair shop, 90.8% at reuse and 39.7% at the recycler (Sterkens et al., 2023).
+
+The read-outs on the fan itself are mock values. The paper is in preparation.

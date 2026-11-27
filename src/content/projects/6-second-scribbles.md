@@ -46,3 +46,7 @@ stack:
   - Vite
   - Tailwind CSS
 ---
+
+This is a drawing game for a group, inspired by Six Second Scribbles by Hazel Reynolds and a solo web version by Oliver Culley de Lange.
+
+Sending the pen strokes took the most work. At first the browser sent a message for every frame, and with 60 rooms playing, the slowest one in twenty took 674 ms or more to arrive. I changed it to send every 50 ms, bundle the strokes per room and pack the points as plain integers. In short tests, the point where it starts to struggle moved from about 80 rooms to about 200.

@@ -25,3 +25,7 @@ reads:
   - id: codemeta-drift
     proof: "https://github.com/simonvanlierde/citesync/blob/ba91852652f14682078fc0d93d7123ad5131d289/GOVERNANCE.md#L21"
 ---
+
+Every project of mine has the same few files that say how to cite it, and they kept drifting apart. I was fixing them by hand in one repo after another, so I built a little tool to do it.
+
+You name one file as the truth. citesync compares eleven fields, such as title, version and authors, across the others and rewrites the ones that disagree. I tried it on five public repos I work on. In jsonvet it found one file saying `lint` where another said `linter`. It is still marked experimental.

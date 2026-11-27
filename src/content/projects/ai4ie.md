@@ -22,3 +22,9 @@ stack:
   - Starlight
   - React
 ---
+
+People in industrial ecology ask what AI can do for their field, and whether to trust it. I built this guide to answer with examples.
+
+It has a map of applications by field and technique, a reading list of 75 papers, skills you can run yourself, and a demo that sorts images in the browser. Anyone can add a paper with a pull request.
+
+It is a proposal for the AI4IE working group.

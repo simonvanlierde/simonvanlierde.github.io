@@ -16,3 +16,7 @@ kind: resource
 stack:
   - Astro
 ---
+
+This is a prototype for one place to see the software, data and models built at CML. I made it as a proposal, so it is unofficial and its two projects are placeholders.
+
+Adding a project takes one Markdown file and a pull request, and the build rejects an entry with missing or malformed fields.

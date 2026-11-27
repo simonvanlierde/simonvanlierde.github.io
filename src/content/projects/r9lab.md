@@ -40,3 +40,11 @@ builds_on:
   - id: sabuhish/fastapi-mail
     proof: "https://github.com/CMLPlatform/r9lab/blob/77d89f6ca4c596fd14e536021f9f861018298710/backend/pyproject.toml#L22"
 ---
+
+To work out a product's environmental footprint you need to know what it is made of. That data is mostly closed and slow to produce: about 130,000 datasets are openly listed, against millions of products on sale. Meanwhile repairers and dismantlers open products every day, and R9lab is a platform for recording what they find inside. Researchers and students at CML use it today.
+
+It has a phone app for recording a product part by part with photos, a server that stores the records, and a public site for browsing them. Repair groups already keep more than 400,000 records of what broke and whether it was fixed. R9lab adds what those leave out: the parts, their weights and what they look like.
+
+A pilot covered 78 products: 46 taken apart in a lab, and 32 at two workshops by 135 participants, mostly life-cycle assessment practitioners and researchers. It produced 1,331 component records and 3,610 images. The lab records went much deeper than the workshop ones. Use by repairers and dismantlers themselves is still untested.
+
+I lead the project and built nearly all of it, starting from a collaborator's first prototype of the interface.

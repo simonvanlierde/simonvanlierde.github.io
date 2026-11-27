@@ -27,3 +27,9 @@ contributed_to:
     pr: 6522
     proof: "https://github.com/SchemaStore/schemastore/pull/6522"
 ---
+
+The taxonomy site, the AI4IE list and my thesis pipeline all take numbers from other people's files. In each of them I had no record of which download a number came from.
+
+sourceledger keeps that record. You list each source and its reuse terms in one file. It notes the address, date and fingerprint of every download, and stamps each output row with the download it came from. In the worked example a publisher changes one CO2 value from 419.31 to 419.32, and the check says the output needs rebuilding.
+
+I once gave it a cleverer fetcher. The code grew from about 1,900 lines to about 3,000, so I took it out and kept the plain one.
