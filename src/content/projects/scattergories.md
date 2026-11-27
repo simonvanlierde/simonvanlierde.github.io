@@ -1,6 +1,6 @@
 ---
 title: scattergories
-description: "An unofficial table companion for the Scattergories party game. It draws each letter from the language's own alphabet, weighted by how often that language uses it, in {languages} languages. It also picks the categories and runs the timer."
+description: "An unofficial table companion for the Scattergories party game. It draws each letter from the language's own alphabet, in {languages} languages, and a letter that starts more words in that language's Wikipedia comes up more often. It also picks the categories and runs the timer."
 repo: https://github.com/simonvanlierde/scattergories
 language: typescript
 first_release: "2026-07-06"
@@ -19,7 +19,7 @@ figures:
   languages:
     value: "nine"
     source: https://github.com/simonvanlierde/scattergories/blob/main/src/i18n/locales/registry.json
-    as_of: "2026-10-19"
+    as_of: "2026-11-27"
 serves:
   - public
 stack:
