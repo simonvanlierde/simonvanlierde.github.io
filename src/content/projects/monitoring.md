@@ -16,11 +16,11 @@ figures:
   restarts:
     value: "668"
     source: https://github.com/CMLPlatform/monitoring/blob/main/docs/adr/0002-hub-and-spoke-observability.md
-    as_of: "2026-08-20"
+    as_of: "2026-11-27"
   hours:
     value: "19"
     source: https://github.com/CMLPlatform/monitoring/blob/main/docs/adr/0002-hub-and-spoke-observability.md
-    as_of: "2026-08-20"
+    as_of: "2026-11-27"
 serves:
   - builders
 stage: infrastructure

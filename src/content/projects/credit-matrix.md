@@ -24,7 +24,7 @@ figures:
   held_out:
     value: "27,874"
     source: https://github.com/simonvanlierde/credit-matrix/blob/main/census/README.md
-    as_of: "2026-10-27"
+    as_of: "2026-11-27"
   score_model:
     value: "0.899"
     source: https://github.com/simonvanlierde/credit-matrix/blob/main/census/README.md

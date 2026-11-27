@@ -19,7 +19,7 @@ figures:
   languages:
     value: "seven"
     source: https://github.com/simonvanlierde/bikespot/blob/main/src/lib/i18n.ts
-    as_of: "2026-10-21"
+    as_of: "2026-11-27"
 serves:
   - public
 stack:

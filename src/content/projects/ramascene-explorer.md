@@ -29,7 +29,7 @@ figures:
   base_year:
     value: "2011"
     source: https://github.com/simonvanlierde/ramascene-explorer
-    as_of: "2026-10-14"
+    as_of: "2026-11-27"
   first_load:
     value: "1.10"
     source: https://github.com/simonvanlierde/ramascene-explorer/blob/main/docs/architecture.md#first-load-size

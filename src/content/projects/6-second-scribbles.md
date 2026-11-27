@@ -21,19 +21,19 @@ figures:
   rooms:
     value: "200"
     source: https://github.com/simonvanlierde/6-second-scribbles/blob/main/docs/capacity.md
-    as_of: "2026-10-21"
+    as_of: "2026-11-27"
   players:
     value: "6"
     source: https://github.com/simonvanlierde/6-second-scribbles/blob/main/docs/capacity.md
-    as_of: "2026-10-21"
+    as_of: "2026-11-27"
   share:
     value: "95%"
     source: https://github.com/simonvanlierde/6-second-scribbles/blob/main/docs/capacity.md
-    as_of: "2026-10-21"
+    as_of: "2026-11-27"
   latency:
     value: "250"
     source: https://github.com/simonvanlierde/6-second-scribbles/blob/main/docs/capacity.md
-    as_of: "2026-10-21"
+    as_of: "2026-11-27"
 serves:
   - public
 stack:
