@@ -1,6 +1,8 @@
 ---
 import "../styles/global.css";
 import "../styles/transition.css";
+import ts from "typescript";
+import viewTransitionTs from "../scripts/viewTransition.ts?raw";
 
 interface Props {
   title: string;
@@ -26,6 +28,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(`og.png?v=${import.meta.env.OG_VERSION}`, Astro.site);
 const ogImageAlt =
   "Simon van Lierde, research software engineer for industrial ecology, with his portrait beside an exploded drawing of a software system.";
+// pagereveal fires at the first render, which can come before a deferred module runs: the listener must be a classic
+// script in the head. The function scope keeps its names out of the global scope the other inline scripts share.
+const viewTransitionJs = `(() => {${ts.transpileModule(viewTransitionTs, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText}})();`;
 ---
 
 <!doctype html>
@@ -56,6 +61,10 @@ const ogImageAlt =
     <meta name="color-scheme" content="light dark" />
 
     {preload.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+
+    {/* The transition's names go on elements inside <main>: hold the first render until it is parsed. */}
+    <link rel="expect" href="#main" blocking="render" />
+    <script is:inline set:html={viewTransitionJs} />
 
     <script is:inline type="speculationrules">
       {"prerender":[{"where":{"href_matches":"/projects/*"},"eagerness":"moderate"}]}
@@ -96,10 +105,6 @@ const ogImageAlt =
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <slot />
-    <script>
-      import "../scripts/viewTransition.ts";
-    </script>
-
     <script is:inline>
       const btn = document.querySelector(".theme-toggle");
       const metas = document.querySelectorAll('meta[name="theme-color"]');
