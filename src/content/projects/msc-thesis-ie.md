@@ -57,6 +57,6 @@ reads:
 
 My MSc thesis estimated how much cooling the buildings of The Hague need, and what that costs in electricity, emissions and materials. It sorts every building in the national register into types and runs an hour-by-hour heat balance on each with measured weather.
 
-I later rebuilt it as a pipeline, and one result changed. The thesis warmed the whole city by one fixed amount for the heat island effect. The current model gives each building its own local value and scales it with the weather and the time of day. With that and 2021 to 2025 weather, today's cooling demand comes out at 527 GWh a year, where the thesis had 1,118. An estimated 54% of that demand goes unmet, and the gap is worst in the lower-income neighbourhoods.
+I later rebuilt it as a pipeline, and one result changed. The thesis warmed the whole city by the same fixed amount for the heat island effect, one value by day and one by night. The current model gives each building its own local value and scales it with the weather and the time of day. With that and 2021 to 2025 weather, today's cooling demand comes out at 527 GWh a year, where the thesis had 1,118. An estimated 54% of that demand goes unmet, and the gap is worst in the lower-income neighbourhoods.
 
 A new dataset release is still to come.

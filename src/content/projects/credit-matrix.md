@@ -59,4 +59,4 @@ The statement is one output of several. The app also draws a heatmap of who did 
 
 Beside the app I ran a census of how published papers use the roles. It reads every open-access article in Europe PMC, 169 GB of them, and feeds a tab in the app that shows what is usual in your field.
 
-Reading the roles out of free text is the hard part. On 27,874 articles a small fine-tuned language model reached an F1 score of 0.899 at picking out the roles, and my rule-based parser 0.877. Those scores measure agreement with the publishers' own tags, and the tags are sometimes wrong. On a later set of 700 statements, labelled by a vote of three language models, the two tie at 0.905 and 0.907.
+Reading the roles out of free text is the hard part. On 27,874 articles a small fine-tuned language model reached an F1 score of 0.899 at picking out the roles, and my rule-based parser 0.877. Those scores measure agreement with the publishers' own tags, and the tags are sometimes wrong. On a later set of 700 statements, labelled by a vote of three language models, the model scores 0.914 and the parser 0.907.

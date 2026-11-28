@@ -30,9 +30,9 @@ figures:
     source: https://github.com/simonvanlierde/jsonvet/pull/34
     as_of: "2026-10-13"
   speedup:
-    value: "1,965"
+    value: "2,098"
     source: https://github.com/simonvanlierde/jsonvet/blob/main/docs/design.md#speed
-    as_of: "2026-11-19"
+    as_of: "2026-11-27"
 serves:
   - builders
 stage: infrastructure
@@ -48,4 +48,4 @@ jsonvet began as a fork of check-json5 by Ben Mares, a Python hook. I wrote one 
 
 With positions for everything, more became possible. It now formats all six flavours and leaves your comments where they are. It checks a file against a JSON Schema and points at the line of each wrong value. It repairs what has a safe fix. You can run it as a git hook, a GitHub Action, a command or a Rust library, and there is a playground that checks the text you paste without sending it anywhere.
 
-On a 1.8 MB JSON5 file jsonvet is 1,965 times faster than check-json5. On the four other test cases it is 6 to 39 times faster. The tests run on Linux, macOS and Windows, with fuzzing and mutation testing.
+On a 1.8 MB JSON5 file jsonvet is 2,098 times faster than check-json5. On the four other test cases it is 6 to 40 times faster. The tests run on Linux, macOS and Windows, with fuzzing and mutation testing.

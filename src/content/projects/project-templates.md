@@ -31,6 +31,6 @@ stack:
 
 Every new repo needs the same setup: checks, licence, citation file, release steps. I start mine from this template.
 
-For a while it had no stated reader, and every review argued for a different one. So I set an order: my own repos first, then CML colleagues, then the public. Each group gets in once a condition is met. For CML the condition is three of its repos rendering from the template. One does so far, r9cam.
+For a while it had no stated reader, and every review argued for a different one. So I set an order: my own repos first, then CML colleagues, then the public. Each group gets in once a condition is met. For CML the condition is three of its repos rendering from the template. Two do so far, r9cam and cmlops.
 
 A count of the CML organisation on 2026-09-27 found automated checks in 5 of 19 repos and a citation file in 1.
