@@ -14,6 +14,7 @@ is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Downloadable project citations in APA, BibTeX, CSL-JSON and JSON-LD, plus the site's own citation file.
+- A note with the written version of the IE Day talk on checks for AI agents.
 - Source records for project metadata and R9lab figures, showing retrieval dates, checksums and changed downloads. See [citations and source records](README.md#citations-and-source-records).
 
 ### Fixed
