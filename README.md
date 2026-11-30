@@ -54,7 +54,7 @@ To report a bug, see [CONTRIBUTING](.github/CONTRIBUTING.md); for a vulnerabilit
 ## Citations and source records
 
 Metadata refreshes need [uv](https://docs.astral.sh/uv/) and Python 3.13 or newer. The
-locked script environment pins citesync and sourceledger to source commits; no global tool
+locked script environment pins citesync and sourceledger to their PyPI releases; no global tool
 installation is needed. `pnpm dev` and `pnpm build` use committed snapshots and need
 neither Python nor network access.
 
