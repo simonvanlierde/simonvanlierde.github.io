@@ -8,7 +8,7 @@
       }
     ],
     "license": "https://spdx.org/licenses/CC-BY-4.0",
-    "fetched_at": "2026-11-23",
+    "fetched_at": "2026-11-30",
     "citation": {
       "apa": "van Lierde, S. (n.d.). Awesome AI for Industrial Ecology [Computer software]. https://github.com/simonvanlierde/awesome-ai4ie",
       "downloads": {
@@ -29,7 +29,7 @@
       }
     ],
     "license": "https://spdx.org/licenses/BSD-3-Clause",
-    "fetched_at": "2026-11-23",
+    "fetched_at": "2026-11-30",
     "citation": {
       "apa": "van Lierde, S. (n.d.). brightway-benchmarks [Computer software]. https://github.com/simonvanlierde/brightway-benchmarks",
       "downloads": {
@@ -49,11 +49,11 @@
         "familyName": "van Lierde"
       }
     ],
-    "datePublished": "2026-11-20",
+    "datePublished": "2026-11-30",
     "version": "0.7.0",
     "doi": "https://doi.org/10.5281/zenodo.23779706",
     "license": "https://spdx.org/licenses/Apache-2.0",
-    "fetched_at": "2026-11-23",
+    "fetched_at": "2026-11-30",
     "citation": {
       "apa": "van Lierde, S. (2026). citesync (Version 0.7.0) [Computer software]. https://doi.org/10.5281/zenodo.23779706",
       "downloads": {
@@ -73,13 +73,13 @@
         "familyName": "van Lierde"
       }
     ],
-    "datePublished": "2026-11-20",
-    "version": "0.9.0",
+    "datePublished": "2026-11-30",
+    "version": "0.10.0",
     "doi": "https://doi.org/10.5281/zenodo.23774728",
     "license": "https://spdx.org/licenses/Apache-2.0",
-    "fetched_at": "2026-11-23",
+    "fetched_at": "2026-11-30",
     "citation": {
-      "apa": "van Lierde, S. (2026). codemeta-drift (Version 0.9.0) [Computer software]. https://doi.org/10.5281/zenodo.23774728",
+      "apa": "van Lierde, S. (2026). codemeta-drift (Version 0.10.0) [Computer software]. https://doi.org/10.5281/zenodo.23774728",
       "downloads": {
         "apa": "/citations/codemeta-drift/citation.apa.txt",
         "bibtex": "/citations/codemeta-drift/citation.bib",
@@ -101,7 +101,7 @@
     "version": "0.13.0",
     "doi": "https://doi.org/10.5281/zenodo.21213659",
     "license": "https://spdx.org/licenses/MIT",
-    "fetched_at": "2026-11-23",
+    "fetched_at": "2026-11-30",
     "citation": {
       "apa": "van Lierde, S. (2026). CRediT Matrix (Version 0.13.0) [Computer software]. https://doi.org/10.5281/zenodo.21213659",
       "downloads": {
@@ -123,7 +123,7 @@
     ],
     "doi": "https://doi.org/10.5281/zenodo.23461825",
     "license": ["https://spdx.org/licenses/MIT", "https://spdx.org/licenses/Apache-2.0"],
-    "fetched_at": "2026-11-23",
+    "fetched_at": "2026-11-30",
     "citation": {
       "apa": "van Lierde, S. (n.d.). jsonvet [Computer software]. https://doi.org/10.5281/zenodo.23461825",
       "downloads": {
@@ -144,7 +144,7 @@
       }
     ],
     "license": "https://spdx.org/licenses/GPL-3.0-or-later",
-    "fetched_at": "2026-11-23",
+    "fetched_at": "2026-11-30",
     "citation": {
       "apa": "van Lierde, S. (n.d.). Cooling for Comfort, Warming the World: cooling demand and environmental impact model for The Hague [Computer software]. https://github.com/simonvanlierde/msc-thesis-ie",
       "downloads": {
@@ -166,7 +166,7 @@
     ],
     "doi": "https://doi.org/10.5281/zenodo.23701980",
     "license": "https://spdx.org/licenses/MIT",
-    "fetched_at": "2026-11-23",
+    "fetched_at": "2026-11-30",
     "citation": {
       "apa": "van Lierde, S. (n.d.). project-templates [Computer software]. https://doi.org/10.5281/zenodo.23701980",
       "downloads": {
@@ -190,7 +190,7 @@
     "version": "0.8.0",
     "doi": "https://doi.org/10.5281/zenodo.23461260",
     "license": "https://spdx.org/licenses/MIT",
-    "fetched_at": "2026-11-23",
+    "fetched_at": "2026-11-30",
     "citation": {
       "apa": "van Lierde, S. (2026). RaMa-Scene Explorer (Version 0.8.0) [Computer software]. https://doi.org/10.5281/zenodo.23461260",
       "downloads": {
@@ -210,13 +210,13 @@
         "familyName": "van Lierde"
       }
     ],
-    "datePublished": "2026-11-15",
-    "version": "0.6.0",
+    "datePublished": "2026-11-30",
+    "version": "0.7.0",
     "doi": "https://doi.org/10.5281/zenodo.23460694",
     "license": "https://spdx.org/licenses/MIT",
-    "fetched_at": "2026-11-23",
+    "fetched_at": "2026-11-30",
     "citation": {
-      "apa": "van Lierde, S. (2026). sourceledger (Version 0.6.0) [Computer software]. https://doi.org/10.5281/zenodo.23460694",
+      "apa": "van Lierde, S. (2026). sourceledger (Version 0.7.0) [Computer software]. https://doi.org/10.5281/zenodo.23460694",
       "downloads": {
         "apa": "/citations/sourceledger/citation.apa.txt",
         "bibtex": "/citations/sourceledger/citation.bib",

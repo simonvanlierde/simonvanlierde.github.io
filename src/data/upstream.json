@@ -1,6 +1,6 @@
 {
-  "as_of": "2026-11-23",
-  "fetched_at": "2026-11-23",
+  "as_of": "2026-11-30",
+  "fetched_at": "2026-11-30",
   "prs": [
     {
       "repo": "ASSERT-KTH/awesome-open-science-software",
@@ -35,6 +35,12 @@
     {
       "repo": "brightway-lca/brightway2-calc",
       "number": 186,
+      "base": "main",
+      "default_branch": "main"
+    },
+    {
+      "repo": "brightway-lca/brightway2-calc",
+      "number": 197,
       "base": "main",
       "default_branch": "main"
     },
@@ -267,8 +273,20 @@
       "default_branch": "dev"
     },
     {
+      "repo": "open-wanderer/wanderer",
+      "number": 1469,
+      "base": "dev",
+      "default_branch": "dev"
+    },
+    {
       "repo": "perma-id/w3id.org",
       "number": 7130,
+      "base": "master",
+      "default_branch": "master"
+    },
+    {
+      "repo": "perma-id/w3id.org",
+      "number": 7306,
       "base": "master",
       "default_branch": "master"
     },
