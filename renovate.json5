@@ -24,10 +24,17 @@
   platformAutomerge: false,
 
   // Off by default: without it the PEP 723 header of scripts/metadata.py is never bumped.
-  // Renovate edits the header only, so scripts/metadata.py.lock needs a separate refresh.
+  // The pep723 manager edits the header only, so CI's `uv lock --script --check` fails until
+  // `uv lock --script scripts/metadata.py` is run on the branch (packageRules below).
   pep723: { managerFilePatterns: ["/^scripts\\/metadata\\.py$/"] },
 
   packageRules: [
+    // Its own PR, never automerged: the lock refresh above is a manual step.
+    {
+      matchManagers: ["pep723"],
+      groupName: "metadata script",
+      automerge: false,
+    },
     // Majors stay manual.
     {
       matchUpdateTypes: ["minor", "patch", "pin", "digest"],

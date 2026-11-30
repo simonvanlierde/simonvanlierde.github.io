@@ -56,6 +56,7 @@ jobs:
 
       - name: Check Python integration
         run: |
+          uv lock --script scripts/metadata.py --check
           uvx --from ruff==0.17.3 ruff check scripts/metadata.py
           uvx --from ruff==0.17.3 ruff format --check scripts/metadata.py
           uvx --from ty==0.0.95 ty check --python "$(uv python find --script scripts/metadata.py)" scripts/metadata.py
