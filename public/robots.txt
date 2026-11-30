@@ -4,3 +4,8 @@ Disallow: /ramascene-explorer/data/
 
 Sitemap: https://simonvanlierde.com/sitemap.xml
 Sitemap: https://simonvanlierde.com/brightway-benchmarks/sitemap.xml
+Sitemap: https://simonvanlierde.com/citesync/docs/sitemap.xml
+Sitemap: https://simonvanlierde.com/codemeta-drift/docs/sitemap.xml
+Sitemap: https://simonvanlierde.com/jsonvet/sitemap-index.xml
+Sitemap: https://simonvanlierde.com/project-templates/sitemap.xml
+Sitemap: https://simonvanlierde.com/sourceledger/sitemap.xml
