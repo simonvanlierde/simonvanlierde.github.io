@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+# The explorer page renders from results.json; the rest of data/ is heavy and rate-limited.
+Allow: /ramascene-explorer/data/results.json
 Disallow: /ramascene-explorer/data/
 
 Sitemap: https://simonvanlierde.com/sitemap.xml
