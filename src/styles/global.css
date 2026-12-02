@@ -68,8 +68,7 @@ body {
     break-after: avoid;
   }
 
-  .cv-highlights li,
-  .bom-row {
+  .cv-highlights li {
     break-inside: avoid;
   }
 }
@@ -195,7 +194,6 @@ time {
 .sheet-nav__mark:focus-visible,
 .sheet-nav__link:focus-visible,
 .link-list a:focus-visible,
-.bom-row__links a:focus-visible,
 .title-block__value a:focus-visible {
   outline-offset: -2px;
 }
@@ -411,33 +409,8 @@ main > section.container > h2 {
 }
 
 /* ---------------------------------------------------------------------------
-   Selected work (the parts list)
-   Circled numerals (balloons) belong to Fig. 1 only.
+   Project archive rows, and the CV's datum mark
    --------------------------------------------------------------------------- */
-
-.bom {
-  margin-top: var(--space-l);
-}
-
-.bom-row {
-  display: grid;
-  gap: var(--space-2xs) var(--space-l);
-  padding-block: var(--space-m);
-  border-top: var(--border-width) solid var(--border);
-}
-
-.bom-row:last-child {
-  border-bottom: var(--border-width) solid var(--border);
-}
-
-.bom-row__pos {
-  font-family: var(--font-draft);
-  font-size: var(--step--1);
-  color: var(--text-muted);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding-top: 0.45em;
-}
 
 /* Datum mark: a boxed letter, square to set it apart from the round balloons. */
 .datum {
@@ -454,97 +427,9 @@ main > section.container > h2 {
   background: var(--bg);
 }
 
-.bom-row__body > * + * {
-  margin-top: var(--space-s);
-}
-
-.bom-row__title {
-  font-family: var(--font-draft);
-  font-size: var(--step-1);
-  letter-spacing: 0.02em;
-  overflow-wrap: anywhere;
-}
-
-/* Only the name links, so the row's prose stays selectable. Underlined at
-   rest so it reads as a link before hover. */
-.bom-row__title a {
-  display: inline-block;
-  color: var(--text);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
-  padding: 0.7rem 0.3rem;
-  margin: -0.7rem -0.3rem;
-  transition: color var(--dur-fast) ease;
-}
-
-@media (hover: hover) {
-  .bom-row__title a:hover {
-    color: var(--accent);
-  }
-}
-
 .bom-row__desc {
   max-width: var(--measure);
   color: var(--text-muted);
-}
-
-.bom-row__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs) var(--space-m);
-  font-size: var(--step--1);
-  width: fit-content;
-}
-
-.bom-row__links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding-block: 0.65rem;
-  margin-block: -0.3rem;
-}
-
-/* A featured row's close-up of its demo. A surface mount inside a hairline
-   keeps a near-white close-up apart from the paper, and steps the dark ground
-   up to a light one. */
-.bom-row__shot {
-  display: block;
-  max-width: 15rem;
-}
-
-.bom-row__shot img {
-  width: 100%;
-  height: auto;
-  padding: var(--space-2xs);
-  background: var(--surface);
-  border: var(--border-width) solid var(--border);
-  transition: border-color var(--dur-fast) ease;
-}
-
-/* State answers with a line, like the rest of the sheet: the frame goes from
-   hairline to frame line on hover, and when the "Live demo" link, the same
-   target, is hovered or has keyboard focus. */
-@media (hover: hover) {
-  .bom-row__shot:hover img,
-  .bom-row--feature:has(.bom-row__demo:hover) .bom-row__shot img {
-    border-color: var(--border-strong);
-  }
-}
-
-.bom-row--feature:has(.bom-row__demo:focus-visible) .bom-row__shot img {
-  border-color: var(--border-strong);
-}
-
-/* Light demo screenshots are dimmed only on the night ground. */
-@media screen {
-  :root[data-theme="dark"] .bom-row__shot img {
-    filter: brightness(0.88);
-  }
-}
-@media screen and (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .bom-row__shot img {
-    filter: brightness(0.88);
-  }
 }
 
 /* "Uses" / "Used by": in-page cross-references on one line. Plain underlined
@@ -556,12 +441,6 @@ main > section.container > h2 {
   font-family: var(--font-draft);
   font-size: var(--step--1);
   letter-spacing: 0.04em;
-}
-
-.ref-list__group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-xs);
 }
 
 .ref-list__label {
@@ -577,13 +456,6 @@ main > section.container > h2 {
   min-height: 24px;
 }
 
-.tag-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2xs) var(--space-xs);
-  list-style: none;
-}
-
 .tag {
   font-size: var(--step--1);
   color: var(--text-muted);
@@ -592,83 +464,6 @@ main > section.container > h2 {
   border: var(--border-width) solid var(--border);
   padding: 0.1em 0.55em;
   letter-spacing: 0.04em;
-}
-
-@media (min-width: 40rem) {
-  .bom-row {
-    grid-template-columns: 11rem minmax(0, 1fr);
-  }
-}
-
-.bom-row__spec {
-  display: grid;
-  gap: var(--space-s);
-  justify-items: start;
-}
-
-/* Featured and plain rows use the same rail and metadata position. */
-@media (min-width: 60rem) {
-  .bom-row {
-    grid-template-columns: 15rem minmax(0, 1fr);
-  }
-  .bom-row--part .bom-row__body,
-  .bom-row--feature .bom-row__body {
-    display: contents;
-  }
-  .bom-row--part .bom-row__body > *,
-  .bom-row--feature .bom-row__body > * {
-    grid-column: 2;
-  }
-  .bom-row--feature .bom-row__shot {
-    grid-column: 1;
-    grid-row: 2 / 7;
-    margin-top: 0;
-  }
-  .bom-row__pos {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .bom-row__title {
-    grid-row: 1;
-  }
-  .r9lab-row {
-    grid-template-rows: repeat(4, auto) 1fr;
-    row-gap: 0;
-  }
-  .r9lab-row .bom-row__body {
-    display: contents;
-  }
-  .r9lab-row__title,
-  .r9lab-row__intro,
-  .r9lab-row .bom-row__links,
-  .r9lab__chart {
-    grid-column: 2;
-  }
-  .r9lab-row__intro {
-    grid-row: 2;
-  }
-  .r9lab-row .bom-row__links {
-    grid-row: 3;
-  }
-  .r9lab__chart {
-    grid-row: 4;
-  }
-  .r9lab-row__aside {
-    grid-column: 1;
-    grid-row: 2 / -1;
-    align-self: start;
-    margin-top: var(--space-s);
-  }
-  .r9lab-row .ref-list__label {
-    flex-basis: 100%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bom-row__title a,
-  .bom-row__shot img {
-    transition: none;
-  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -748,10 +543,6 @@ main > section.container > h2 {
 
 .cv-highlights li + li {
   margin-top: var(--space-2xs);
-}
-
-.cv-entry__body.tag-list {
-  align-content: start;
 }
 
 .site-header {
