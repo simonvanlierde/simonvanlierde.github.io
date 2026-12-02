@@ -1,4 +1,8 @@
 ---
+import CspScript from "../components/CspScript.astro";
+import hashRedirect from "../scripts/hashRedirect.js?raw";
+import themeInit from "../scripts/themeInit.js?raw";
+import themeToggle from "../scripts/themeToggle.js?raw";
 import "../styles/global.css";
 import "../styles/transition.css";
 import ts from "typescript";
@@ -29,7 +33,10 @@ const ogImage = new URL(`og.png?v=${import.meta.env.OG_VERSION}`, Astro.site);
 const ogImageAlt =
   "Simon van Lierde, research software engineer for industrial ecology, with his portrait beside an exploded drawing of a software system.";
 // pagereveal fires at the first render, which can come before a deferred module runs: the listener must be a classic
-// script in the head. The function scope keeps its names out of the global scope the other inline scripts share.
+// script ahead of <main>. The function scope keeps its names out of the global scope the other inline scripts share.
+const speculationRules = JSON.stringify({
+  prerender: [{ where: { href_matches: "/projects/*" }, eagerness: "moderate" }],
+});
 const viewTransitionJs = `(() => {${ts.transpileModule(viewTransitionTs, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText}})();`;
 ---
 
@@ -40,15 +47,6 @@ const viewTransitionJs = `(() => {${ts.transpileModule(viewTransitionTs, { compi
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {hasCanonical && <link rel="canonical" href={canonical} />}
 
-    <script is:inline>
-      // Published #project-<id> and #relab links on / and /archive/ now live on project pages.
-      addEventListener("DOMContentLoaded", () => {
-        const hash = location.hash.slice(1);
-        if (!/^(project-.+|relab)$/.test(hash) || document.getElementById(hash)) return;
-        if (location.pathname === "/" || location.pathname === "/archive/")
-          location.replace(`/projects/${hash === "relab" ? "r9lab" : hash.slice(8)}/`);
-      });
-    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
@@ -64,21 +62,6 @@ const viewTransitionJs = `(() => {${ts.transpileModule(viewTransitionTs, { compi
 
     {/* The transition's names go on elements inside <main>: hold the first render until it is parsed. */}
     <link rel="expect" href="#main" blocking="render" />
-    <script is:inline set:html={viewTransitionJs} />
-
-    <script is:inline type="speculationrules">
-      {"prerender":[{"where":{"href_matches":"/projects/*"},"eagerness":"moderate"}]}
-    </script>
-
-    {/* Apply the saved theme before paint to avoid a flash. */}
-    <script is:inline>
-      // Blocked storage leaves the system theme in control.
-      try {
-        const t = localStorage.getItem("theme");
-        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
-      } catch {}
-    </script>
-
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -103,53 +86,14 @@ const viewTransitionJs = `(() => {${ts.transpileModule(viewTransitionTs, { compi
     }
   </head>
   <body>
+    {/* Astro writes the CSP meta at the end of <head>, so hashed scripts start here. The render-blocking link holds
+        the first render until #main, so these still run before paint and before pagereveal. */}
+    <CspScript code={viewTransitionJs} />
+    <CspScript code={themeInit} />
+    <CspScript code={hashRedirect} />
+    <CspScript type="speculationrules" code={speculationRules} />
     <a class="skip-link" href="#main">Skip to content</a>
     <slot />
-    <script is:inline>
-      const btn = document.querySelector(".theme-toggle");
-      const metas = document.querySelectorAll('meta[name="theme-color"]');
-      const systemTheme = matchMedia("(prefers-color-scheme: dark)");
-
-      // Blocked storage stops the toggle remembering the theme, not applying it.
-      const remember = (v) => {
-        try {
-          localStorage.setItem("theme", v);
-        } catch {}
-      };
-
-      const isDark = () => {
-        const saved = document.documentElement.dataset.theme;
-        return saved ? saved === "dark" : systemTheme.matches;
-      };
-
-      // Computed styles serialise --bg as oklch(), which theme-color parsers
-      // may not accept. A 1px canvas converts it to plain sRGB.
-      const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-      const toRgb = (color) => {
-        if (!ctx) return color;
-        ctx.fillStyle = color;
-        ctx.fillRect(0, 0, 1, 1);
-        const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
-        return `rgb(${r}, ${g}, ${b})`;
-      };
-
-      // btn is optional: some pages have no toggle.
-      const sync = () => {
-        const dark = isDark();
-        const color = toRgb(getComputedStyle(document.body).backgroundColor);
-        metas.forEach((meta) => { meta.content = color; });
-        btn?.setAttribute("aria-pressed", String(dark));
-      };
-
-      btn?.addEventListener("click", () => {
-        const next = isDark() ? "light" : "dark";
-        document.documentElement.dataset.theme = next;
-        remember(next);
-        sync();
-      });
-
-      sync();
-      systemTheme.addEventListener("change", sync);
-    </script>
+    <CspScript code={themeToggle} />
   </body>
 </html>

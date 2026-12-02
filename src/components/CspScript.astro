@@ -1,0 +1,14 @@
+---
+// biome-ignore lint/correctness/noNodejsModules: Astro frontmatter runs at build time.
+import { createHash } from "node:crypto";
+
+interface Props {
+  code: string;
+  /** A non-JavaScript inline script, such as speculation rules. */
+  type?: string;
+}
+
+const { code, type } = Astro.props;
+Astro.csp?.insertScriptHash(`sha256-${createHash("sha256").update(code).digest("base64")}`);
+---
+<script is:inline type={type} set:html={code}></script>

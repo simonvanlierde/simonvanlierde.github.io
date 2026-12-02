@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import CspScript from "../components/CspScript.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SystemMap from "../components/SystemMap.astro";
 import { cv, intro, positioning } from "../data/cv.ts";
@@ -13,14 +14,12 @@ const projects = (await getCollection("projects")).sort((a, b) => a.data.order -
 const model = buildModel(systemInput(projects));
 const geo = layout(model);
 const geoC = layout(model, COMPACT);
+const darkFirst = `document.documentElement.classList.add("js");\nif (!document.documentElement.dataset.theme) document.documentElement.dataset.theme = "dark";\n`;
 ---
 
 <Base title={`${cv.basics.name} | Research software engineer for industrial ecology`} description={intro} preload={["/fonts/hanken-grotesk-var-latin.woff2"]} jsonLd={homeJsonLd(projects.filter((p) => p.data.featured))}>
   {/* The figure is dark until a reader picks paper; the stored choice wins. Both run before first paint. */}
-  <script is:inline>
-    document.documentElement.classList.add("js");
-    if (!document.documentElement.dataset.theme) document.documentElement.dataset.theme = "dark";
-  </script>
+  <CspScript code={darkFirst} />
   <SystemMap model={model} geo={geo} geoC={geoC} sentence={positioning} />
   <SiteFooter />
 </Base>
