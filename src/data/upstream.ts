@@ -10,7 +10,6 @@ export const leftOut = [
   "ASSERT-KTH/awesome-open-science-software#28",
   "helenahartmann/awesome-PhD#51",
   "open-wanderer/wanderer",
-  "mlco2/codecarbon#1492",
   "pogopaule/awesome-sustainability-jobs#21",
   "perma-id/w3id.org#7130",
   "perma-id/w3id.org#7306",
@@ -119,6 +118,12 @@ export const upstream: UpstreamProject[] = [
     prs: [583],
   },
   {
+    name: "CodeCarbon",
+    repo: "mlco2/codecarbon",
+    what: "added the Intel Core i9-14900F, K, KF and KS to the CPU power table",
+    prs: [1492],
+  },
+  {
     name: "CodeMeta",
     repo: "codemeta/codemeta",
     what: "fixed the GitHub crosswalk, which mapped a project's name to its owner/repo path",
@@ -215,10 +220,13 @@ export const upstreamShowcase = [
 /** Every merged PR in `upstream`; the CV's "(N pull requests in all)" shows this. */
 export const mergedPrCount = upstream.reduce((sum, project) => sum + project.prs.length, 0);
 
-/** The CV export is hand-written elsewhere, so its PR count is replaced by the data's at build time. */
+// The export writes "(50 merged pull requests in all, counted 19 November 2026)"; older ones "(41 pull requests in all)".
+const prCountPhrase = /\(\d+ (?:merged )?pull requests in all(?:, counted [^)]*)?\)/;
+
+/** The CV export is written elsewhere, so its PR count is replaced by the data's at build time. */
 export function stampPrCount(text: string, count = mergedPrCount) {
-  if (!/\(\d+ pull requests in all\)/.test(text)) throw new Error("the CV has no '(N pull requests in all)' to update");
-  return text.replace(/\(\d+ pull requests in all\)/, `(${count} pull requests in all)`);
+  if (!prCountPhrase.test(text)) throw new Error("the CV has no '(N merged pull requests in all)' to update");
+  return text.replace(prCountPhrase, `(${count} merged pull requests in all)`);
 }
 
 /** `what` as printed, without the bracket that marks the strongest result. */

@@ -137,6 +137,8 @@ test("staleEntries lists card entries fetched more than 21 days ago, never a man
 
 test("the CV's pull request count is the sum of every upstream entry's PRs", () => {
   assert.equal(mergedPrCount, upstream.flatMap((project) => project.prs).length);
-  assert.equal(stampPrCount("a (3 pull requests in all)."), `a (${mergedPrCount} pull requests in all).`);
-  assert.throws(() => stampPrCount("no count"), /no '\(N pull requests in all\)'/);
+  const stamped = `a (${mergedPrCount} merged pull requests in all).`;
+  assert.equal(stampPrCount("a (3 pull requests in all)."), stamped);
+  assert.equal(stampPrCount("a (50 merged pull requests in all, counted 19 November 2026)."), stamped);
+  assert.throws(() => stampPrCount("no count"), /no '\(N merged pull requests in all\)'/);
 });
