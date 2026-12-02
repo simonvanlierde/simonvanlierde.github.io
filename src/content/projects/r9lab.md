@@ -42,31 +42,31 @@ builds_on:
 story_figures:
   lca_datasets:
     value: "130,000"
-    source: https://docs.r9lab.io/project/
+    source: https://github.com/CMLPlatform/r9lab/blob/7ca3164af2613730a16fbace9b4b90690f88d0fb/docs/src/content/docs/project/index.md#L17
     as_of: "2026-11-18"
   repair_records:
     value: "400,000"
-    source: https://docs.r9lab.io/project/
+    source: https://github.com/CMLPlatform/r9lab/blob/7ca3164af2613730a16fbace9b4b90690f88d0fb/docs/src/content/docs/project/index.md#L25
     as_of: "2026-11-18"
   products:
     value: "78"
-    source: https://docs.r9lab.io/project/#what-has-been-demonstrated
+    source: https://github.com/CMLPlatform/r9lab/blob/7ca3164af2613730a16fbace9b4b90690f88d0fb/docs/src/content/docs/project/index.md#L38
     as_of: "2026-11-18"
   lab_products:
     value: "46"
-    source: https://docs.r9lab.io/project/#what-has-been-demonstrated
+    source: https://github.com/CMLPlatform/r9lab/blob/7ca3164af2613730a16fbace9b4b90690f88d0fb/docs/src/content/docs/project/index.md#L38
     as_of: "2026-11-18"
   workshop_products:
     value: "32"
-    source: https://docs.r9lab.io/project/#what-has-been-demonstrated
+    source: https://github.com/CMLPlatform/r9lab/blob/7ca3164af2613730a16fbace9b4b90690f88d0fb/docs/src/content/docs/project/index.md#L39
     as_of: "2026-11-18"
   components:
     value: "1,331"
-    source: https://docs.r9lab.io/project/#what-has-been-demonstrated
+    source: https://github.com/CMLPlatform/r9lab/blob/7ca3164af2613730a16fbace9b4b90690f88d0fb/docs/src/content/docs/project/index.md#L40
     as_of: "2026-11-18"
   images:
     value: "3,610"
-    source: https://docs.r9lab.io/project/#what-has-been-demonstrated
+    source: https://github.com/CMLPlatform/r9lab/blob/7ca3164af2613730a16fbace9b4b90690f88d0fb/docs/src/content/docs/project/index.md#L40
     as_of: "2026-11-18"
 ---
 

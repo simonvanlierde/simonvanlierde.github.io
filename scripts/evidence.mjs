@@ -156,7 +156,7 @@ export function figuresOf(markdown) {
 }
 
 // A pull request, issue, release tag or commit cannot change, so a figure read from one never goes stale.
-const pinnedSource = /\/(pull|issues|commit|releases\/tag)\/|\/(blob|tree)\/[0-9a-f]{40}\//;
+export const pinnedSource = /\/(pull|issues|commit|releases\/tag)\/|\/(blob|tree)\/[0-9a-f]{40}\//;
 
 /**
  * The drift issue's section for typed figures: each one whose source page can change and whose `as_of` is more than

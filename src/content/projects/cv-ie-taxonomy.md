@@ -34,10 +34,19 @@ stack:
   - Transformers.js
   - ONNX Runtime
   - Tesseract.js
+story_figures:
+  cells:
+    value: "twelve"
+    source: https://github.com/simonvanlierde/cv-ie-taxonomy/blob/23923a87a9de534e09ce7183cd123f93f78dc646/src/data/taxonomy.json#L56
+    as_of: "2026-11-26"
+  reuse:
+    value: "90.8%"
+    source: https://github.com/simonvanlierde/cv-ie-taxonomy/blob/23923a87a9de534e09ce7183cd123f93f78dc646/src/data/taxonomy.json#L64
+    as_of: "2026-11-26"
 ---
 
 My review paper asks how far computer vision has come in reading discarded products: what a thing is, what is in it, what it is made of. This page shows the answer on a desk fan.
 
-As you scroll, the fan comes apart, from product to component to material. Each label opens one of the twelve cells of the paper's taxonomy. In one cell, reading the model number off a washing-machine label works on 95.7% of photos at a repair shop, 90.8% at reuse and 39.7% at the recycler (Sterkens et al., 2023).
+As you scroll, the fan comes apart, from product to component to material. Each label opens one of the {cells} cells of the paper's taxonomy. In one cell, reading the model number off a washing-machine label works on {reuse} of photos at reuse, between the repair shop and the recycler (Sterkens et al., 2023).
 
 The read-outs on the fan itself are mock values. The paper is in preparation.

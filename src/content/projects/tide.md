@@ -61,10 +61,31 @@ stack:
   - React
   - Vite
   - Lingui
+story_figures:
+  window:
+    value: "six"
+    source: https://github.com/simonvanlierde/tide/blob/aac36d6c867caad4e33fd771e0897166068ffc49/docs/backtest.md#L6
+    as_of: "2026-11-12"
+  cycles_logged:
+    value: "3,324"
+    source: https://github.com/simonvanlierde/tide/blob/aac36d6c867caad4e33fd771e0897166068ffc49/docs/backtest.md#L14
+    as_of: "2026-11-12"
+  last_full:
+    value: "2.58"
+    source: https://github.com/simonvanlierde/tide/blob/aac36d6c867caad4e33fd771e0897166068ffc49/docs/backtest.md#L66
+    as_of: "2026-11-12"
+  last_all:
+    value: "3.69"
+    source: https://github.com/simonvanlierde/tide/blob/aac36d6c867caad4e33fd771e0897166068ffc49/docs/backtest.md#L64
+    as_of: "2026-11-12"
+  holdout_gain:
+    value: "0.13"
+    source: https://github.com/simonvanlierde/tide/blob/aac36d6c867caad4e33fd771e0897166068ffc49/docs/backtest.md#L110
+    as_of: "2026-11-12"
 ---
 
-Tide is a period tracker that keeps every entry on the device. It predicts the next period from the median length of your last six cycles.
+Tide is a period tracker that keeps every entry on the device. It predicts the next period from the median length of your last {window} cycles.
 
-I tested that on a public dataset of 581 women and 3,324 cycles. Once it has six cycles to learn from, it is off by 2.00 days on average. Assuming 28 days is off by 2.61, and repeating the last cycle by 2.58. Over all predictions, including the early ones with little history, the three are off by 3.37, 3.84 and 3.69 days. A rule with a 28-day reference added gained 0.13 days, so I kept the median.
+I tested that on a public dataset of {cycles_logged} cycles. With {window} or more earlier cycles to learn from, repeating the last cycle is off by {last_full} days on average, between Tide and the fixed cycle. Over all predictions, including the early ones with little history, repeating the last cycle is off by {last_all} days, again between Tide and the fixed cycle. A rule with the fixed cycle added as a reference gained {holdout_gain} days, so I kept the median.
 
 The fertile window is untested.
