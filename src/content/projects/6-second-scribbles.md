@@ -45,8 +45,29 @@ stack:
   - Lingui
   - Vite
   - Tailwind CSS
+story_figures:
+  old_rooms:
+    value: "60"
+    source: https://github.com/simonvanlierde/6-second-scribbles/blob/2829139e8f34ce0808efefe66a476d9f36dc90b3/docs/capacity.md#L41
+    as_of: "2026-11-11"
+  tail:
+    value: "twenty"
+    source: https://github.com/simonvanlierde/6-second-scribbles/blob/2829139e8f34ce0808efefe66a476d9f36dc90b3/docs/capacity.md#L12
+    as_of: "2026-11-11"
+  old_p95:
+    value: "674"
+    source: https://github.com/simonvanlierde/6-second-scribbles/blob/2829139e8f34ce0808efefe66a476d9f36dc90b3/docs/capacity.md#L41
+    as_of: "2026-11-11"
+  send_ms:
+    value: "50"
+    source: https://github.com/simonvanlierde/6-second-scribbles/blob/2829139e8f34ce0808efefe66a476d9f36dc90b3/docs/capacity.md#L43
+    as_of: "2026-11-11"
+  before_rooms:
+    value: "80"
+    source: https://github.com/simonvanlierde/6-second-scribbles/blob/2829139e8f34ce0808efefe66a476d9f36dc90b3/docs/capacity.md#L43
+    as_of: "2026-11-11"
 ---
 
 This is a drawing game for a group, inspired by Six Second Scribbles by Hazel Reynolds and a solo web version by Oliver Culley de Lange.
 
-Sending the pen strokes took the most work. At first the browser sent a message for every frame, and with 60 rooms playing, the slowest one in twenty took 674 ms or more to arrive. I changed it to send every 50 ms, bundle the strokes per room and pack the points as plain integers. In short tests, the point where it starts to struggle moved from about 80 rooms to about 200.
+Sending the pen strokes took the most work. At first the browser sent a message for every frame, and with {old_rooms} rooms playing, the slowest one in {tail} took {old_p95} ms or more to arrive. I changed it to send every {send_ms} ms, bundle the strokes per room and pack the points as plain integers. In short tests, the point where it starts to struggle moved up from about {before_rooms} rooms.

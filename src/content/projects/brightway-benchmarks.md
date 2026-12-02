@@ -62,10 +62,27 @@ contributed_to:
   - id: oie-mines-paristech/lca_algebraic
     pr: 109
     proof: "https://github.com/oie-mines-paristech/lca_algebraic/pull/109"
+story_figures:
+  superlu_slowdown:
+    value: "25"
+    source: https://github.com/simonvanlierde/brightway-benchmarks/blob/6126e66d1333ae243a3aac6fc18f3653e2efa54d/docs/findings.md#L142
+    as_of: "2026-11-28"
+  superlu_seconds:
+    value: "4.98"
+    source: https://github.com/simonvanlierde/brightway-benchmarks/blob/6126e66d1333ae243a3aac6fc18f3653e2efa54d/docs/findings.md#L27
+    as_of: "2026-11-28"
+  umfpack_seconds:
+    value: "1.03"
+    source: https://github.com/simonvanlierde/brightway-benchmarks/blob/6126e66d1333ae243a3aac6fc18f3653e2efa54d/docs/findings.md#L30
+    as_of: "2026-11-28"
+  synthetic_ratio:
+    value: "one and a half"
+    source: https://github.com/simonvanlierde/brightway-benchmarks/blob/6126e66d1333ae243a3aac6fc18f3653e2efa54d/docs/findings.md#L9
+    as_of: "2026-11-28"
 ---
 
 How fast is Brightway, and does it still give the right answer? Brightway is an open-source library for life-cycle assessment, and I built a suite that times each release and checks every score against an independent calculation.
 
-The suite showed that version 3.0.0 of Brightway's calculation library had made one kind of repeated calculation about 12 times slower with the UMFPACK solver and about 25 times slower with SuperLU. I reported it. The issue was closed the same day, and Chris Mutel's fix is in 3.1.0.
+The suite showed that version 3.0.0 of Brightway's calculation library had made one kind of repeated calculation slower with the UMFPACK solver and about {superlu_slowdown} times slower with SuperLU. I reported it. The issue was closed the same day, and Chris Mutel's fix is in 3.1.0.
 
-The choice of solver matters too. On a made-up database the size of ecoinvent, one score takes 4.98 seconds with SuperLU and 1.03 with UMFPACK on OpenBLAS. That database takes about one and a half times as long to solve as the real ecoinvent.
+The choice of solver matters too. On a made-up database the size of ecoinvent, one score takes {superlu_seconds} seconds with SuperLU and {umfpack_seconds} with UMFPACK on OpenBLAS. That database takes about {synthetic_ratio} times as long to solve as the real ecoinvent.
