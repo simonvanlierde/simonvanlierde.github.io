@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 import { parse } from "yaml";
 
 // Read the export instead of restating it (see tests/cv.spec.ts).
@@ -317,35 +317,115 @@ const names = [
   "SHA-256",
   "R9lab",
   "version 2.0",
+  "version 3.0.0",
   "bw2calc 3.0.0",
   // A Dutch tax category, not a figure.
   "Box 3",
   "3.1.0",
+  "Version 0.2.0",
+  "Apple M1",
+  "Six Second Scribbles",
+  "Sterkens et al., 2023",
   // The sentence lists the three itself.
   "written three times: in bash, Python and Rust",
   "All three",
+  "do those three",
 ];
 
 // Number words count as numbers too. "one" is left out on purpose: every use is idiom.
-const NUMBER_WORD = "(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|hundreds?|thousands?|million)";
+const NUMBER_WORD =
+  "(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|dozen|hundreds?|thousands?|million)";
+const NUMBER = new RegExp(`\\d[\\d,.]*%?|\\b${NUMBER_WORD}\\b|\\bone and a half\\b`, "gi");
 
-test("a project page gives each sourced figure once: the story repeats none from above it", async ({ page }) => {
-  for (const id of ["jsonvet", "r9lab"]) {
+// Projects whose Markdown body (the story) is written.
+const storyIds = projectIds.filter(
+  (id) => readFileSync(`src/content/projects/${id}.md`, "utf8").split(/^---$/m).slice(2).join("---").trim() !== "",
+);
+
+// A region's text without dates, quoted code and the names above.
+const plainText = (locator: Locator) =>
+  locator
+    .evaluateAll((els) =>
+      els.map((el) => {
+        const copy = el.cloneNode(true) as Element;
+        for (const n of copy.querySelectorAll("time[datetime], code")) n.remove();
+        return copy.textContent ?? "";
+      }),
+    )
+    .then((texts) => names.reduce((text, name) => text.replaceAll(name, ""), texts.join("\n")));
+
+const WORD_VALUES: Record<string, number> = {
+  ...{ two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 },
+  ...{ eleven: 11, twelve: 12, twenty: 20, dozen: 12, "one and a half": 1.5 },
+};
+
+/** A number as written, with its value and its decimals, so 2.61 counts as a repeat of 2.6. */
+function numberOf(match: string) {
+  // A number that ends a sentence or a list item keeps its full stop or comma in the match.
+  const text = match.replace(/[.,]$/, "");
+  const word = WORD_VALUES[text.toLowerCase()];
+  if (word !== undefined) return { text, value: word, decimals: 0 };
+  const digits = text.replace(/[,%]/g, "");
+  return { text, value: Number(digits), decimals: digits.split(".")[1]?.length ?? 0 };
+}
+
+// Story numbers that equal a number above but state another fact.
+const distinctFacts: Record<string, string[]> = {
+  // The median's window, beside the description's "six or more earlier cycles"; the last-cycle
+  // rule's error, which rounds to the fixed cycle's 2.6.
+  tide: ["six", "2.58"],
+  // The smallest speed-up on the other cases, beside the description's six dialects.
+  jsonvet: ["6"],
+};
+
+test("a project page gives each number once: the story repeats none from its description or totals", async ({
+  page,
+}) => {
+  const repeats: Record<string, string[]> = {};
+  for (const id of storyIds) {
     await page.goto(`/projects/${id}/`);
     const story = page.locator(".story-body");
-    await expect(story.locator("[data-source]").first()).toBeAttached();
-    const inStory = await story.locator("[data-source]").allTextContents();
-    const above = await page
-      .locator(`[data-project-story="${id}"] [data-source]`)
-      .evaluateAll((els) => els.filter((el) => !el.closest(".story-body")).map((el) => el.textContent?.trim()));
-    expect(above.length).toBeGreaterThan(0);
-    expect(inStory.map((t) => t.trim()).filter((t) => above.includes(t))).toEqual([]);
+    await expect(story).toBeVisible();
+    const region = page.locator(`[data-project-story="${id}"]`);
+    // The description, and any figure outside the story such as R9lab's totals.
+    const aboveText = [
+      await plainText(region.locator(".story-description")),
+      ...(await region
+        .locator("[data-source]")
+        .evaluateAll((els) => els.filter((el) => !el.closest(".story-body")).map((el) => el.textContent ?? ""))),
+    ].join("\n");
+    const above = (aboveText.match(NUMBER) ?? []).map(numberOf);
+    repeats[id] = ((await plainText(story)).match(NUMBER) ?? [])
+      .map(numberOf)
+      .filter((n) => !distinctFacts[id]?.includes(n.text))
+      .filter((n) => above.some((a) => Number(n.value.toFixed(a.decimals)) === a.value))
+      .map((n) => n.text);
   }
+  expect(Object.fromEntries(Object.entries(repeats).filter(([, found]) => found.length))).toEqual({});
 });
+
+// Stories written before sourcing was asked for. Remove an id once its numbers have story_figures.
+const unsourcedStories = [
+  "ai4ie",
+  "citesync",
+  "cml-gallery",
+  "duinlab-today",
+  "io-notebook",
+  "monitoring",
+  "msc-thesis-ie",
+  "project-templates",
+  "ramascene-explorer",
+  "sourceledger",
+  "vuurtoren",
+];
 
 const numberRegions: Record<string, string[]> = {
   "/projects/jsonvet/": [".story-description", ".story-body"],
-  "/projects/r9lab/": [".story-body"],
+  ...Object.fromEntries(
+    storyIds
+      .filter((id) => id !== "jsonvet" && !unsourcedStories.includes(id))
+      .map((id) => [`/projects/${id}/`, [".story-body"]]),
+  ),
   "/archive/": [".bom-row__desc"],
 };
 
@@ -359,7 +439,7 @@ for (const [route, selectors] of Object.entries(numberRegions)) {
     await expect(page.locator(".notes__list [data-source]")).toHaveCount(0);
 
     for (const figure of await regions.locator("[data-source]").all()) {
-      await expect(figure).toHaveText(new RegExp(`^\\s*(?:\\d[\\d.,\\s]*%?|${NUMBER_WORD})\\s*$`, "i"));
+      await expect(figure).toHaveText(new RegExp(`^\\s*(?:\\d[\\d.,\\s]*%?|${NUMBER_WORD}|one and a half)\\s*$`, "i"));
       await expect(figure).toHaveAttribute("data-source", /^https:\/\/\S+$/);
       await expect(figure).toHaveAttribute("data-as-of", /^\d{4}-\d{2}-\d{2}$/);
     }
@@ -377,7 +457,7 @@ for (const [route, selectors] of Object.entries(numberRegions)) {
     ).join("\n");
 
     const bare = names.reduce((text, name) => text.replaceAll(name, ""), rest);
-    expect(bare.match(new RegExp(`\\d[\\d,.]*|\\b${NUMBER_WORD}\\b`, "gi")) ?? []).toEqual([]);
+    expect(bare.match(NUMBER) ?? []).toEqual([]);
   });
 }
 
