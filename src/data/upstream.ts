@@ -37,7 +37,7 @@ export const upstream: UpstreamProject[] = [
   {
     name: "Brightway (bw2calc)",
     repo: "brightway-lca/brightway2-calc",
-    what: "fixed normalized and weighted scores that went stale after a new impact assessment, and a cutoff that broke on negative scores; set lower bounds on five dependencies whose oldest releases broke it, kept the job that tests those bounds on Python 3.11, and made UMFPACK's iterative refinement optional, which takes one solve of ecoinvent 3.12 from 10.5 ms to 3.7 ms with the reference BLAS when switched off",
+    what: "fixed normalized and weighted scores that went stale after a new impact assessment, and a cutoff that broke on negative scores; set lower bounds on five dependencies whose oldest releases broke it, set the job that tests those bounds back to Python 3.11 and stopped Renovate bumping it, and made UMFPACK's iterative refinement optional, which takes one solve of ecoinvent 3.12 from 10.5 ms to 3.7 ms with the reference BLAS when switched off",
     prs: [167, 168, 185, 186, 197],
   },
   {
@@ -85,7 +85,7 @@ export const upstream: UpstreamProject[] = [
   {
     name: "Brightway (bw2data)",
     repo: "brightway-lca/brightway2-data",
-    what: "upgraded deepdiff past two security advisories without breaking saved project revisions, brought back the faster Database.write with every sqlite cursor closed (27% faster than before on an ecoinvent-sized database), and set lower bounds on seven dependencies whose oldest releases broke it",
+    what: "upgraded deepdiff past two security advisories without breaking saved project revisions, brought back the faster Database.write with every sqlite cursor closed (27% faster than main on a synthetic database the size of ecoinvent), and set lower bounds on seven dependencies whose oldest releases broke it",
     prs: [295, 308, 309],
   },
   {
@@ -97,13 +97,13 @@ export const upstream: UpstreamProject[] = [
   {
     name: "Brightway (bw_processing)",
     repo: "brightway-lca/bw_processing",
-    what: "made building a datapackage's resource groups linear in the number of groups, and required an fsspec release the package works with",
+    what: "made building a datapackage's resource groups linear in the number of resources, and required an fsspec release the package works with",
     prs: [113, 115],
   },
   {
     name: "Brightway (matrix_utils)",
     repo: "brightway-lca/matrix_utils",
-    what: "stopped checking every group against the whole package, which was quadratic in the number of groups, and fixed a KeyError on a resource with no group; together with the bw_processing change, mapping a matrix with 16,000 groups goes from 45.8 s to 3.0 s",
+    what: "stopped checking every group against the whole package, which was quadratic in the number of groups, and fixed a KeyError on a resource with no group; together with the bw_processing change, building a MappedMatrix from 16,000 one-entry groups goes from 45.8 s to 3.0 s",
     prs: [48],
   },
   {
