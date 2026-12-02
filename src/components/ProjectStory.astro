@@ -65,7 +65,7 @@ const totals = [
     {data.links.length > 0 && <ul class="story-actions">{data.links.map((link) => <li><a href={link.url}>{link.label}</a></li>)}</ul>}
     {Object.entries(data.figures ?? {}).length > 0 && <details class="story-evidence"><summary>Sources and dates</summary><ul>{Object.entries(data.figures ?? {}).map(([label, figure]) => <li><a href={figure.source}>{label}: {figure.value}</a> · <time datetime={figure.as_of}>{figure.as_of}</time></li>)}</ul></details>}
   </>}
-  {Story && <><Heading>Story</Heading><div class="prose story-body"><Story /></div></>}
+  {Story && <><Heading>The longer story</Heading><div class="prose story-body"><Story /></div></>}
   <ProjectMetadata repo={data.repo} />
   {data.tags.length > 0 && <p class="story-technologies">{data.tags.join(" · ")}</p>}
 </div>

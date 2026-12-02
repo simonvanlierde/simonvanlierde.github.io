@@ -108,7 +108,7 @@ test("a project page shows the card's Markdown body as its story, and no story s
     const body = readFileSync(`src/content/projects/${file}`, "utf8").split(/^---$/m).slice(2).join("---").trim();
     await page.goto(`/projects/${file.replace(/\.md$/, "")}/`);
     const main = page.getByRole("main");
-    await expect(main.getByRole("heading", { level: 2, name: "Story", exact: true })).toHaveCount(body ? 1 : 0);
+    await expect(main.getByRole("heading", { level: 2, name: "The longer story", exact: true })).toHaveCount(body ? 1 : 0);
     // The opening words, up to any inline code or quote: backticks drop and quotes curl when rendered.
     const opening = body ? [expect.stringContaining(body.split(/[`'"]/)[0].slice(0, 40))] : [];
     expect(await main.locator(".story-body").allTextContents()).toEqual(opening);
