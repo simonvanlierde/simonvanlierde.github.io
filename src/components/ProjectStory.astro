@@ -22,7 +22,10 @@ const assets = import.meta.glob<{ default: ImageMetadata }>("../assets/cards/*",
 const image = (cardImages as Record<string, { file: string }>)[id];
 const imageSrc = image && assets[`../assets/cards/${image.file}`]?.default;
 // The card's Markdown body is the project's story; only the project page shows it.
-const story = standalone && project.body?.trim() ? storyHtml(project.rendered?.html ?? "", data.story_figures) : null;
+// storyHtml runs on an empty body too, so story_figures without a story fail the build.
+const story = standalone
+  ? storyHtml(project.body?.trim() ? (project.rendered?.html ?? "") : "", data.story_figures) || null
+  : null;
 // Description and story figures, listed together under the story.
 const sources = [...Object.entries(data.figures ?? {}), ...Object.entries(data.story_figures ?? {})];
 const firstTeardown = stats.series.find((row) => row.teardowns > 0)?.label;

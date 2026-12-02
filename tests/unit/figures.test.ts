@@ -41,6 +41,10 @@ test("story placeholders become figure spans, and code braces pass through", () 
     '<p>holds <span data-source="https://example.org/capacity" data-as-of="2026-10-21">200</span> rooms, <code>{a:1}</code></p>',
   );
   assert.equal(storyHtml("<p>no numbers</p>"), "<p>no numbers</p>");
+  const quoted = '<p><code>{rooms}</code> <a title="{rooms}">x</a></p><pre class="x"><span>{rooms}</span></pre>';
+  assert.equal(storyHtml(quoted), quoted);
+  // An empty story still fails on figures it was given.
+  assert.throws(() => storyHtml("", { rooms }), /rooms/);
   assert.throws(() => storyHtml("<p>{room}</p>", { rooms }), /\{room\}/);
   assert.throws(() => storyHtml("<p>200</p>", { rooms }), /rooms/);
   assert.throws(() => storyHtml("<p>{constructor}</p>"), /\{constructor\}/);

@@ -233,19 +233,28 @@ const escapeHtml = (text: string) =>
   text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] ?? c);
 
 /**
- * The story's rendered HTML with each `{key}` placeholder swapped for the span
- * Figure.astro draws. Throws like figureParts on a placeholder with no figure or
- * a figure no placeholder uses. Other braces pass, since stories quote code such
- * as `{a:1,a:2}`.
+ * The story's rendered HTML with each `{key}` placeholder in its text swapped for
+ * the span Figure.astro draws. Tags (and so attributes) and whole `<pre>` and
+ * `<code>` elements are left as they are, so quoted code such as `{a:1,a:2}` or
+ * `{rooms}` stays code. Throws like figureParts on a placeholder with no figure
+ * or a figure no placeholder uses.
  */
 export function storyHtml(html: string, figures: Record<string, Figure> = {}): string {
   const used = new Set<string>();
-  const out = html.replace(/\{(\w+)\}/g, (_, key: string) => {
-    const figure = Object.hasOwn(figures, key) ? figures[key] : undefined;
-    if (!figure) throw new Error(`"{${key}}" has no entry in story_figures`);
-    used.add(key);
-    return `<span data-source="${escapeHtml(figure.source)}" data-as-of="${escapeHtml(figure.as_of)}">${escapeHtml(figure.value)}</span>`;
-  });
+  // Odd parts are the protected segments the capture group keeps.
+  const parts = html.split(/(<pre\b[\s\S]*?<\/pre>|<code\b[\s\S]*?<\/code>|<[^>]*>)/);
+  const out = parts
+    .map((part, i) =>
+      i % 2
+        ? part
+        : part.replace(/\{(\w+)\}/g, (_, key: string) => {
+            const figure = Object.hasOwn(figures, key) ? figures[key] : undefined;
+            if (!figure) throw new Error(`"{${key}}" has no entry in story_figures`);
+            used.add(key);
+            return `<span data-source="${escapeHtml(figure.source)}" data-as-of="${escapeHtml(figure.as_of)}">${escapeHtml(figure.value)}</span>`;
+          }),
+    )
+    .join("");
   const unused = Object.keys(figures).filter((key) => !used.has(key));
   if (unused.length) throw new Error(`story_figures not used in the story: ${unused.join(", ")}`);
   return out;
