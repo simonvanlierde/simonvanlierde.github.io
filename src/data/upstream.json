@@ -1,6 +1,6 @@
 {
-  "as_of": "2026-11-30",
-  "fetched_at": "2026-11-30",
+  "as_of": "2026-12-02",
+  "fetched_at": "2026-12-02",
   "prs": [
     {
       "repo": "ASSERT-KTH/awesome-open-science-software",
@@ -35,6 +35,12 @@
     {
       "repo": "brightway-lca/brightway2-calc",
       "number": 186,
+      "base": "main",
+      "default_branch": "main"
+    },
+    {
+      "repo": "brightway-lca/brightway2-calc",
+      "number": 196,
       "base": "main",
       "default_branch": "main"
     },
@@ -143,6 +149,12 @@
     {
       "repo": "helenahartmann/awesome-PhD",
       "number": 51,
+      "base": "main",
+      "default_branch": "main"
+    },
+    {
+      "repo": "IAMconsortium/pyam",
+      "number": 1016,
       "base": "main",
       "default_branch": "main"
     },
@@ -389,6 +401,12 @@
     {
       "repo": "SALib/SALib",
       "number": 715,
+      "base": "main",
+      "default_branch": "main"
+    },
+    {
+      "repo": "SALib/SALib",
+      "number": 718,
       "base": "main",
       "default_branch": "main"
     },

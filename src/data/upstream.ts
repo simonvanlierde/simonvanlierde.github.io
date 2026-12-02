@@ -36,8 +36,8 @@ export const upstream: UpstreamProject[] = [
   {
     name: "Brightway (bw2calc)",
     repo: "brightway-lca/brightway2-calc",
-    what: "fixed normalized and weighted scores that went stale after a new impact assessment, and a cutoff that broke on negative scores; set lower bounds on five dependencies whose oldest releases broke it, set the job that tests those bounds back to Python 3.11 and stopped Renovate bumping it, and made UMFPACK's iterative refinement optional, which takes one solve of ecoinvent 3.12 from 10.5 ms to 3.7 ms with the reference BLAS when switched off",
-    prs: [167, 168, 185, 186, 197],
+    what: "fixed normalized and weighted scores that went stale after a new impact assessment, and a cutoff that broke on negative scores; set lower bounds on five dependencies whose oldest releases broke it, set the job that tests those bounds back to Python 3.11 and stopped Renovate bumping it, and made UMFPACK's iterative refinement optional, which takes one solve of ecoinvent 3.12 from 10.5 ms to 3.7 ms with the reference BLAS when switched off, and let the same switch turn off PARDISO's refinement, which has made the default solve about 2.3× slower since MKL 2025.0",
+    prs: [167, 168, 185, 186, 196, 197],
   },
   {
     name: "pymrio",
@@ -50,6 +50,12 @@ export const upstream: UpstreamProject[] = [
     repo: "brightway-lca/stats_arrays",
     what: "stopped loading scipy.stats at import, which makes importing bw2calc and bw2data about 0.3 s faster, and fixed DiscreteUniform.ppf, which returned fractions and the excluded upper bound",
     prs: [43, 45],
+  },
+  {
+    name: "pyam",
+    repo: "IAMconsortium/pyam",
+    what: "made filter() skip the regex scan for names missing from the data, which cut region processing in nomenclature from 57.3 s to 22.5 s on a 138,000-row sample",
+    prs: [1016],
   },
   {
     name: "flodym",
@@ -78,8 +84,8 @@ export const upstream: UpstreamProject[] = [
   {
     name: "SALib",
     repo: "SALib/SALib",
-    what: "let ProblemSpec take samples and results as plain lists, kept a random seed of 0, added tests for the sampling and analysis command-line tools, and made the analyze CLI validate inputs like ProblemSpec, use the analysis defaults and read radial resamples, and stopped the delta analysis adding the bootstrap sampling bias to its estimate in raw mode",
-    prs: [700, 706, 710, 713, 714, 715],
+    what: "let ProblemSpec take samples and results as plain lists, kept a random seed of 0, added tests for the sampling and analysis command-line tools, and made the analyze CLI validate inputs like ProblemSpec, use the analysis defaults and read radial resamples, and stopped the delta analysis adding the bootstrap sampling bias to its estimate in raw mode, and made ProblemSpec reject a problem whose parameters all share one group",
+    prs: [700, 706, 710, 713, 714, 715, 718],
   },
   {
     name: "Brightway (bw2data)",
