@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { parse } from "yaml";
 
@@ -83,8 +83,13 @@ test("the archive retains software metadata and the thesis dataset in structured
     .evaluate((el) => JSON.parse(el.textContent ?? "{}")["@graph"]);
   const code = graph.find((node: Record<string, unknown>) => node.name === "sourceledger");
   // The weekly refresh rewrites citesync's node, so expect what it holds now.
-  const meta = JSON.parse(readFileSync("public/citations/sourceledger/citation.jsonld", "utf8"));
-  expect(code).toMatchObject({ "@type": "SoftwareSourceCode", version: meta.version, identifier: meta.identifier });
+  const { version, identifier } = JSON.parse(readFileSync("public/citations/sourceledger/citation.jsonld", "utf8"));
+  // Only the fields the file holds: toMatchObject passes an undefined expectation on any value.
+  expect(code).toMatchObject({
+    "@type": "SoftwareSourceCode",
+    ...(version ? { version } : {}),
+    ...(identifier ? { identifier } : {}),
+  });
   expect(graph.find((node: Record<string, unknown>) => node["@type"] === "Dataset")).toMatchObject({
     license: "https://spdx.org/licenses/CC-BY-4.0.html",
     url: "https://doi.org/10.5281/zenodo.8344580",
@@ -92,7 +97,8 @@ test("the archive retains software metadata and the thesis dataset in structured
 });
 
 // A leak in structured data has no visible symptom (see tests/cv.spec.ts): each project node's version,
-// release date, DOI and licence must be in that project's metadata line on the same page.
+// release date, DOI and licence must be in that project's metadata line on the same page, and each
+// Dataset node's link and licence among that project's links.
 const projectIds = readdirSync("src/content/projects").map((file) => file.replace(/\.md$/, ""));
 for (const path of ["/archive/", ...projectIds.map((id) => `/projects/${id}/`)]) {
   test(`every project fact in the structured data on ${path} is shown there`, async ({ page }) => {
@@ -114,15 +120,30 @@ for (const path of ["/archive/", ...projectIds.map((id) => `/projects/${id}/`)])
       for (const href of [node.identifier ?? [], node.license ?? []].flat() as string[])
         await expect(line.locator(`a[href="${href}"]`)).toHaveCount(1);
     }
+    for (const node of graph.filter((node) => String(node["@id"]).includes("/#dataset-"))) {
+      const id = String(node["@id"]).split("#dataset-")[1];
+      const links = page.locator(`:is(#project-${id}, [data-project-story="${id}"])`);
+      expect(node.license).toBeTruthy();
+      for (const href of [node.url, node.license] as string[])
+        await expect(links.locator(`a[href="${href}"]`)).toHaveCount(1);
+    }
   });
 }
 
-test("the archive and a project page carry a dated project node", async ({ page }) => {
-  for (const path of ["/archive/", "/projects/credit-matrix/"]) {
+// So the checks above cannot pass by having nothing to check.
+test("the archive and credit-matrix's page carry a dated project node", async ({ page }) => {
+  const graphOn = async (path: string): Promise<Record<string, unknown>[]> => {
     await page.goto(path);
-    const raw = await page.locator('script[type="application/ld+json"]').textContent();
-    expect(JSON.parse(raw ?? "{}")["@graph"].some((node: Record<string, unknown>) => node.datePublished)).toBe(true);
-  }
+    return JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}")["@graph"];
+  };
+  expect((await graphOn("/archive/")).some((node) => node.datePublished)).toBe(true);
+  // The weekly refresh rewrites citesync's node; without a release date there is nothing to look for.
+  const file = "public/citations/credit-matrix/citation.jsonld";
+  const date = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")).datePublished : undefined;
+  if (!date) return;
+  const graph = await graphOn("/projects/credit-matrix/");
+  const node = graph.find((n) => n["@id"] === "https://simonvanlierde.com/#project-credit-matrix");
+  expect(node?.datePublished).toBe(date);
 });
 
 test("upstream archive destinations stay below the sticky navigation", async ({ page }) => {

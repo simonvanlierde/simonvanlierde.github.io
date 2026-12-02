@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import process from "node:process";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { citationNode, figureText, type ProjectCard, projectNodes } from "../../src/data/projectSchema.ts";
+import { citationNode, DOI_URL, figureText, type ProjectCard, projectNodes } from "../../src/data/projectSchema.ts";
 
 const dir = resolve(import.meta.dirname, "../../src/content/projects");
 
@@ -125,31 +125,62 @@ for (const card of cards) {
       assert.deepEqual(node.author, { "@id": "https://simonvanlierde.com/#person" });
       for (const keyword of node.keywords ?? []) assert.ok(card.data.tags.includes(keyword), keyword);
       for (const fact of facts) {
-        // A non-DOI identifier is dropped: the page labels the link "DOI".
+        // Only the first DOI is kept: the page labels the link "DOI".
         const kept =
-          fact === "identifier" && !/^https:\/\/doi\.org\//.test(citesync[fact] ?? "") ? undefined : citesync[fact];
+          fact === "identifier"
+            ? [citesync.identifier ?? []].flat().find((entry: unknown) => DOI_URL.test(String(entry)))
+            : citesync[fact];
         assert.deepEqual(node[fact], withFacts ? kept : undefined, fact);
       }
     }
   });
 }
 
-test("a citation.jsonld that is not a schema.org software node fails the build", () => {
+/** citationNode on a citation.jsonld holding `node`, read from a scratch folder. */
+function readCitation(node: object) {
   const root = process.cwd();
   const scratch = mkdtempSync(join(tmpdir(), "citation-node-"));
   try {
     process.chdir(scratch);
     mkdirSync("public/citations/x", { recursive: true });
-    for (const node of [
-      { "@type": "SoftwareSourceCode" },
-      { "@context": "https://schema.org", "@type": "Dataset" },
-      { "@context": "https://schema.org", "@type": "SoftwareSourceCode", license: "javascript:alert(1)" },
-    ]) {
-      writeFileSync("public/citations/x/citation.jsonld", JSON.stringify(node));
-      assert.throws(() => citationNode("x"), /public\/citations\/x\/citation.jsonld is not a schema.org software node/);
-    }
+    writeFileSync("public/citations/x/citation.jsonld", JSON.stringify(node));
+    return citationNode("x");
   } finally {
     process.chdir(root);
     rmSync(scratch, { recursive: true, force: true });
   }
+}
+const software = { "@context": "https://schema.org", "@type": "SoftwareSourceCode" };
+
+test("a citation.jsonld that is not a schema.org software node fails the build", () => {
+  for (const node of [
+    { "@type": "SoftwareSourceCode" },
+    { ...software, "@type": "Dataset" },
+    { ...software, license: "javascript:alert(1)" },
+    ...["yesterday", "2026-02-30", "2025-02-29", "2026-13", "2026-1", "2026-02-30T10:00:00Z"].map((datePublished) => ({
+      ...software,
+      datePublished,
+    })),
+  ])
+    assert.throws(() => readCitation(node), /public\/citations\/x\/citation.jsonld is not a schema.org software node/);
 });
+
+test("a release date may be a year, a month, a day or a timestamp", () => {
+  for (const datePublished of ["2026", "2026-11", "2024-02-29", "2026-11-12T23:00:00-01:00"])
+    assert.equal(readCitation({ ...software, datePublished })?.datePublished, datePublished);
+});
+
+const doi = "https://doi.org/10.5281/zenodo.21213659";
+for (const [identifier, kept] of [
+  ["https://example.org/project", undefined],
+  [doi, doi],
+  [["https://example.org/project", doi, "https://doi.org/10.5281/zenodo.1"], doi],
+  [["https://example.org/project", "swh:1:dir:abc"], undefined],
+  [{ "@type": "PropertyValue", value: doi }, undefined],
+] as const) {
+  test(`identifier ${JSON.stringify(identifier)} keeps ${kept ?? "nothing"}`, () => {
+    const node = readCitation({ ...software, identifier });
+    assert.equal(node?.identifier, kept);
+    assert.equal(node && "identifier" in node, kept !== undefined);
+  });
+}

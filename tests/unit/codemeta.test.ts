@@ -118,7 +118,8 @@ test("refresh updates successes and keeps each failed repository's last good met
     const next = JSON.parse(await readFile(join(dir, "src/data/codemeta.json"), "utf8"));
     const { citation, sourceId, ...success } = next[repo("success")];
     assert.equal(sourceId, "codemeta-success", stdout);
-    assert.match(citation.apa, /Alex River/);
+    assert.deepEqual(Object.keys(citation), ["downloads"]);
+    assert.match(await readFile(join(dir, "public/citations/success/citation.apa.txt"), "utf8"), /Alex River/);
     assert.deepEqual(success, {
       name: "Example",
       author: [{ name: "Alex River" }],

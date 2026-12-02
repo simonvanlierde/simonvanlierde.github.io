@@ -1,5 +1,5 @@
 ---
-import { citationNode, projectMetadata } from "../data/projectSchema.ts";
+import { citationNode, citationText, licenseLabel, projectMetadata } from "../data/projectSchema.ts";
 import { formatDate, formatIsoDate } from "./cvPeriod.ts";
 import SourceRecord from "./SourceRecord.astro";
 
@@ -7,8 +7,10 @@ interface Props {
   id: string;
   repo: string;
 }
-// Version, release date, DOI and licence come from the node the page's JSON-LD carries (projectNodes).
+// Version, release date, DOI and licence come from the node the page's JSON-LD carries (projectNodes),
+// and the APA text from the file its APA download serves.
 const node = citationNode(Astro.props.id);
+const apa = citationText(Astro.props.id);
 const metadata = projectMetadata(Astro.props.repo);
 const name = Astro.props.repo.split("/").filter(Boolean).at(-1);
 const citation = metadata?.citation;
@@ -18,19 +20,11 @@ const formats = [
   ["cslJson", "CSL-JSON"],
   ["jsonld", "JSON-LD"],
 ] as const;
-// The label is the URL's last non-empty path segment: "MIT" from spdx.org/licenses/MIT.html.
-const licenses = (node?.license ? [node.license].flat() : []).map((href) => ({
-  href,
-  label:
-    new URL(href).pathname
-      .split("/")
-      .filter(Boolean)
-      .at(-1)
-      ?.replace(/\.html$/, "") ?? href,
-}));
+const licenses = (node?.license ? [node.license].flat() : []).map((href) => ({ href, label: licenseLabel(href) }));
 // CodeMeta allows a year or a month alone; formatDate keeps that precision instead of inventing a day.
+// A timestamp shows its own calendar day: converting it to UTC could name the day before.
 const date = node?.datePublished;
-const released = date && (/^\d{4}-\d{2}-\d{2}/.test(date) ? formatIsoDate(date) : formatDate(date));
+const released = date && (date.length >= 10 ? formatIsoDate(date.slice(0, 10)) : formatDate(date));
 ---
 {node && <p class="project-metadata draft">
   {node.version && <span>v{node.version}</span>}
@@ -39,9 +33,9 @@ const released = date && (/^\d{4}-\d{2}-\d{2}/.test(date) ? formatIsoDate(date) 
   {licenses.map(({ href, label }) => <a href={href} aria-label={`${label} licence for ${name}`}>{label}</a>)}
 </p>}
 
-{citation && <details class="project-citation">
+{citation && apa && <details class="project-citation">
   <summary>Cite this software<span class="visually-hidden"> ({name})</span></summary>
-  <p class="citation-text">{citation.apa}</p>
+  <p class="citation-text">{apa}</p>
   <p class="citation-downloads draft">
     {formats.map(([key, label]) => <a href={citation.downloads[key]} download aria-label={`Download ${label} citation for ${name}`}>{label}</a>)}
   </p>

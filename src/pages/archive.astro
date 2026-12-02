@@ -5,7 +5,7 @@ import ProjectMetadata from "../components/ProjectMetadata.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import UpstreamList from "../components/UpstreamList.astro";
-import { figureParts, relatedCards } from "../data/projectSchema.ts";
+import { figureParts, licenseLabel, relatedCards } from "../data/projectSchema.ts";
 import { archiveJsonLd } from "../data/schemaOrg.ts";
 import { alsoMerged, upstreamShowcase } from "../data/upstream.ts";
 import Base from "../layouts/Base.astro";
@@ -44,7 +44,7 @@ const destination = (id: string) => `/projects/${id}/`;
             </th>
             <td role="cell">{p.data.artefact}</td>
             <td role="cell">{p.data.tags.join(", ")}</td>
-            <td role="cell"><a href={p.data.repo} aria-label={`Source for ${p.data.title}`}>Source</a>{p.data.links.map((link) => <a href={link.url} aria-label={`${link.label} for ${p.data.title}`}>{link.label}</a>)}</td>
+            <td role="cell"><a href={p.data.repo} aria-label={`Source for ${p.data.title}`}>Source</a>{p.data.links.map((link) => <><a href={link.url} aria-label={`${link.label} for ${p.data.title}`}>{link.label}</a>{link.license && <a href={link.license} aria-label={`${licenseLabel(link.license)} licence for the ${link.label} of ${p.data.title}`}>{licenseLabel(link.license)}</a>}</>)}</td>
           </tr>)}</tbody>
         </table>
       </>)}

@@ -15,7 +15,6 @@ export interface ProjectMetadata {
   fetched_at: string;
   sourceId?: string;
   citation?: {
-    apa: string;
     downloads: { apa: string; bibtex: string; cslJson: string; jsonld: string };
   };
 }
@@ -23,19 +22,26 @@ export interface ProjectMetadata {
 export const projectMetadata = (repo: string): ProjectMetadata | undefined =>
   (codemeta as Record<string, ProjectMetadata>)[repo];
 
-// The fields of citesync's node that ProjectMetadata.astro shows, so the only ones the site's node keeps:
-// parsing strips the rest. An identifier that is not a DOI is dropped, as the page labels it "DOI".
+/** A DOI as a doi.org URL: the only identifier the project page shows, labelled "DOI". */
+export const DOI_URL = /^https:\/\/doi\.org\/10\./;
 const httpsUrl = z.url({ protocol: /^https$/ });
+// The fields of citesync's node that ProjectMetadata.astro shows, so the only ones the site's node keeps:
+// parsing strips the rest.
 const CitationNode = z.object({
   "@context": z.literal("https://schema.org"),
   "@type": z.enum(["SoftwareSourceCode", "SoftwareApplication"]),
   version: z.string().optional(),
-  datePublished: z.string().optional(),
+  // A year, a year and month, a day, or a timestamp; the day must exist.
+  datePublished: z
+    .union([z.string().regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/), z.iso.date(), z.iso.datetime({ offset: true })])
+    .optional(),
+  // The first DOI of one identifier or a list; any other identifier is dropped.
   identifier: z
-    .string()
-    .regex(/^https:\/\/doi\.org\/10\./)
-    .optional()
-    .catch(undefined),
+    .unknown()
+    .transform((value) =>
+      [value].flat().find((entry): entry is string => typeof entry === "string" && DOI_URL.test(entry)),
+    )
+    .optional(),
   // The page links each licence, so only an https URL passes.
   license: z.union([httpsUrl, z.array(httpsUrl)]).optional(),
 });
@@ -50,9 +56,23 @@ export function citationNode(id: string) {
   if (!existsSync(file)) return undefined;
   const parsed = CitationNode.safeParse(JSON.parse(readFileSync(file, "utf8")));
   if (!parsed.success) throw new Error(`${file} is not a schema.org software node: ${parsed.error.message}`);
-  const { "@context": _, ...node } = parsed.data;
-  return node;
+  const { "@context": _, identifier, ...node } = parsed.data;
+  return { ...node, ...(identifier ? { identifier } : {}) };
 }
+
+/** The APA citation citesync wrote beside the node, the text the APA download serves. */
+export function citationText(id: string) {
+  const file = `public/citations/${id}/citation.apa.txt`;
+  return existsSync(file) ? readFileSync(file, "utf8").trim() : undefined;
+}
+
+/** A licence URL's label: its last non-empty path segment, "MIT" from spdx.org/licenses/MIT.html. */
+export const licenseLabel = (href: string) =>
+  new URL(href).pathname
+    .split("/")
+    .filter(Boolean)
+    .at(-1)
+    ?.replace(/\.html$/, "") ?? href;
 
 export const roleIds = ["researchers", "builders", "policy", "practitioners", "public"] as const;
 

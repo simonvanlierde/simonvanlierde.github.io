@@ -1,5 +1,19 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+
+// The inline citation is the APA file citesync wrote for the card, the one its download serves.
+for (const id of readdirSync("public/citations").filter((id) =>
+  existsSync(`public/citations/${id}/citation.apa.txt`),
+)) {
+  test(`${id}'s inline citation is the APA download`, async ({ page }) => {
+    await page.goto(`/projects/${id}/`);
+    const text = page.locator(`[data-project-story="${id}"] .citation-text`);
+    expect((await text.textContent())?.trim()).toBe(
+      readFileSync(`public/citations/${id}/citation.apa.txt`, "utf8").trim(),
+    );
+  });
+}
 
 test("project citations open by keyboard and their downloads contain real citation data", async ({ page, request }) => {
   await page.goto("/projects/credit-matrix/");
