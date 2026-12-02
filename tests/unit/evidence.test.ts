@@ -183,10 +183,16 @@ figures:
     as_of: "2026-09-01"
 serves:
   - builders
+story_figures:
+  story_old:
+    value: "6"
+    source: https://github.com/example/tool#speed
+    as_of: "2026-09-02"
 ---
 `;
   const report = staleFigures({ tool: card, plain: "---\ntitle: No figures\n---\n" }, "2026-10-29");
   assert.match(report, /`tool` `old` is from 2026-09-01: https:\/\/github.com\/example\/tool#what-it-found/);
+  assert.match(report, /`tool` `story_old` is from 2026-09-02/);
   assert.doesNotMatch(report, /`fresh`|`pinned`|`plain`|builders/);
   assert.equal(staleFigures({ plain: "---\ntitle: No figures\n---\n" }, "2026-10-29"), "");
 });

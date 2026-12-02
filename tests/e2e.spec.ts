@@ -108,7 +108,9 @@ test("a project page shows the card's Markdown body as its story, and no story s
     const body = readFileSync(`src/content/projects/${file}`, "utf8").split(/^---$/m).slice(2).join("---").trim();
     await page.goto(`/projects/${file.replace(/\.md$/, "")}/`);
     const main = page.getByRole("main");
-    await expect(main.getByRole("heading", { level: 2, name: "The longer story", exact: true })).toHaveCount(body ? 1 : 0);
+    await expect(main.getByRole("heading", { level: 2, name: "The longer story", exact: true })).toHaveCount(
+      body ? 1 : 0,
+    );
     // The opening words, up to any inline code or quote: backticks drop and quotes curl when rendered.
     const opening = body ? [expect.stringContaining(body.split(/[`'"]/)[0].slice(0, 40))] : [];
     expect(await main.locator(".story-body").allTextContents()).toEqual(opening);
@@ -260,6 +262,7 @@ const names = [
   "AI4IE",
   "SHA-256",
   "R9lab",
+  "version 2.0",
   "bw2calc 3.0.0",
   // A Dutch tax category, not a figure.
   "Box 3",
@@ -272,10 +275,17 @@ const names = [
 // Number words count as numbers too. "one" is left out on purpose: every use is idiom.
 const NUMBER_WORD = "(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|hundreds?|thousands?|million)";
 
-for (const route of ["/projects/jsonvet/", "/archive/"]) {
-  test(`every number in notes and project descriptions on ${route} has a source and a date`, async ({ page }) => {
+const numberRegions: Record<string, string[]> = {
+  "/projects/jsonvet/": [".story-description", ".story-body"],
+  "/projects/r9lab/": [".story-body"],
+  "/archive/": [".bom-row__desc"],
+};
+
+for (const [route, selectors] of Object.entries(numberRegions)) {
+  test(`every number in notes, project descriptions and stories on ${route} has a source and a date`, async ({
+    page,
+  }) => {
     await page.goto(route);
-    const selectors = route === "/archive/" ? [".bom-row__desc"] : [".story-description"];
     for (const sel of selectors) await expect(page.locator(sel).first()).toBeVisible();
     const regions = page.locator(selectors.join(", "));
     await expect(page.locator(".notes__list [data-source]")).toHaveCount(0);
@@ -291,7 +301,8 @@ for (const route of ["/projects/jsonvet/", "/archive/"]) {
       await regions.evaluateAll((els) =>
         els.map((el) => {
           const copy = el.cloneNode(true) as Element;
-          for (const n of copy.querySelectorAll("[data-source], time[datetime]")) n.remove();
+          // Quoted code such as `{a:1,a:2}` is not a figure.
+          for (const n of copy.querySelectorAll("[data-source], time[datetime], code")) n.remove();
           return copy.textContent ?? "";
         }),
       )

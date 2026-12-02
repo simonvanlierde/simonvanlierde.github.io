@@ -140,12 +140,12 @@ export function staleEntries(file, entries, today) {
 
 export const maxFigureAgeDays = 30;
 
-/** The `figures` of one project file as [key, source, as_of] rows, read line by line: the drift check runs without dependencies. */
+/** The `figures` and `story_figures` of one project file as [key, source, as_of] rows, read line by line: the drift check runs without dependencies. */
 export function figuresOf(markdown) {
   const rows = [];
   let inFigures = false;
   for (const line of markdown.split("\n")) {
-    if (/^\S/.test(line)) inFigures = line === "figures:";
+    if (/^\S/.test(line)) inFigures = line === "figures:" || line === "story_figures:";
     else if (inFigures && /^ {2}\S/.test(line)) rows.push([line.trim().replace(/:$/, "")]);
     else if (inFigures && rows.length) {
       const field = line.match(/^ {4}(source|as_of): "?([^"\s]+)"?/);

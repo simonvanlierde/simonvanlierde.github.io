@@ -40,12 +40,33 @@ kind: performance
 stack:
   - wasm-bindgen
   - Starlight
+story_figures:
+  parsers:
+    value: "three"
+    source: https://github.com/simonvanlierde/jsonvet/blob/10a971975afaca08d71ab444ee33a6e488593f13/docs/decisions/0001-one-parser-and-the-1.4-contract.md#options
+    as_of: "2026-10-13"
+  megabytes:
+    value: "1.8"
+    source: https://github.com/simonvanlierde/jsonvet/blob/main/docs/design.md#speed
+    as_of: "2026-11-27"
+  other_cases:
+    value: "four"
+    source: https://github.com/simonvanlierde/jsonvet/blob/main/docs/design.md#speed
+    as_of: "2026-11-27"
+  least_speedup:
+    value: "6"
+    source: https://github.com/simonvanlierde/jsonvet/blob/main/docs/design.md#speed
+    as_of: "2026-11-27"
+  most_speedup:
+    value: "40"
+    source: https://github.com/simonvanlierde/jsonvet/blob/main/docs/design.md#speed
+    as_of: "2026-11-27"
 ---
 
-When a JSON file has the same key twice, a linter should point at both places. The three Rust parsers I tried each turned `{a:1,a:2}` into `{"a": 2}` and lost the first one.
+When a JSON file has the same key twice, a linter should point at both places. The {parsers} Rust parsers I tried each turned `{a:1,a:2}` into `{"a": 2}` and lost the first one.
 
 jsonvet began as a fork of check-json5 by Ben Mares, a Python hook. I wrote one scanner in Rust that reads several flavours of JSON and keeps the line and column of everything it reads. At version 2.0 I ran old and new side by side, and they agreed every time.
 
 With positions for everything, more became possible. It now formats every flavour it reads and leaves your comments where they are. It checks a file against a JSON Schema and points at the line of each wrong value. It repairs what has a safe fix. You can run it as a git hook, a GitHub Action, a command or a Rust library, and there is a playground that checks the text you paste without sending it anywhere.
 
-The large JSON5 file is 1.8 MB. On the four other test cases it is 6 to 40 times faster. The tests run on Linux, macOS and Windows, with fuzzing and mutation testing.
+The large JSON5 file is {megabytes} MB. On the {other_cases} other test cases it is {least_speedup} to {most_speedup} times faster. The tests run on Linux, macOS and Windows, with fuzzing and mutation testing.

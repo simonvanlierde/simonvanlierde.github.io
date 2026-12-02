@@ -114,6 +114,10 @@ export const ProjectSchema = z
     figures: z
       .record(z.string(), z.strictObject({ value: z.string(), source: z.url(), as_of: z.iso.date() }))
       .default({}),
+    // The same for every number in the Markdown body (the story), written there as `{key}`.
+    story_figures: z
+      .record(z.string(), z.strictObject({ value: z.string(), source: z.url(), as_of: z.iso.date() }))
+      .default({}),
     // Project category is independent of its featured selection.
     category: z.enum(["work", "personal", "minor"]).default("work"),
     // NOTE: extracts, serves and could_serve are not read by the home figure; a later page uses them.
@@ -223,6 +227,28 @@ export function figureParts(text: string, figures: Record<string, Figure> = {}):
   const unused = Object.keys(figures).filter((key) => !used.has(key));
   if (unused.length) throw new Error(`figures not used in the description: ${unused.join(", ")}`);
   return parts.filter((part) => part !== "");
+}
+
+const escapeHtml = (text: string) =>
+  text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] ?? c);
+
+/**
+ * The story's rendered HTML with each `{key}` placeholder swapped for the span
+ * Figure.astro draws. Throws like figureParts on a placeholder with no figure or
+ * a figure no placeholder uses. Other braces pass, since stories quote code such
+ * as `{a:1,a:2}`.
+ */
+export function storyHtml(html: string, figures: Record<string, Figure> = {}): string {
+  const used = new Set<string>();
+  const out = html.replace(/\{(\w+)\}/g, (_, key: string) => {
+    const figure = Object.hasOwn(figures, key) ? figures[key] : undefined;
+    if (!figure) throw new Error(`"{${key}}" has no entry in story_figures`);
+    used.add(key);
+    return `<span data-source="${escapeHtml(figure.source)}" data-as-of="${escapeHtml(figure.as_of)}">${escapeHtml(figure.value)}</span>`;
+  });
+  const unused = Object.keys(figures).filter((key) => !used.has(key));
+  if (unused.length) throw new Error(`story_figures not used in the story: ${unused.join(", ")}`);
+  return out;
 }
 
 /** The description as plain text, figures filled in. */
