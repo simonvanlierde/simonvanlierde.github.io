@@ -1,3 +1,5 @@
+// biome-ignore lint/correctness/noNodejsModules: read at build time, never in the browser
+import { existsSync, readFileSync } from "node:fs";
 import { z } from "zod";
 // schema.org nodes for the project cards. Kept apart from schemaOrg.ts so the
 // unit tests can import it: that file reads the CV export through a Vite-only
@@ -9,12 +11,7 @@ import { upstream } from "./upstream.ts";
 import { Kind, Stage } from "./vocabulary.gen.ts";
 
 export interface ProjectMetadata {
-  name?: string;
-  author?: { name?: string; givenName?: string; familyName?: string }[];
-  datePublished?: string;
-  version?: string;
   doi?: string;
-  license?: string | string[];
   fetched_at: string;
   sourceId?: string;
   citation?: {
@@ -25,6 +22,37 @@ export interface ProjectMetadata {
 
 export const projectMetadata = (repo: string): ProjectMetadata | undefined =>
   (codemeta as Record<string, ProjectMetadata>)[repo];
+
+// The fields of citesync's node that ProjectMetadata.astro shows, so the only ones the site's node keeps:
+// parsing strips the rest. An identifier that is not a DOI is dropped, as the page labels it "DOI".
+const httpsUrl = z.url({ protocol: /^https$/ });
+const CitationNode = z.object({
+  "@context": z.literal("https://schema.org"),
+  "@type": z.enum(["SoftwareSourceCode", "SoftwareApplication"]),
+  version: z.string().optional(),
+  datePublished: z.string().optional(),
+  identifier: z
+    .string()
+    .regex(/^https:\/\/doi\.org\/10\./)
+    .optional()
+    .catch(undefined),
+  // The page links each licence, so only an https URL passes.
+  license: z.union([httpsUrl, z.array(httpsUrl)]).optional(),
+});
+
+/**
+ * The schema.org node citesync exported from the project's codemeta.json (scripts/metadata.py),
+ * cut to the fields the project page shows, or undefined for a project without a codemeta.json.
+ * Throws on a file that is not a schema.org software node.
+ */
+export function citationNode(id: string) {
+  const file = `public/citations/${id}/citation.jsonld`;
+  if (!existsSync(file)) return undefined;
+  const parsed = CitationNode.safeParse(JSON.parse(readFileSync(file, "utf8")));
+  if (!parsed.success) throw new Error(`${file} is not a schema.org software node: ${parsed.error.message}`);
+  const { "@context": _, ...node } = parsed.data;
+  return node;
+}
 
 export const roleIds = ["researchers", "builders", "policy", "practitioners", "public"] as const;
 
@@ -299,32 +327,30 @@ const datasetLink = (card: ProjectCard) => card.data.links.find((l) => /dataset/
 const languages = new Set(["python", "rust", "typescript", "javascript", "go", "bash", "shell", "sql"]);
 
 /**
- * One SoftwareSourceCode node per card (name, description and codeRepository
- * are its core properties on schema.org), plus a Dataset node for dataset cards
- * (Google's Dataset rich result requires name and description, and Search
- * Console flags one without a license). Throws on a dataset link with no
- * license, so the build fails instead.
+ * One node per card: citesync's node (citationNode) with the card's name, description, tags and links
+ * over it, so the card owns what the page presents. `facts` keeps citesync's version, DOI, licence and
+ * release date; a page that does not show them passes false. Plus a Dataset node for dataset cards
+ * (Google's Dataset rich result requires name and description, and Search Console flags one without a
+ * license). Throws on a dataset link with no license, so the build fails instead.
  */
-export function projectNodes(cards: ProjectCard[]) {
+export function projectNodes(cards: ProjectCard[], facts: boolean) {
   return cards.flatMap((card) => {
     const { title, repo, demo, tags } = card.data;
-    const metadata = projectMetadata(repo);
+    const { "@type": type = "SoftwareSourceCode", ...citation } = citationNode(card.id) ?? {};
     const description = figureText(card.data.description, card.data.figures);
     const author = { "@id": personId };
     const isLanguage = (tag: string) => languages.has(tag.toLowerCase());
     const programmingLanguage = tags.filter(isLanguage);
     const keywords = tags.filter((tag) => !isLanguage(tag));
     const code = {
-      "@type": "SoftwareSourceCode",
+      "@type": type,
+      ...(facts ? citation : {}),
       "@id": `${site}/#project-${card.id}`,
       name: title,
       description,
       codeRepository: repo,
       author,
       ...(demo ? { url: demo } : {}),
-      ...(metadata?.version ? { version: metadata.version } : {}),
-      ...(metadata?.doi ? { identifier: metadata.doi } : {}),
-      ...(metadata?.license ? { license: metadata.license } : {}),
       ...(programmingLanguage.length ? { programmingLanguage } : {}),
       ...(keywords.length ? { keywords } : {}),
     };

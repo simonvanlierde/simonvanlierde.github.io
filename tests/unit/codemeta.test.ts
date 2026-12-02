@@ -8,7 +8,7 @@ import process from "node:process";
 import { test } from "node:test";
 import { promisify } from "node:util";
 import { parseCodemeta } from "../../scripts/codemeta.mjs";
-import { projectMetadata, projectNodes } from "../../src/data/projectSchema.ts";
+import { projectNodes } from "../../src/data/projectSchema.ts";
 
 for (const key of ["type", "@type"]) {
   for (const type of ["Role", "https://schema.org/Role", "http://schema.org/Role", ["Role", "Thing"]]) {
@@ -65,19 +65,6 @@ test("CodeMeta 2.0 list contexts and PropertyValue identifiers need no context f
     doi: "https://doi.org/10.5281/zenodo.123",
     license: ["https://spdx.org/licenses/MIT", "https://spdx.org/licenses/Apache-2.0"],
   });
-});
-
-test("project nodes use committed metadata without changing handwritten titles and tags", () => {
-  const repo = "https://github.com/simonvanlierde/credit-matrix";
-  const data = { title: "Handwritten title", description: "A tool", repo, tags: ["Python", "Research"], links: [] };
-  const [node] = projectNodes([{ id: "credit-matrix", data }]);
-  assert.ok("codeRepository" in node);
-  assert.equal(node.name, data.title);
-  assert.equal(node.version, projectMetadata(repo)?.version);
-  assert.equal(node.identifier, "https://doi.org/10.5281/zenodo.21213659");
-  assert.equal(node.license, "https://spdx.org/licenses/MIT");
-  assert.deepEqual(node.programmingLanguage, ["Python"]);
-  assert.deepEqual(node.keywords, ["Research"]);
 });
 
 test("refresh updates successes and keeps each failed repository's last good metadata", async () => {
@@ -261,24 +248,27 @@ test("rejects malformed bibliographic fields rather than overwriting the cache",
 });
 
 test("keeps the thesis dataset licence and DOI separate from the software licence", () => {
-  const nodes = projectNodes([
-    {
-      id: "msc-thesis-ie",
-      data: {
-        title: "Example thesis",
-        description: "Example model",
-        repo: "https://github.com/simonvanlierde/msc-thesis-ie",
-        tags: [],
-        links: [
-          {
-            label: "Zenodo dataset",
-            url: "https://doi.org/10.5281/zenodo.8344580",
-            license: "https://spdx.org/licenses/CC-BY-4.0.html",
-          },
-        ],
+  const nodes = projectNodes(
+    [
+      {
+        id: "msc-thesis-ie",
+        data: {
+          title: "Example thesis",
+          description: "Example model",
+          repo: "https://github.com/simonvanlierde/msc-thesis-ie",
+          tags: [],
+          links: [
+            {
+              label: "Zenodo dataset",
+              url: "https://doi.org/10.5281/zenodo.8344580",
+              license: "https://spdx.org/licenses/CC-BY-4.0.html",
+            },
+          ],
+        },
       },
-    },
-  ]);
+    ],
+    true,
+  ) as Record<string, unknown>[];
   assert.equal(nodes[0].license, "https://spdx.org/licenses/GPL-3.0-or-later");
   assert.equal(nodes[1].license, "https://spdx.org/licenses/CC-BY-4.0.html");
   assert.equal(nodes[1].url, "https://doi.org/10.5281/zenodo.8344580");

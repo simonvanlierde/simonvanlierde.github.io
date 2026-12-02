@@ -1,10 +1,14 @@
 ---
-import { projectMetadata } from "../data/projectSchema.ts";
+import { citationNode, projectMetadata } from "../data/projectSchema.ts";
+import { formatDate, formatIsoDate } from "./cvPeriod.ts";
 import SourceRecord from "./SourceRecord.astro";
 
 interface Props {
+  id: string;
   repo: string;
 }
+// Version, release date, DOI and licence come from the node the page's JSON-LD carries (projectNodes).
+const node = citationNode(Astro.props.id);
 const metadata = projectMetadata(Astro.props.repo);
 const name = Astro.props.repo.split("/").filter(Boolean).at(-1);
 const citation = metadata?.citation;
@@ -15,7 +19,7 @@ const formats = [
   ["jsonld", "JSON-LD"],
 ] as const;
 // The label is the URL's last non-empty path segment: "MIT" from spdx.org/licenses/MIT.html.
-const licenses = (metadata?.license ? [metadata.license].flat() : []).map((href) => ({
+const licenses = (node?.license ? [node.license].flat() : []).map((href) => ({
   href,
   label:
     new URL(href).pathname
@@ -24,10 +28,14 @@ const licenses = (metadata?.license ? [metadata.license].flat() : []).map((href)
       .at(-1)
       ?.replace(/\.html$/, "") ?? href,
 }));
+// CodeMeta allows a year or a month alone; formatDate keeps that precision instead of inventing a day.
+const date = node?.datePublished;
+const released = date && (/^\d{4}-\d{2}-\d{2}/.test(date) ? formatIsoDate(date) : formatDate(date));
 ---
-{metadata && <p class="project-metadata draft">
-  {metadata.version && <span>v{metadata.version}</span>}
-  {metadata.doi && <a href={metadata.doi} aria-label={`DOI for ${name}`}>DOI</a>}
+{node && <p class="project-metadata draft">
+  {node.version && <span>v{node.version}</span>}
+  {released && <span>Released <time datetime={date}>{released}</time></span>}
+  {node.identifier && <a href={node.identifier} aria-label={`DOI for ${name}`}>DOI</a>}
   {licenses.map(({ href, label }) => <a href={href} aria-label={`${label} licence for ${name}`}>{label}</a>)}
 </p>}
 

@@ -39,7 +39,7 @@ const destination = (id: string) => `/projects/${id}/`;
           <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Item</th><th scope="col" role="columnheader">Kind</th><th scope="col" role="columnheader">Stack</th><th scope="col" role="columnheader">Link</th></tr></thead>
           <tbody role="rowgroup">{rows.map((p) => <tr id={`project-${p.id}`} role="row">
             <th scope="row" role="rowheader"><a href={p.data.demo ?? p.data.repo}>{p.data.title}</a><p class="bom-row__desc">{figureParts(p.data.description, p.data.figures).map((part) => typeof part === "string" ? part : <Figure {...part} />)}</p>
-              <ProjectMetadata repo={p.data.repo} />
+              <ProjectMetadata id={p.id} repo={p.data.repo} />
               {([['Tooling', related.get(p.id)?.tooling ?? []], ['Tooling for', related.get(p.id)?.toolingFor ?? []]] as const).map(([label, cards]) => cards.length > 0 && <div class="ref-list"><span class="ref-list__label">{label}</span>{cards.slice(0, 3).map((card) => <a class="ref" href={destination(card.id)}>{card.title}</a>)}{cards.length > 3 && <details class="ref-more"><summary>+{cards.length - 3}<span class="visually-hidden"> more {label.toLowerCase()} links for {p.data.title}</span></summary>{cards.slice(3).map((card) => <a class="ref" href={destination(card.id)}>{card.title}</a>)}</details>}</div>)}
             </th>
             <td role="cell">{p.data.artefact}</td>

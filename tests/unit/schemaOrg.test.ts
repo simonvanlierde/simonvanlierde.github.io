@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import process from "node:process";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { type ProjectCard, projectNodes } from "../../src/data/projectSchema.ts";
+import { citationNode, figureText, type ProjectCard, projectNodes } from "../../src/data/projectSchema.ts";
 
 const dir = resolve(import.meta.dirname, "../../src/content/projects");
 
@@ -16,7 +18,7 @@ const cards: ProjectCard[] = readdirSync(dir)
     return { id: f.replace(/\.md$/, ""), data: { tags: [], links: [], ...data } };
   });
 
-const nodes = projectNodes(cards) as Record<string, unknown>[];
+const nodes = projectNodes(cards, true) as Record<string, unknown>[];
 const ofType = (type: string) => nodes.filter((n) => n["@type"] === type);
 
 test("there are cards to check", () => {
@@ -67,7 +69,7 @@ test("a dataset link without a license fails", () => {
       links: [{ label: "dataset", url: "https://x.test" }],
     },
   };
-  assert.throws(() => projectNodes([card]), /x: the "dataset" link has no license/);
+  assert.throws(() => projectNodes([card], true), /x: the "dataset" link has no license/);
 });
 
 test("node ids are unique and the output serialises", () => {
@@ -84,5 +86,70 @@ test("programming languages leave keywords for programmingLanguage", () => {
     for (const lang of ["Python", "Rust", "TypeScript", "bash"]) {
       assert.ok(!(node.keywords as string[] | undefined)?.includes(lang), `${node["@id"]} keeps ${lang} as a keyword`);
     }
+  }
+});
+
+// What ProjectMetadata.astro shows from citesync's node; the card supplies the rest.
+const facts = ["version", "datePublished", "identifier", "license"];
+const cardFields = [
+  "@type",
+  "@id",
+  "name",
+  "description",
+  "codeRepository",
+  "author",
+  "url",
+  "programmingLanguage",
+  "keywords",
+];
+
+for (const card of cards) {
+  test(`${card.id}: the node is citesync's where it exists, cut to what the page shows, under the card's fields`, () => {
+    const file = `public/citations/${card.id}/citation.jsonld`;
+    const citesync = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+    for (const [withFacts, shown] of [
+      [true, [...cardFields, ...facts]],
+      [false, cardFields],
+    ] as const) {
+      // Serialised as the page emits it, so an undefined field counts as absent.
+      const [node] = JSON.parse(JSON.stringify(projectNodes([card], withFacts)));
+      assert.deepEqual(
+        Object.keys(node).filter((key) => !shown.includes(key)),
+        [],
+        "a field the page does not show",
+      );
+      assert.equal(node["@type"], citesync["@type"] ?? "SoftwareSourceCode");
+      assert.equal(node.name, card.data.title);
+      assert.equal(node.description, figureText(card.data.description, card.data.figures));
+      assert.equal(node.codeRepository, card.data.repo);
+      assert.deepEqual(node.author, { "@id": "https://simonvanlierde.com/#person" });
+      for (const keyword of node.keywords ?? []) assert.ok(card.data.tags.includes(keyword), keyword);
+      for (const fact of facts) {
+        // A non-DOI identifier is dropped: the page labels the link "DOI".
+        const kept =
+          fact === "identifier" && !/^https:\/\/doi\.org\//.test(citesync[fact] ?? "") ? undefined : citesync[fact];
+        assert.deepEqual(node[fact], withFacts ? kept : undefined, fact);
+      }
+    }
+  });
+}
+
+test("a citation.jsonld that is not a schema.org software node fails the build", () => {
+  const root = process.cwd();
+  const scratch = mkdtempSync(join(tmpdir(), "citation-node-"));
+  try {
+    process.chdir(scratch);
+    mkdirSync("public/citations/x", { recursive: true });
+    for (const node of [
+      { "@type": "SoftwareSourceCode" },
+      { "@context": "https://schema.org", "@type": "Dataset" },
+      { "@context": "https://schema.org", "@type": "SoftwareSourceCode", license: "javascript:alert(1)" },
+    ]) {
+      writeFileSync("public/citations/x/citation.jsonld", JSON.stringify(node));
+      assert.throws(() => citationNode("x"), /public\/citations\/x\/citation.jsonld is not a schema.org software node/);
+    }
+  } finally {
+    process.chdir(root);
+    rmSync(scratch, { recursive: true, force: true });
   }
 });

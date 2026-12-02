@@ -71,7 +71,7 @@ const totals = [
   </>}
   {story && <><Heading>The longer story</Heading><div class="prose story-body" set:html={story} /></>}
   {sources.length > 0 && <details class="story-evidence"><summary>Sources and dates</summary><ul>{sources.map(([label, figure]) => <li><a href={figure.source}>{label}: {figure.value}</a> · <time datetime={figure.as_of}>{figure.as_of}</time></li>)}</ul></details>}
-  <ProjectMetadata repo={data.repo} />
+  <ProjectMetadata id={id} repo={data.repo} />
   {data.tags.length > 0 && <p class="story-technologies">{data.tags.join(" · ")}</p>}
 </div>
 
