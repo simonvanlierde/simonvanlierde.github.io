@@ -10,10 +10,13 @@ export const leftOut = [
   "ASSERT-KTH/awesome-open-science-software#28",
   "helenahartmann/awesome-PhD#51",
   "open-wanderer/wanderer",
+  "mlco2/codecarbon#1492",
   "pogopaule/awesome-sustainability-jobs#21",
   "perma-id/w3id.org#7130",
+  "perma-id/w3id.org#7306",
   "typst/packages#6284",
   "typst/packages#6377",
+  "typst/packages#6420",
 ];
 
 export interface UpstreamProject {
@@ -34,8 +37,8 @@ export const upstream: UpstreamProject[] = [
   {
     name: "Brightway (bw2calc)",
     repo: "brightway-lca/brightway2-calc",
-    what: "fixed normalized and weighted scores that went stale after a new impact assessment, and a cutoff that broke on negative scores",
-    prs: [167, 168],
+    what: "fixed normalized and weighted scores that went stale after a new impact assessment, and a cutoff that broke on negative scores; set lower bounds on five dependencies whose oldest releases broke it, kept the job that tests those bounds on Python 3.11, and made UMFPACK's iterative refinement optional, which takes one solve of ecoinvent 3.12 from 10.5 ms to 3.7 ms with the reference BLAS when switched off",
+    prs: [167, 168, 185, 186, 197],
   },
   {
     name: "pymrio",
@@ -46,8 +49,8 @@ export const upstream: UpstreamProject[] = [
   {
     name: "Brightway (stats_arrays)",
     repo: "brightway-lca/stats_arrays",
-    what: "stopped loading scipy.stats at import, which makes importing bw2calc and bw2data about 0.3 s faster",
-    prs: [43],
+    what: "stopped loading scipy.stats at import, which makes importing bw2calc and bw2data about 0.3 s faster, and fixed DiscreteUniform.ppf, which returned fractions and the excluded upper bound",
+    prs: [43, 45],
   },
   {
     name: "flodym",
@@ -76,14 +79,38 @@ export const upstream: UpstreamProject[] = [
   {
     name: "SALib",
     repo: "SALib/SALib",
-    what: "let ProblemSpec take samples and results as plain lists, kept a random seed of 0, added tests for the sampling and analysis command-line tools, and made the analyze CLI validate inputs like ProblemSpec, use the analysis defaults and read radial resamples",
-    prs: [700, 706, 710, 713, 715],
+    what: "let ProblemSpec take samples and results as plain lists, kept a random seed of 0, added tests for the sampling and analysis command-line tools, and made the analyze CLI validate inputs like ProblemSpec, use the analysis defaults and read radial resamples, and stopped the delta analysis adding the bootstrap sampling bias to its estimate in raw mode",
+    prs: [700, 706, 710, 713, 714, 715],
   },
   {
     name: "Brightway (bw2data)",
     repo: "brightway-lca/brightway2-data",
-    what: "upgraded deepdiff past two security advisories without breaking saved project revisions",
-    prs: [295],
+    what: "upgraded deepdiff past two security advisories without breaking saved project revisions, brought back the faster Database.write with every sqlite cursor closed (27% faster than before on an ecoinvent-sized database), and set lower bounds on seven dependencies whose oldest releases broke it",
+    prs: [295, 308, 309],
+  },
+  {
+    name: "Brightway (bw2io)",
+    repo: "brightway-lca/brightway2-io",
+    what: "fixed project backups that read the wrong directory for a full-hash project and restores that came back empty",
+    prs: [352],
+  },
+  {
+    name: "Brightway (bw_processing)",
+    repo: "brightway-lca/bw_processing",
+    what: "made building a datapackage's resource groups linear in the number of groups, and required an fsspec release the package works with",
+    prs: [113, 115],
+  },
+  {
+    name: "Brightway (matrix_utils)",
+    repo: "brightway-lca/matrix_utils",
+    what: "stopped checking every group against the whole package, which was quadratic in the number of groups, and fixed a KeyError on a resource with no group; together with the bw_processing change, mapping a matrix with 16,000 groups goes from 45.8 s to 3.0 s",
+    prs: [48],
+  },
+  {
+    name: "Electricity Maps",
+    repo: "electricitymaps/electricitymaps-contrib",
+    what: "replaced Great Britain's pumped hydro capacity of 11,080 MW, almost four times what is installed, with the 2,900 MW the national energy statistics give, and gave Victoria, Australia, brown coal emission factors in place of the IPCC coal default, which counted its coal emissions about 35% too low",
+    prs: [8930, 8931],
   },
   {
     name: "Boavizta API",
@@ -159,6 +186,9 @@ export const upstreamShowcase = [
     projects: [
       "brightway-lca/brightway2-calc",
       "brightway-lca/brightway2-data",
+      "brightway-lca/brightway2-io",
+      "brightway-lca/bw_processing",
+      "brightway-lca/matrix_utils",
       "brightway-lca/stats_arrays",
       "brightway-lca/bw_timex",
     ],
