@@ -275,6 +275,20 @@ const names = [
 // Number words count as numbers too. "one" is left out on purpose: every use is idiom.
 const NUMBER_WORD = "(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|hundreds?|thousands?|million)";
 
+test("a project page gives each sourced figure once: the story repeats none from above it", async ({ page }) => {
+  for (const id of ["jsonvet", "r9lab"]) {
+    await page.goto(`/projects/${id}/`);
+    const story = page.locator(".story-body");
+    await expect(story.locator("[data-source]").first()).toBeAttached();
+    const inStory = await story.locator("[data-source]").allTextContents();
+    const above = await page
+      .locator(`[data-project-story="${id}"] [data-source]`)
+      .evaluateAll((els) => els.filter((el) => !el.closest(".story-body")).map((el) => el.textContent?.trim()));
+    expect(above.length).toBeGreaterThan(0);
+    expect(inStory.map((t) => t.trim()).filter((t) => above.includes(t))).toEqual([]);
+  }
+});
+
 const numberRegions: Record<string, string[]> = {
   "/projects/jsonvet/": [".story-description", ".story-body"],
   "/projects/r9lab/": [".story-body"],
