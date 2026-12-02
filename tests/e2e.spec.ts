@@ -4,7 +4,6 @@ import { parse } from "yaml";
 
 // Read the export instead of restating it (see tests/cv.spec.ts).
 const cv = parse(readFileSync("src/data/cv-public.yaml", "utf8"));
-const codemeta = JSON.parse(readFileSync("src/data/codemeta.json", "utf8"));
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -83,13 +82,31 @@ test("the archive retains software metadata and the thesis dataset in structured
     .locator('script[type="application/ld+json"]')
     .evaluate((el) => JSON.parse(el.textContent ?? "{}")["@graph"]);
   const code = graph.find((node: Record<string, unknown>) => node.name === "sourceledger");
-  // The weekly refresh rewrites codemeta.json, so expect what it holds now.
-  const meta = codemeta["https://github.com/simonvanlierde/sourceledger"];
-  expect(code).toMatchObject({ "@type": "SoftwareSourceCode", version: meta.version, identifier: meta.doi });
+  // The weekly refresh rewrites citesync's node, so expect what it holds now.
+  const meta = JSON.parse(readFileSync("public/citations/sourceledger/citation.jsonld", "utf8"));
+  expect(code).toMatchObject({ "@type": "SoftwareSourceCode", version: meta.version, identifier: meta.identifier });
   expect(graph.find((node: Record<string, unknown>) => node["@type"] === "Dataset")).toMatchObject({
     license: "https://spdx.org/licenses/CC-BY-4.0.html",
     url: "https://doi.org/10.5281/zenodo.8344580",
   });
+});
+
+// A leak in structured data has no visible symptom (see tests/cv.spec.ts): each project node's version,
+// release date, DOI and licence must be on its archive row.
+test("every project fact in the archive's structured data is shown on its row", async ({ page }) => {
+  await page.goto("/archive/");
+  const graph: Record<string, unknown>[] = await page
+    .locator('script[type="application/ld+json"]')
+    .evaluate((el) => JSON.parse(el.textContent ?? "{}")["@graph"]);
+  const projects = graph.filter((node) => String(node["@id"]).includes("/#project-"));
+  expect(projects.some((node) => node.datePublished)).toBe(true);
+  for (const node of projects) {
+    const row = page.locator(`#${String(node["@id"]).split("#")[1]} .project-metadata`);
+    if (node.version) await expect(row).toContainText(`v${node.version}`);
+    if (node.datePublished) await expect(row.locator(`time[datetime="${node.datePublished}"]`)).toHaveCount(1);
+    for (const href of [node.identifier ?? [], node.license ?? []].flat() as string[])
+      await expect(row.locator(`a[href="${href}"]`)).toHaveCount(1);
+  }
 });
 
 test("upstream archive destinations stay below the sticky navigation", async ({ page }) => {

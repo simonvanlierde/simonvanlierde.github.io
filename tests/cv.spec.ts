@@ -131,7 +131,8 @@ for (const path of ["/", "/cv/"]) {
         .sort(),
     );
 
-    // Publications are the only dated works: articles carry a headline, software a name.
+    // Every dated node's date is on its page: here only the CV's publications are dated (articles carry a
+    // headline, software a name). The archive's dated project nodes are checked in e2e.spec.ts.
     const dated = nodes.filter((n) => "datePublished" in n);
     const works = dated.map((n) => n.headline ?? n.name);
     // Every listed work is by the owner, so each names the person node as an author.
