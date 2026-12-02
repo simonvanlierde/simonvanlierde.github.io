@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { expect, type Locator, test } from "@playwright/test";
 import { parse } from "yaml";
+import { pinnedSource } from "../scripts/evidence.mjs";
 
 // Read the export instead of restating it (see tests/cv.spec.ts).
 const cv = parse(readFileSync("src/data/cv-public.yaml", "utf8"));
@@ -332,10 +333,19 @@ const names = [
   "do those three",
 ];
 
+const WORD_VALUES: Record<string, number> = {
+  ...{ two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 },
+  ...{ eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17 },
+  ...{ eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60 },
+  ...{ seventy: 70, eighty: 80, ninety: 90, dozen: 12, hundred: 100, hundreds: 100, thousand: 1000 },
+  ...{ thousands: 1000, million: 1e6, half: 0.5, twice: 2, double: 2, thrice: 3, "one and a half": 1.5 },
+};
+
 // Number words count as numbers too. "one" is left out on purpose: every use is idiom.
-const NUMBER_WORD =
-  "(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|dozen|hundreds?|thousands?|million)";
-const NUMBER = new RegExp(`\\d[\\d,.]*%?|\\b${NUMBER_WORD}\\b|\\bone and a half\\b`, "gi");
+const NUMBER_WORD = `(?:one and a half|${Object.keys(WORD_VALUES)
+  .filter((word) => word !== "one and a half")
+  .join("|")})`;
+const NUMBER = new RegExp(`\\d[\\d,.]*%?|\\b${NUMBER_WORD}\\b`, "gi");
 
 // Projects whose Markdown body (the story) is written.
 const storyIds = projectIds.filter(
@@ -354,12 +364,7 @@ const plainText = (locator: Locator) =>
     )
     .then((texts) => names.reduce((text, name) => text.replaceAll(name, ""), texts.join("\n")));
 
-const WORD_VALUES: Record<string, number> = {
-  ...{ two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 },
-  ...{ eleven: 11, twelve: 12, twenty: 20, dozen: 12, "one and a half": 1.5 },
-};
-
-/** A number as written, with its value and its decimals, so 2.61 counts as a repeat of 2.6. */
+/** A number as written, with its value and its decimals, so 2.61 counts as a repeat of 2.6 and 3.7 of 3.69. */
 function numberOf(match: string) {
   // A number that ends a sentence or a list item keeps its full stop or comma in the match.
   const text = match.replace(/[.,]$/, "");
@@ -369,10 +374,16 @@ function numberOf(match: string) {
   return { text, value: Number(digits), decimals: digits.split(".")[1]?.length ?? 0 };
 }
 
+// Equal once the finer of the two is rounded to the coarser one's decimals.
+const sameNumber = (a: ReturnType<typeof numberOf>, b: ReturnType<typeof numberOf>) =>
+  a.decimals >= b.decimals
+    ? Number(a.value.toFixed(b.decimals)) === b.value
+    : Number(b.value.toFixed(a.decimals)) === a.value;
+
 // Story numbers that equal a number above but state another fact.
 const distinctFacts: Record<string, string[]> = {
-  // The median's window, beside the description's "six or more earlier cycles"; the last-cycle
-  // rule's error, which rounds to the fixed cycle's 2.6.
+  // The median's window, which the story also needs to say when the window is full; the
+  // last-cycle rule's error, which rounds to the fixed cycle's 2.6.
   tide: ["six", "2.58"],
   // The smallest speed-up on the other cases, beside the description's six dialects.
   jsonvet: ["6"],
@@ -387,6 +398,8 @@ test("a project page gives each number once: the story repeats none from its des
     const story = page.locator(".story-body");
     await expect(story).toBeVisible();
     const region = page.locator(`[data-project-story="${id}"]`);
+    // R9lab's page has totals where the others have the description; without either the check is empty.
+    await expect(region.locator(".story-description, .story-totals"), id).toHaveCount(1);
     // The description, and any figure outside the story such as R9lab's totals.
     const aboveText = [
       await plainText(region.locator(".story-description")),
@@ -395,10 +408,13 @@ test("a project page gives each number once: the story repeats none from its des
         .evaluateAll((els) => els.filter((el) => !el.closest(".story-body")).map((el) => el.textContent ?? ""))),
     ].join("\n");
     const above = (aboveText.match(NUMBER) ?? []).map(numberOf);
+    const card = parse(readFileSync(`src/content/projects/${id}.md`, "utf8").split(/^---$/m)[1]);
+    // A card with description figures must show at least one number above its story.
+    expect(above.length, id).toBeGreaterThanOrEqual(Math.min(1, Object.keys(card.figures ?? {}).length));
     repeats[id] = ((await plainText(story)).match(NUMBER) ?? [])
       .map(numberOf)
       .filter((n) => !distinctFacts[id]?.includes(n.text))
-      .filter((n) => above.some((a) => Number(n.value.toFixed(a.decimals)) === a.value))
+      .filter((n) => above.some((a) => sameNumber(n, a)))
       .map((n) => n.text);
   }
   expect(Object.fromEntries(Object.entries(repeats).filter(([, found]) => found.length))).toEqual({});
@@ -439,7 +455,7 @@ for (const [route, selectors] of Object.entries(numberRegions)) {
     await expect(page.locator(".notes__list [data-source]")).toHaveCount(0);
 
     for (const figure of await regions.locator("[data-source]").all()) {
-      await expect(figure).toHaveText(new RegExp(`^\\s*(?:\\d[\\d.,\\s]*%?|${NUMBER_WORD}|one and a half)\\s*$`, "i"));
+      await expect(figure).toHaveText(new RegExp(`^\\s*(?:\\d[\\d.,\\s]*%?|${NUMBER_WORD})\\s*$`, "i"));
       await expect(figure).toHaveAttribute("data-source", /^https:\/\/\S+$/);
       await expect(figure).toHaveAttribute("data-as-of", /^\d{4}-\d{2}-\d{2}$/);
     }
@@ -455,6 +471,12 @@ for (const [route, selectors] of Object.entries(numberRegions)) {
         }),
       )
     ).join("\n");
+
+    // A story figure's source cannot move under it: a commit, a pull request, an issue or a tag.
+    const storySources = await regions
+      .locator("[data-source]")
+      .evaluateAll((els) => els.filter((el) => el.closest(".story-body")).map((el) => el.getAttribute("data-source")));
+    expect(storySources.filter((source) => !pinnedSource.test(source ?? ""))).toEqual([]);
 
     const bare = names.reduce((text, name) => text.replaceAll(name, ""), rest);
     expect(bare.match(NUMBER) ?? []).toEqual([]);
