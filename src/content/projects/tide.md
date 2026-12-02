@@ -86,6 +86,6 @@ story_figures:
 
 Tide is a period tracker that keeps every entry on the device. It predicts the next period from the median length of your last {window} cycles.
 
-I tested that on a public dataset of {cycles_logged} cycles. With that much history, repeating the last cycle is off by {last_full} days on average, between Tide and the fixed cycle. Over all predictions, including the early ones with little history, repeating the last cycle is off by {last_all} days, again between Tide and the fixed cycle. A rule with the fixed cycle added as a reference gained {holdout_gain} days, so I kept the median.
+I tested that on a public dataset of {cycles_logged} cycles. With {window} or more earlier cycles to learn from, repeating the last cycle is off by {last_full} days on average, between Tide and the fixed cycle. Over all predictions, including the early ones with little history, repeating the last cycle is off by {last_all} days, again between Tide and the fixed cycle. A rule with the fixed cycle added as a reference gained {holdout_gain} days, so I kept the median.
 
 The fertile window is untested.

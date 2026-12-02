@@ -63,7 +63,7 @@ story_figures:
     as_of: "2026-11-27"
 ---
 
-When a JSON file has the same key twice, a linter should point at both places. The {parsers} Rust parsers I tried each turned `{a:1,a:2}` into `{"a": 2}` and lost the first one.
+When a JSON file repeats a key, a linter should point at both places. The {parsers} Rust parsers I tried each turned `{a:1,a:2}` into `{"a": 2}` and lost the first one.
 
 jsonvet began as a fork of check-json5 by Ben Mares, a Python hook. I wrote one scanner in Rust that reads several flavours of JSON and keeps the line and column of everything it reads. At version 2.0 I ran old and new side by side, and they agreed every time.
 
