@@ -212,6 +212,15 @@ export const upstreamShowcase = [
   return { name: group.name, projects, lead: leads[0] };
 });
 
+/** Every merged PR in `upstream`; the CV's "(N pull requests in all)" shows this. */
+export const mergedPrCount = upstream.reduce((sum, project) => sum + project.prs.length, 0);
+
+/** The CV export is hand-written elsewhere, so its PR count is replaced by the data's at build time. */
+export function stampPrCount(text: string, count = mergedPrCount) {
+  if (!/\(\d+ pull requests in all\)/.test(text)) throw new Error("the CV has no '(N pull requests in all)' to update");
+  return text.replace(/\(\d+ pull requests in all\)/, `(${count} pull requests in all)`);
+}
+
 /** `what` as printed, without the bracket that marks the strongest result. */
 export const plainWhat = (project: UpstreamProject) => project.what.replace(/[[\]]/g, "");
 

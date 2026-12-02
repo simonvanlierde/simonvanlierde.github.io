@@ -7,7 +7,14 @@ import process from "node:process";
 import { test } from "node:test";
 import { promisify } from "node:util";
 import { evidenceDrift, parseUpstream, staleEntries } from "../../scripts/evidence.mjs";
-import { alsoMerged, prGroups, upstream, upstreamShowcase } from "../../src/data/upstream.ts";
+import {
+  alsoMerged,
+  mergedPrCount,
+  prGroups,
+  stampPrCount,
+  upstream,
+  upstreamShowcase,
+} from "../../src/data/upstream.ts";
 import { droppingPort } from "./driftRun.ts";
 
 const run = promisify(execFile);
@@ -126,4 +133,10 @@ test("staleEntries lists card entries fetched more than 21 days ago, never a man
   assert.match(report, /`undated` was last fetched on no date/);
   assert.doesNotMatch(report, /`fresh`|`handmade`/);
   assert.equal(staleEntries("x", { fresh: { fetched_at: "2026-10-20" } }, "2026-10-29"), "");
+});
+
+test("the CV's pull request count is the sum of every upstream entry's PRs", () => {
+  assert.equal(mergedPrCount, upstream.flatMap((project) => project.prs).length);
+  assert.equal(stampPrCount("a (3 pull requests in all)."), `a (${mergedPrCount} pull requests in all).`);
+  assert.throws(() => stampPrCount("no count"), /no '\(N pull requests in all\)'/);
 });
