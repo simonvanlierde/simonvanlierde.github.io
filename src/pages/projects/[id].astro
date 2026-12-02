@@ -4,6 +4,7 @@ import ProjectStory from "../../components/ProjectStory.astro";
 import SiteFooter from "../../components/SiteFooter.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import { figureText } from "../../data/projectSchema.ts";
+import { projectJsonLd } from "../../data/schemaOrg.ts";
 import { systemInput } from "../../data/systemMap.ts";
 import { buildModel } from "../../data/systemModel.ts";
 import Base from "../../layouts/Base.astro";
@@ -43,7 +44,7 @@ const dots = spine.ids.map((stage, i) => {
 });
 const width = (dots.at(-1) ?? 0) + 4;
 ---
-<Base title={`${project.data.title} — Simon van Lierde`} description={figureText(project.data.description, project.data.figures)}>
+<Base title={`${project.data.title} — Simon van Lierde`} description={figureText(project.data.description, project.data.figures)} jsonLd={projectJsonLd(project)}>
   <SiteHeader />
   <main id="main" tabindex="-1" class="container project-page">
     {

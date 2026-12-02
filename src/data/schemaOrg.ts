@@ -120,6 +120,16 @@ export const archiveJsonLd = (cards: ProjectCard[]) => ({
   ],
 });
 
+/**
+ * A project's own page, its canonical one: the project with the facts its metadata line shows. The
+ * node's @id is the one / and /archive/ use, so the three merge as one entity. The person is named
+ * only as the site header names them, since the page shows nothing else about them.
+ */
+export const projectJsonLd = (card: ProjectCard) => ({
+  "@context": "https://schema.org",
+  "@graph": [{ "@type": "Person", "@id": personId, name: cv.basics.name }, ...projectNodes([card], true)],
+});
+
 /** The CV page: its profile page, the person, and exactly the publications the page lists. */
 export const cvJsonLd = {
   "@context": "https://schema.org",

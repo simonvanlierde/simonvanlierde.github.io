@@ -92,20 +92,36 @@ test("the archive retains software metadata and the thesis dataset in structured
 });
 
 // A leak in structured data has no visible symptom (see tests/cv.spec.ts): each project node's version,
-// release date, DOI and licence must be on its archive row.
-test("every project fact in the archive's structured data is shown on its row", async ({ page }) => {
-  await page.goto("/archive/");
-  const graph: Record<string, unknown>[] = await page
-    .locator('script[type="application/ld+json"]')
-    .evaluate((el) => JSON.parse(el.textContent ?? "{}")["@graph"]);
-  const projects = graph.filter((node) => String(node["@id"]).includes("/#project-"));
-  expect(projects.some((node) => node.datePublished)).toBe(true);
-  for (const node of projects) {
-    const row = page.locator(`#${String(node["@id"]).split("#")[1]} .project-metadata`);
-    if (node.version) await expect(row).toContainText(`v${node.version}`);
-    if (node.datePublished) await expect(row.locator(`time[datetime="${node.datePublished}"]`)).toHaveCount(1);
-    for (const href of [node.identifier ?? [], node.license ?? []].flat() as string[])
-      await expect(row.locator(`a[href="${href}"]`)).toHaveCount(1);
+// release date, DOI and licence must be in that project's metadata line on the same page.
+const projectIds = readdirSync("src/content/projects").map((file) => file.replace(/\.md$/, ""));
+for (const path of ["/archive/", ...projectIds.map((id) => `/projects/${id}/`)]) {
+  test(`every project fact in the structured data on ${path} is shown there`, async ({ page }) => {
+    await page.goto(path);
+    const graph: Record<string, unknown>[] = await page
+      .locator('script[type="application/ld+json"]')
+      .evaluate((el) => JSON.parse(el.textContent ?? "{}")["@graph"]);
+    const projects = graph.filter((node) => String(node["@id"]).includes("/#project-"));
+    // A project page carries its own node, under the @id that / and /archive/ use for it.
+    if (path !== "/archive/")
+      expect(projects.map((node) => node["@id"])).toEqual([
+        `https://simonvanlierde.com/#project-${path.split("/")[2]}`,
+      ]);
+    for (const node of projects) {
+      const id = String(node["@id"]).split("#project-")[1];
+      const line = page.locator(`:is(#project-${id}, [data-project-story="${id}"]) .project-metadata`);
+      if (node.version) await expect(line).toContainText(`v${node.version}`);
+      if (node.datePublished) await expect(line.locator(`time[datetime="${node.datePublished}"]`)).toHaveCount(1);
+      for (const href of [node.identifier ?? [], node.license ?? []].flat() as string[])
+        await expect(line.locator(`a[href="${href}"]`)).toHaveCount(1);
+    }
+  });
+}
+
+test("the archive and a project page carry a dated project node", async ({ page }) => {
+  for (const path of ["/archive/", "/projects/credit-matrix/"]) {
+    await page.goto(path);
+    const raw = await page.locator('script[type="application/ld+json"]').textContent();
+    expect(JSON.parse(raw ?? "{}")["@graph"].some((node: Record<string, unknown>) => node.datePublished)).toBe(true);
   }
 });
 
