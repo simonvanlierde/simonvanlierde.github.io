@@ -29,4 +29,4 @@ stack:
 
 You park your bike in a big station garage, and hours later you cannot find it. I built Bikespot to save the spot in the words the garage itself uses: lane, side, rack level, floor and rack number.
 
-These garages are often underground with no signal, so it works offline and keeps everything on the phone, photos included. It speaks seven languages, and each one words a spot as a whole phrase.
+These garages are often underground with no signal, so it works offline and keeps everything on the phone, photos included. It speaks several languages, and each one words a spot as a whole phrase.

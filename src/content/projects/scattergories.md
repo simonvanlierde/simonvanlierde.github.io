@@ -30,4 +30,4 @@ stack:
 
 Scattergories needs a letter, a list of categories and a timer. I made this app to do those three at the table, with one phone flat in the middle. Everyone still writes on paper.
 
-Letters come from each language's own alphabet, and a letter that starts more words in that language's Wikipedia comes up more often. It has nine languages and needs no account or server.
+Letters come from each language's own alphabet, and a letter that starts more words in that language's Wikipedia comes up more often. It needs no account or server.
