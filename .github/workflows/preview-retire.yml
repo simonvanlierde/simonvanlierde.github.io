@@ -17,7 +17,7 @@ permissions:
 
 concurrency:
   group: preview-${{ github.event.pull_request.number || github.run_id }}
-  # A newer event for the same PR retires the same alias, so a cancelled run leaves nothing deployed.
+  # Cancels an in-flight preview upload, and a retire never waits as pending, where a newer pending preview could replace it.
   cancel-in-progress: true
 
 jobs:
