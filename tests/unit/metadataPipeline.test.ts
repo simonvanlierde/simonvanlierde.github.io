@@ -45,7 +45,7 @@ test("pinned tools generate citations and byte-accurate records; failures retain
   let body = `${JSON.stringify(metadata, null, 2)}  \n`;
   let status = 200;
   const server = createServer((req, res) => {
-    if (req.url?.includes("/missing/")) {
+    if (req.url?.includes("/missing/") || req.url?.endsWith("/schema.jsonld")) {
       res.writeHead(404);
       res.end();
       return;
@@ -183,7 +183,10 @@ test("failed R9lab totals, series or ledger retain the accepted snapshot and bot
 test("unsafe output ids publish no citation files", async () => {
   const folder = await mkdtemp(join(tmpdir(), "metadata-path-"));
   const cards = join(folder, "cards.json");
-  const server = createServer((_req, res) => res.end(JSON.stringify(metadata)));
+  const server = createServer((req, res) => {
+    if (req.url?.endsWith("/schema.jsonld")) res.writeHead(404).end();
+    else res.end(JSON.stringify(metadata));
+  });
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   const { port } = server.address() as { port: number };
   try {
@@ -232,7 +235,8 @@ test("a local publication failure restores all accepted files", async () => {
 test("overlapping refresh commands refuse the second writer before it changes accepted data", async () => {
   const started = Promise.withResolvers<void>();
   const finish = Promise.withResolvers<void>();
-  const server = createServer((_req, res) => {
+  const server = createServer((req, res) => {
+    if (req.url?.endsWith("/schema.jsonld")) return res.writeHead(404).end();
     started.resolve();
     void finish.promise.then(() => res.end(JSON.stringify(metadata)));
   });

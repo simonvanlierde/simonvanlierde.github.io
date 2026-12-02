@@ -77,3 +77,20 @@ export function parseCodemeta(raw) {
   if (!Object.keys(result).length) throw new Error("CodeMeta has no bibliographic fields, version, DOI or licence");
   return result;
 }
+
+const schemaContexts = ["https://schema.org", "https://schema.org/", "http://schema.org", "http://schema.org/"];
+
+/**
+ * A repository's `schema.jsonld` (citesync export) as one software node without its `@context`.
+ * Throws on anything else: the node is embedded in a page, so only the shape the site merges is accepted.
+ */
+export function parseSchemaJsonld(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("schema.jsonld must be an object");
+  const { "@context": context, "@id": _id, ...node } = raw;
+  if (!schemaContexts.includes(context)) throw new Error("schema.jsonld @context must be https://schema.org");
+  if (!["SoftwareSourceCode", "SoftwareApplication"].includes(node["@type"])) {
+    throw new Error("schema.jsonld @type must be SoftwareSourceCode or SoftwareApplication");
+  }
+  if ("@graph" in node) throw new Error("schema.jsonld must be a single node, not a @graph");
+  return node;
+}

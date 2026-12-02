@@ -68,13 +68,13 @@ test("CodeMeta 2.0 list contexts and PropertyValue identifiers need no context f
 });
 
 test("project nodes use committed metadata without changing handwritten titles and tags", () => {
-  const repo = "https://github.com/simonvanlierde/credit-matrix";
+  const repo = "https://github.com/simonvanlierde/sourceledger";
   const data = { title: "Handwritten title", description: "A tool", repo, tags: ["Python", "Research"], links: [] };
-  const [node] = projectNodes([{ id: "credit-matrix", data }]);
+  const [node] = projectNodes([{ id: "sourceledger", data }]);
   assert.ok("codeRepository" in node);
   assert.equal(node.name, data.title);
   assert.equal(node.version, projectMetadata(repo)?.version);
-  assert.equal(node.identifier, "https://doi.org/10.5281/zenodo.21213659");
+  assert.equal(node.identifier, "https://doi.org/10.5281/zenodo.23460694");
   assert.equal(node.license, "https://spdx.org/licenses/MIT");
   assert.deepEqual(node.programmingLanguage, ["Python"]);
   assert.deepEqual(node.keywords, ["Research"]);
@@ -118,6 +118,7 @@ test("refresh updates successes and keeps each failed repository's last good met
     globalThis.fetch = async (url) => {
       if (++started === 6) { clearTimeout(deadline); ready.resolve(); }
       await ready.promise;
+      if (url.endsWith('/schema.jsonld')) return new Response('', {status: 404});
       if (url.includes('/success/')) return Response.json({'@context': 'https://w3id.org/codemeta/3.0', '@type': 'SoftwareSourceCode', name: 'Example', author: {name: 'Alex River'}, license: 'https://spdx.org/licenses/MIT', datePublished: '2026-11-12', version: '2.0.0'});
       if (url.includes('/malformed/')) return Response.json({license: 'javascript:alert(1)'});
       if (url.includes('/invalid-doi/')) return Response.json({version: '2.0.0', identifier: 'doi:not-a-doi'});

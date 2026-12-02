@@ -1,7 +1,7 @@
 // Refresh each repository independently; a failed download, export or record keeps its accepted snapshot.
 import { resolve } from "node:path";
 import process from "node:process";
-import { parseCodemeta } from "./codemeta.mjs";
+import { parseCodemeta, parseSchemaJsonld } from "./codemeta.mjs";
 import {
   acquireMetadataLock,
   capture,
@@ -33,12 +33,21 @@ const refreshed = await Promise.all(
       if (!response.ok) throw new Error(`GET codemeta.json returned ${response.status}`);
       const source = await capture(response, `codemeta-${id}`, url);
       const metadata = parseCodemeta(source.parsed);
+      // Optional: most repositories have no schema.jsonld. One that is present but malformed fails this repository.
+      const schemaResponse = await fetch(`${base}/${match[1]}/HEAD/schema.jsonld`, {
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (!schemaResponse.ok && schemaResponse.status !== 404) {
+        throw new Error(`GET schema.jsonld returned ${schemaResponse.status}`);
+      }
+      const jsonld = schemaResponse.ok ? parseSchemaJsonld(await schemaResponse.json()) : undefined;
       const generated = await generateMetadata({ kind: "project", cardId: id, sources: [source] });
       return {
         repo: card.repo,
         generated,
         metadata: {
           ...metadata,
+          ...(jsonld ? { jsonld } : {}),
           fetched_at: source.retrievedAt.slice(0, 10),
           citation: generated.citation,
           sourceId: source.id,

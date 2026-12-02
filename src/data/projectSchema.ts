@@ -10,6 +10,8 @@ export interface ProjectMetadata {
   version?: string;
   doi?: string;
   license?: string | string[];
+  /** The repository's own schema.org node (citesync `schema.jsonld`), when it publishes one. */
+  jsonld?: Record<string, unknown>;
   fetched_at: string;
   sourceId?: string;
   citation?: {
@@ -131,17 +133,20 @@ export function projectNodes(cards: ProjectCard[]) {
     const keywords = tags.filter((tag) => !isLanguage(tag));
     const code = {
       "@type": "SoftwareSourceCode",
-      "@id": `${site}/#project-${card.id}`,
-      name: title,
-      description,
       codeRepository: repo,
-      author,
       ...(demo ? { url: demo } : {}),
       ...(metadata?.version ? { version: metadata.version } : {}),
       ...(metadata?.doi ? { identifier: metadata.doi } : {}),
       ...(metadata?.license ? { license: metadata.license } : {}),
       ...(programmingLanguage.length ? { programmingLanguage } : {}),
       ...(keywords.length ? { keywords } : {}),
+      // The repository's own node wins, except for what ties it to this page: the site's id, the
+      // card's visible name and description, and the author link to the site's person.
+      ...metadata?.jsonld,
+      "@id": `${site}/#project-${card.id}`,
+      name: title,
+      description,
+      author,
     };
     const link = datasetLink(card);
     if (!link) return [code];
