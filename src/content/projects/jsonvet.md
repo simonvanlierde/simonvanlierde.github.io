@@ -31,7 +31,7 @@ figures:
     as_of: "2026-10-13"
   speedup:
     value: "2,098"
-    source: https://github.com/simonvanlierde/jsonvet/blob/main/docs/design.md#speed
+    source: https://github.com/simonvanlierde/jsonvet/blob/aca119ff752b933ae52067fb1c0a8278a80888f5/docs/design.md#speed
     as_of: "2026-11-27"
 serves:
   - builders
@@ -47,19 +47,19 @@ story_figures:
     as_of: "2026-10-13"
   megabytes:
     value: "1.8"
-    source: https://github.com/simonvanlierde/jsonvet/blob/main/docs/design.md#speed
+    source: https://github.com/simonvanlierde/jsonvet/blob/aca119ff752b933ae52067fb1c0a8278a80888f5/docs/design.md#speed
     as_of: "2026-11-27"
   other_cases:
     value: "four"
-    source: https://github.com/simonvanlierde/jsonvet/blob/main/docs/design.md#speed
+    source: https://github.com/simonvanlierde/jsonvet/blob/aca119ff752b933ae52067fb1c0a8278a80888f5/docs/design.md#speed
     as_of: "2026-11-27"
   least_speedup:
     value: "6"
-    source: https://github.com/simonvanlierde/jsonvet/blob/main/docs/design.md#speed
+    source: https://github.com/simonvanlierde/jsonvet/blob/aca119ff752b933ae52067fb1c0a8278a80888f5/docs/design.md#speed
     as_of: "2026-11-27"
   most_speedup:
     value: "40"
-    source: https://github.com/simonvanlierde/jsonvet/blob/main/docs/design.md#speed
+    source: https://github.com/simonvanlierde/jsonvet/blob/aca119ff752b933ae52067fb1c0a8278a80888f5/docs/design.md#speed
     as_of: "2026-11-27"
 ---
 
@@ -69,4 +69,4 @@ jsonvet began as a fork of check-json5 by Ben Mares, a Python hook. I wrote one 
 
 With positions for everything, more became possible. It now formats every flavour it reads and leaves your comments where they are. It checks a file against a JSON Schema and points at the line of each wrong value. It repairs what has a safe fix. You can run it as a git hook, a GitHub Action, a command or a Rust library, and there is a playground that checks the text you paste without sending it anywhere.
 
-The large JSON5 file is {megabytes} MB. On the {other_cases} other test cases it is {least_speedup} to {most_speedup} times faster. The tests run on Linux, macOS and Windows, with fuzzing and mutation testing.
+Beyond that {megabytes} MB JSON5 file, jsonvet is {least_speedup} to {most_speedup} times faster than check-json5 on the {other_cases} other test cases. The tests run on Linux, macOS and Windows, with fuzzing and mutation testing.
