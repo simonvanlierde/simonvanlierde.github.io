@@ -6,7 +6,9 @@ const systemTheme = matchMedia("(prefers-color-scheme: dark)");
 const remember = (v) => {
   try {
     localStorage.setItem("theme", v);
-  } catch {}
+  } catch {
+    // Keep the current theme without saving it.
+  }
 };
 
 const isDark = () => {
@@ -29,7 +31,9 @@ const toRgb = (color) => {
 const sync = () => {
   const dark = isDark();
   const color = toRgb(getComputedStyle(document.body).backgroundColor);
-  metas.forEach((meta) => { meta.content = color; });
+  metas.forEach((meta) => {
+    meta.content = color;
+  });
   btn?.setAttribute("aria-pressed", String(dark));
 };
 
