@@ -115,6 +115,16 @@ test("a project page shows the card's Markdown body as its story, and no story s
   }
 });
 
+test("a project page sets the description and the story on one measure", async ({ page }) => {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/projects/jsonvet/");
+    const description = await page.locator(".story-description").boundingBox();
+    const story = await page.locator(".story-body").boundingBox();
+    expect(story?.width).toBeCloseTo(description?.width ?? 0, 0);
+  }
+});
+
 test("project titles open websites and keep source links, with repositories as the fallback", async ({ page }) => {
   for (const [id, website] of [
     ["jsonvet", "https://simonvanlierde.com/jsonvet/"],

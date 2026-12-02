@@ -72,7 +72,8 @@ const totals = [
 
 <style>
   .project-story { font: 400 18px/1.6 var(--font-sans); width: 100%; min-width: 0; container-type: inline-size; container-name: story; }
-  .project-story > p { max-width: 75ch; }
+  /* Description and story share one measure: --measure is in ch, so both carry the same font size. */
+  .project-story > p { max-width: var(--measure); }
   .project-story p + p { margin-top: 16px; }
   h2, h3 { font: italic 25px/1.2 var(--font-sans); margin-block: 32px 12px; text-wrap: balance; }
   .r9lab__chart { container-type: inline-size; container-name: chart; margin-block: 24px; }
@@ -94,7 +95,7 @@ const totals = [
     .story-actions > li { min-width: 0; }
   }
   @container story (min-width: 40rem) {
-    .project-story > p:not(.story-source):not(.story-technologies), .story-body :global(p) { font-size: 20px; }
+    .project-story > p:not(.story-source):not(.story-technologies), .story-body { font-size: 20px; }
   }
   :global([data-theme="dark"]) .story-preview img { filter: brightness(0.88); }
   @media (prefers-color-scheme: dark) { :global(:root:not([data-theme="light"])) .story-preview img { filter: brightness(0.88); } }
