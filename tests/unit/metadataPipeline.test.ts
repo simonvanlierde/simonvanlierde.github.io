@@ -291,3 +291,19 @@ test("publication formats generated snapshots before writing and preserves expor
   );
   assert.deepEqual(await tree(folder), accepted);
 });
+
+test("each committed provenance record is the last line of its public log", async () => {
+  const records = JSON.parse(await readFile("src/data/provenance.json", "utf8"));
+  for (const [id, entry] of Object.entries(records) as [
+    string,
+    { record: string; sha256: string; retrieved_at: string },
+  ][]) {
+    const lines = (await readFile(`public${entry.record}`, "utf8")).trim().split("\n");
+    const last = JSON.parse(lines.at(-1) ?? "{}");
+    assert.deepEqual(
+      { sha256: entry.sha256, retrieved_at: entry.retrieved_at },
+      { sha256: last.sha256, retrieved_at: last.retrieved_at },
+      id,
+    );
+  }
+});
