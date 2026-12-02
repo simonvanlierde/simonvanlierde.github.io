@@ -10,8 +10,11 @@ export interface ProjectMetadata {
   version?: string;
   doi?: string;
   license?: string | string[];
-  /** The repository's own schema.org node (citesync `schema.jsonld`), when it publishes one. */
-  jsonld?: Record<string, unknown>;
+  /** What the repository's citesync `schema.jsonld` adds to its node; see `parseSchemaJsonld`. */
+  jsonld?: {
+    datePublished?: string;
+    contributor?: { "@type": string; "@id"?: string; name?: string; givenName?: string; familyName?: string }[];
+  };
   fetched_at: string;
   sourceId?: string;
   citation?: {
@@ -132,21 +135,20 @@ export function projectNodes(cards: ProjectCard[]) {
     const programmingLanguage = tags.filter(isLanguage);
     const keywords = tags.filter((tag) => !isLanguage(tag));
     const code = {
+      // The repository's file only adds what the site does not set below.
+      ...metadata?.jsonld,
       "@type": "SoftwareSourceCode",
+      "@id": `${site}/#project-${card.id}`,
+      name: title,
+      description,
       codeRepository: repo,
+      author,
       ...(demo ? { url: demo } : {}),
       ...(metadata?.version ? { version: metadata.version } : {}),
       ...(metadata?.doi ? { identifier: metadata.doi } : {}),
       ...(metadata?.license ? { license: metadata.license } : {}),
       ...(programmingLanguage.length ? { programmingLanguage } : {}),
       ...(keywords.length ? { keywords } : {}),
-      // The repository's own node wins, except for what ties it to this page: the site's id, the
-      // card's visible name and description, and the author link to the site's person.
-      ...metadata?.jsonld,
-      "@id": `${site}/#project-${card.id}`,
-      name: title,
-      description,
-      author,
     };
     const link = datasetLink(card);
     if (!link) return [code];

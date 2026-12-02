@@ -15,6 +15,8 @@ import { readCards } from "./projectCards.mjs";
 await acquireMetadataLock();
 
 const out = "src/data/codemeta.json";
+const maxSchemaBytes = 64 * 1024;
+const tooLarge = `schema.jsonld is larger than ${maxSchemaBytes} bytes`;
 const previous = await readJson(resolve(metadataRoot, out));
 const provenance = await readJson(resolve(metadataRoot, "src/data/provenance.json"));
 const files = {};
@@ -34,20 +36,28 @@ const refreshed = await Promise.all(
       const source = await capture(response, `codemeta-${id}`, url);
       const metadata = parseCodemeta(source.parsed);
       // Optional: most repositories have no schema.jsonld. One that is present but malformed fails this repository.
-      const schemaResponse = await fetch(`${base}/${match[1]}/HEAD/schema.jsonld`, {
-        signal: AbortSignal.timeout(30_000),
-      });
+      const schemaUrl = `${base}/${match[1]}/HEAD/schema.jsonld`;
+      const schemaResponse = await fetch(schemaUrl, { signal: AbortSignal.timeout(30_000) });
       if (!schemaResponse.ok && schemaResponse.status !== 404) {
         throw new Error(`GET schema.jsonld returned ${schemaResponse.status}`);
       }
-      const jsonld = schemaResponse.ok ? parseSchemaJsonld(await schemaResponse.json()) : undefined;
-      const generated = await generateMetadata({ kind: "project", cardId: id, sources: [source] });
+      const sources = [source];
+      let jsonld;
+      if (schemaResponse.ok) {
+        // A citesync export is under 2 KB; the cap keeps a runaway file out of memory and the snapshot.
+        if (Number(schemaResponse.headers.get("content-length")) > maxSchemaBytes) throw new Error(tooLarge);
+        const schema = await capture(schemaResponse, `schema-${id}`, schemaUrl);
+        if (Buffer.byteLength(schema.body, "base64") > maxSchemaBytes) throw new Error(tooLarge);
+        jsonld = parseSchemaJsonld(schema.parsed);
+        sources.push(schema);
+      }
+      const generated = await generateMetadata({ kind: "project", cardId: id, sources });
       return {
         repo: card.repo,
         generated,
         metadata: {
           ...metadata,
-          ...(jsonld ? { jsonld } : {}),
+          ...(jsonld && Object.keys(jsonld).length ? { jsonld } : {}),
           fetched_at: source.retrievedAt.slice(0, 10),
           citation: generated.citation,
           sourceId: source.id,

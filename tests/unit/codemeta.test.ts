@@ -68,14 +68,18 @@ test("CodeMeta 2.0 list contexts and PropertyValue identifiers need no context f
 });
 
 test("project nodes use committed metadata without changing handwritten titles and tags", () => {
-  const repo = "https://github.com/simonvanlierde/sourceledger";
+  // credit-matrix publishes a schema.jsonld too, which must not replace the card's text, tags or metadata.
+  const repo = "https://github.com/simonvanlierde/credit-matrix";
   const data = { title: "Handwritten title", description: "A tool", repo, tags: ["Python", "Research"], links: [] };
-  const [node] = projectNodes([{ id: "sourceledger", data }]);
+  const [node] = projectNodes([{ id: "credit-matrix", data }]);
+  const metadata = projectMetadata(repo);
+  assert.ok(metadata?.jsonld, "credit-matrix has a schema.jsonld in the snapshot");
   assert.ok("codeRepository" in node);
+  assert.equal(node.codeRepository, repo);
   assert.equal(node.name, data.title);
-  assert.equal(node.version, projectMetadata(repo)?.version);
-  assert.equal(node.identifier, "https://doi.org/10.5281/zenodo.23460694");
-  assert.equal(node.license, "https://spdx.org/licenses/MIT");
+  assert.equal(node.version, metadata.version);
+  assert.equal(node.identifier, metadata.doi);
+  assert.equal(node.license, metadata.license);
   assert.deepEqual(node.programmingLanguage, ["Python"]);
   assert.deepEqual(node.keywords, ["Research"]);
 });
@@ -99,14 +103,18 @@ test("refresh updates successes and keeps each failed repository's last good met
       "metadata.py.lock",
     ])
       await cp(join(root, "scripts", script), join(dir, "scripts", script));
-    for (const id of ["success", "malformed", "invalid-doi", "unavailable", "missing", "new"]) {
+    const schemaIds = ["schema-error", "schema-malformed", "schema-large"];
+    for (const id of ["success", "malformed", "invalid-doi", "unavailable", "missing", "new", ...schemaIds]) {
       await writeFile(join(dir, `src/content/projects/${id}.md`), `---\nrepo: ${repo(id)}\n---\n`);
     }
     await writeFile(
       join(dir, "src/data/codemeta.json"),
       JSON.stringify(
         Object.fromEntries(
-          ["success", "malformed", "invalid-doi", "unavailable", "missing", "removed"].map((id) => [repo(id), old]),
+          ["success", "malformed", "invalid-doi", "unavailable", "missing", "removed", ...schemaIds].map((id) => [
+            repo(id),
+            old,
+          ]),
         ),
       ),
     );
@@ -118,8 +126,15 @@ test("refresh updates successes and keeps each failed repository's last good met
     globalThis.fetch = async (url) => {
       if (++started === 6) { clearTimeout(deadline); ready.resolve(); }
       await ready.promise;
-      if (url.endsWith('/schema.jsonld')) return new Response('', {status: 404});
-      if (url.includes('/success/')) return Response.json({'@context': 'https://w3id.org/codemeta/3.0', '@type': 'SoftwareSourceCode', name: 'Example', author: {name: 'Alex River'}, license: 'https://spdx.org/licenses/MIT', datePublished: '2026-11-12', version: '2.0.0'});
+      const schema = {'@context': 'https://schema.org', '@type': 'SoftwareSourceCode', name: 'Example', datePublished: '2026-11-12'};
+      if (url.endsWith('/schema.jsonld')) {
+        if (url.includes('/success/')) return Response.json({...schema, contributor: [{'@type': 'Person', '@id': 'https://orcid.org/0000-0002-1825-0097', name: 'Sam Lee'}]});
+        if (url.includes('/schema-error/')) return new Response('', {status: 500});
+        if (url.includes('/schema-malformed/')) return Response.json({...schema, contributor: {'@type': 'Person', '@id': 'https://simonvanlierde.com/#person', name: 'X'}});
+        if (url.includes('/schema-large/')) return Response.json({...schema, description: 'x'.repeat(70000)});
+        return new Response('', {status: 404});
+      }
+      if (url.includes('/success/') || url.includes('/schema-')) return Response.json({'@context': 'https://w3id.org/codemeta/3.0', '@type': 'SoftwareSourceCode', name: 'Example', author: {name: 'Alex River'}, license: 'https://spdx.org/licenses/MIT', datePublished: '2026-11-12', version: '2.0.0'});
       if (url.includes('/malformed/')) return Response.json({license: 'javascript:alert(1)'});
       if (url.includes('/invalid-doi/')) return Response.json({version: '2.0.0', identifier: 'doi:not-a-doi'});
       if (url.includes('/unavailable/')) return new Response('', {status: 503});
@@ -139,9 +154,20 @@ test("refresh updates successes and keeps each failed repository's last good met
       license: "https://spdx.org/licenses/MIT",
       datePublished: "2026-11-12",
       version: "2.0.0",
+      jsonld: {
+        datePublished: "2026-11-12",
+        contributor: [{ "@type": "Person", "@id": "https://orcid.org/0000-0002-1825-0097", name: "Sam Lee" }],
+      },
       fetched_at: new Date().toISOString().slice(0, 10),
     });
-    for (const id of ["malformed", "invalid-doi", "unavailable", "missing"]) assert.deepEqual(next[repo(id)], old);
+    const provenance = JSON.parse(await readFile(join(dir, "src/data/provenance.json"), "utf8"));
+    assert.equal(
+      provenance["schema-success"]?.url,
+      `${repo("success").replace("https://github.com", "https://raw.githubusercontent.com")}/HEAD/schema.jsonld`,
+    );
+    for (const id of ["malformed", "invalid-doi", "unavailable", "missing", ...schemaIds]) {
+      assert.deepEqual(next[repo(id)], old, id);
+    }
     assert.equal(next[repo("new")], undefined);
     assert.equal(next[repo("removed")], undefined);
   } finally {

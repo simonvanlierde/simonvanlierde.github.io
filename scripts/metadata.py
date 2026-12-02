@@ -74,7 +74,8 @@ def generate(request: dict) -> dict:
             body = base64.b64decode(item["body"], validate=True)
             downloaded = folder / "codemeta.json"
             downloaded.write_bytes(body)
-            if request["kind"] == "project":
+            # A project's other sources (its schema.jsonld) are only recorded; citations come from CodeMeta.
+            if request["kind"] == "project" and sid.startswith("codemeta-"):
                 (folder / "citesync.toml").write_text(
                     'source = "codemeta.json"\nrequired-fields = { "codemeta.json" = ["name", "author", "license"] }\n',
                     encoding="utf-8",
