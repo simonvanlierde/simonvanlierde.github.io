@@ -387,6 +387,8 @@ const distinctFacts: Record<string, string[]> = {
   tide: ["six", "2.58"],
   // The smallest speed-up on the other cases, beside the description's six dialects.
   jsonvet: ["6"],
+  // SuperLU's time for one score, which rounds to the description's first-report slowdown of 5.
+  "brightway-benchmarks": ["4.98"],
 };
 
 test("a project page gives each number once: the story repeats none from its description or totals", async ({
