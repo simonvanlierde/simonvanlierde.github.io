@@ -36,7 +36,7 @@ const figs = [
   { id: "svg-f", cls: "fig f-full", g: geo, sfx: "-f" },
   { id: "svg-c", cls: "fig f-compact", g: geoC, sfx: "-c" },
 ];
-const personal = `Personal apps · ${model.input.personal}`;
+const personal = `Personal apps, not on the map · ${model.input.personal}`;
 const q = "Search stages, projects, libraries, datasets";
 ---
 
@@ -62,7 +62,7 @@ const q = "Search stages, projects, libraries, datasets";
   <main id="main" tabindex="-1" class="mn">
     <p class="sr" id="sm-summary">{summary(model)}</p>
     <p class="sr" id="sm-kbdesc">
-      Keyboard: Tab enters the figure once. Up and Down follow the spine, Home and End jump to the first and last item, Right
+      Keyboard: Tab enters the figure once. Up and Down move along the stages and projects, Home and End jump to the first and last item, Right
       jumps to the first library reached and Left returns, Enter pins, Escape clears, slash searches, question mark lists the keys.
     </p>
     <div class="sr" id="live" role="status" aria-live="polite"></div>
@@ -71,7 +71,7 @@ const q = "Search stages, projects, libraries, datasets";
     <h1 class="sentence" id="sent">{sentence}</h1>
     <div class="ctrlrow">
       <div class="ctrl js-only" id="ctrl" set:html={controls(model, pin)} />
-      <div class="kkey" id="kkey" style={`--ck:${geoC.dock.top - 124}px`} aria-label="Contribution key" set:html={kindKey(model)} />
+      <div class="kkey" id="kkey" style={`--ck:${geoC.dock.top - 124}px`} aria-label="Key to the work types" set:html={kindKey(model)} />
     </div>
     <div class="srch js-only">
       <input id="q" type="search" placeholder={q} aria-label="Search stages, projects, libraries and datasets" autocomplete="off" spellcheck="false" />
@@ -86,7 +86,7 @@ const q = "Search stages, projects, libraries, datasets";
         viewBox={`0 0 ${f.g.k.W} ${f.g.H}`}
         role="group"
         focusable="false"
-        aria-label="System map: stages of the research cycle with projects, the datasets they read and publish, and the libraries they check and improve"
+        aria-label="System map: stages of the research cycle with projects, the datasets they read and publish, and the libraries they check or improve"
         aria-describedby="sm-summary sm-kbdesc"
         class={`${f.cls}${pin ? " act" : ""}`}
         set:html={renderSvg(model, f.g, pin, f.sfx)}
@@ -108,7 +108,7 @@ const q = "Search stages, projects, libraries, datasets";
     <button type="button" class="hb js-only" id="helpbtn" aria-expanded="false" aria-controls="help" style={`--t:${H - 26}px;--c:${geoC.H - 26}px`}>Keyboard and help</button>
     <div class="help" id="help" role="dialog" aria-label="Keyboard shortcuts" hidden>
       <p><kbd>Tab</kbd> enters the figure, once</p>
-      <p><kbd>&uarr;</kbd><kbd>&darr;</kbd> follow the spine</p>
+      <p><kbd>&uarr;</kbd><kbd>&darr;</kbd> move along the stages and projects</p>
       <p><kbd>Home</kbd><kbd>End</kbd> first, last</p>
       <p><kbd>&rarr;</kbd> first library reached, <kbd>&larr;</kbd> back</p>
       <p><kbd>Enter</kbd> pins, <kbd>Esc</kbd> clears</p>

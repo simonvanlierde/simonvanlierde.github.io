@@ -473,7 +473,7 @@ function init() {
           state.from && srcs.includes(state.from)
             ? state.from
             : srcs.sort((a, b) => ordSpine.indexOf(a) - ordSpine.indexOf(b))[0];
-        if (!next) msg = "No station reaches this library";
+        if (!next) msg = "No project reaches this library";
       } else if (k[0] === "p") {
         next = E.filter((e) => e.src === k && e.ds).map((e) => e.dst)[0];
         if (!next) msg = `No datasets for ${nameOf(k)}`;

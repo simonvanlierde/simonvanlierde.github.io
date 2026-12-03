@@ -29,7 +29,7 @@ export const upstream: UpstreamProject[] = [
   {
     name: "lca_algebraic",
     repo: "oie-mines-paristech/lca_algebraic",
-    what: "fixed truncated-normal and lognormal sampling, method lookup and a cache that went stale across time zones; sped up parameter expansion, and [cut the Sobol analysis step from 3.13 s to 0.16 s in a 20-parameter benchmark] when second-order indices are not needed",
+    what: "fixed truncated-normal and lognormal sampling, method lookup and a cache that went stale across time zones; sped up parameter expansion, and [cut the Sobol sensitivity analysis step from 3.13 s to 0.16 s in a 20-parameter benchmark] when second-order indices are not needed",
     prs: [106, 107, 108, 109, 110],
   },
   {
@@ -71,13 +71,13 @@ export const upstream: UpstreamProject[] = [
   {
     name: "Activity Browser",
     repo: "LCA-ActivityBrowser/activity-browser",
-    what: "[kept parameter amounts editable], loaded scenario files with empty keys, kept a Monte Carlo seed of 0, kept impacts of activities with an empty field when aggregating contributions, and checked the online project templates once per session",
+    what: "[kept parameter amounts editable], loaded scenario files with empty keys, counted a Monte Carlo seed of 0 as a seed, stopped dropping activities with an empty field from the contribution analysis, and checked the online project templates once per session",
     prs: [1743, 1744, 1754, 1766],
   },
   {
     name: "SALib",
     repo: "SALib/SALib",
-    what: "let ProblemSpec take samples and results as plain lists, kept a random seed of 0, drew the delta subset without replacement, added tests for the sampling and analysis command-line tools, and made the analyze CLI validate inputs like ProblemSpec, use the analysis defaults and read radial resamples",
+    what: "let ProblemSpec take samples and results as plain lists, honoured a random seed of 0, drew the delta subset without replacement, added tests for the sampling and analysis command-line tools, and made the analyze CLI validate inputs like ProblemSpec, use the analysis defaults and read radial resamples",
     prs: [700, 706, 710, 713, 714, 715],
   },
   {

@@ -1,6 +1,6 @@
 // The card shown for a selected item: its name, one line, its dated numbers, what it connects to and
 // its links. Built at build time as HTML, once for the dock under the figure and once for the phone's sheet.
-import { type Model, plural, SET_NAMES } from "./systemModel.ts";
+import { type Model, plural, RELATION_NAMES, SET_NAMES } from "./systemModel.ts";
 
 export const esc = (s: string | number) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
@@ -63,17 +63,17 @@ export function card(m: Model, key: string): Card {
       });
     if (ck.length)
       rows.push({
-        t: `${k("Checks")} ${dim(`${plural(ck.length, "library", "libraries")}: ${ck.map((e) => esc(nameOf(e.dst) ?? "")).join(", ")}`)}`,
+        t: `${k(RELATION_NAMES.checks)} ${dim(`${plural(ck.length, "library", "libraries")}: ${ck.map((e) => esc(nameOf(e.dst) ?? "")).join(", ")}`)}`,
       });
     if (uses.length) rows.push({ t: `${k("Reads")} ${dim(uses.map((e) => esc(nameOf(e.dst) ?? "")).join(", "))}` });
     if (pub.length) rows.push({ t: `${k("Publishes")} ${dim(pub.map((e) => esc(nameOf(e.dst) ?? "")).join(", "))}` });
     for (const e of imp) {
       const l = L.get(e.dst.slice(2));
       for (const x of [...(l?.prs.filter((pr) => pr.via === p.id) ?? [])].sort(byNewest))
-        rows.push({ t: `${k("Improves")} ${link(x.u, `${l?.name} #${x.n} ${x.t}`)}`, d: x.d });
+        rows.push({ t: `${k(RELATION_NAMES.improves)} ${link(x.u, `${l?.name} #${x.n} ${x.t}`)}`, d: x.d });
     }
     const nI = imp.reduce((s, e) => s + e.n, 0);
-    const cap = `Highlighted: ${[ck.length ? plural(ck.length, "check") : "", nI ? plural(nI, "improvement") : "", uses.length ? `${uses.length} read` : "", pub.length ? `${pub.length} published` : ""].filter(Boolean).join(", ") || "no lines"}`;
+    const cap = `Highlighted: ${[ck.length ? plural(ck.length, "check") : "", nI ? plural(nI, "merged PR") : "", uses.length ? `${uses.length} read` : "", pub.length ? `${pub.length} published` : ""].filter(Boolean).join(", ") || "no lines"}`;
     return {
       title: p.name,
       sub: m.kindLabel(p.kind),
@@ -105,8 +105,8 @@ export function card(m: Model, key: string): Card {
       sub: `Library · ${l.family}`,
       glyph: "library",
       line: count
-        ? `${plural(count, "merged PR")}, ${l.prs[0].d} to ${sameYear(l.prs[0].d, l.prs[count - 1].d)}.${untied ? ` ${untied} with no project of mine.` : ""}`
-        : "No merged PRs of mine. Only checked.",
+        ? `${plural(count, "merged PR")}, ${l.prs[0].d} to ${sameYear(l.prs[0].d, l.prs[count - 1].d)}.${untied ? ` ${untied} on my own.` : ""}`
+        : "No merged PRs of mine. A project of mine checks against it.",
       links: [
         link(l.url, "Source"),
         count ? link(`${l.url}/pulls?q=is%3Apr+is%3Amerged+author%3Asimonvanlierde`, "All my PRs") : "",
@@ -172,7 +172,7 @@ export function card(m: Model, key: string): Card {
   if (!r) throw new Error(`no route ${key}`);
   const libs = r.reach.filter((x) => x[0] === "l").map((x) => nameOf(x) ?? "");
   const dsets = r.reach.filter((x) => x[0] === "d").map((x) => nameOf(x) ?? "");
-  const rows: Row[] = [{ t: `${k("Stations")} ${dim(r.projs.map((id) => esc(P.get(id)?.name ?? "")).join(", "))}` }];
+  const rows: Row[] = [{ t: `${k("Projects")} ${dim(r.projs.map((id) => esc(P.get(id)?.name ?? "")).join(", "))}` }];
   if (libs.length) rows.push({ t: `${k("Libraries")} ${dim(esc(libs.join(", ")))}` });
   if (dsets.length) rows.push({ t: `${k("Datasets")} ${dim(esc(dsets.join(", ")))}` });
   const reaching = new Set(r.edges.map((id) => m.EB.get(id)?.src));
@@ -183,12 +183,12 @@ export function card(m: Model, key: string): Card {
     });
   return {
     title: r.label,
-    sub: `${SET_NAMES[r.set]} route`,
+    sub: SET_NAMES[r.set],
     glyph: r.set === "kind" ? r.id : null,
-    line: `${plural(r.projs.length, "station")}, reaches ${plural(libs.length, "library", "libraries")}${dsets.length ? ` and ${plural(dsets.length, "dataset")}` : ""}.`,
+    line: `${plural(r.projs.length, "project")}, reaches ${plural(libs.length, "library", "libraries")}${dsets.length ? ` and ${plural(dsets.length, "dataset")}` : ""}.`,
     links: "",
     rows,
-    cap: `Highlighted: route ${r.label}, ${plural(r.projs.length, "station")}`,
+    cap: `Highlighted: ${r.label}, ${plural(r.projs.length, "project")}`,
   };
 }
 
@@ -215,7 +215,7 @@ export const kindKey = (m: Model) =>
 export function restHtml(m: Model) {
   const i = m.input;
   const t = m.totals;
-  return `<div class="rest-l"><p><b>${i.projects.length}</b> projects in ${i.stages.length} stages, <b>${i.libs.length}</b> libraries, <b>${i.dsets.length}</b> datasets, <b>${t.prs}</b> merged PRs: <b>${t.tied}</b> through a project, <b>${t.untied}</b> to libraries with no project of mine</p></div>`;
+  return `<div class="rest-l"><p><b>${i.projects.length}</b> projects in ${i.stages.length} stages, <b>${i.libs.length}</b> libraries, <b>${i.dsets.length}</b> datasets, <b>${t.prs}</b> merged PRs: <b>${t.tied}</b> through a project, <b>${t.untied}</b> on my own</p></div>`;
 }
 
 const plain = (html: string) =>

@@ -13,7 +13,7 @@ const record = sourceRecord(sourceId);
   <a href={record.url}>{label}</a>
   {record.retrieved_at && <span>Retrieved <time datetime={record.retrieved_at}>{record.retrieved_at.slice(0, 10)}</time></span>}
   <a href={record.record} download aria-label={`Source record for ${label}`}>Source record</a>
-  {record.changed && <span>Source changed since the previous download</span>}
+  {record.changed && <span>Changed since the last download</span>}
 </p>}
 
 <style>

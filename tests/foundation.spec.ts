@@ -145,7 +145,7 @@ test("keyboard users can skip content, navigate the shell and change theme", asy
 
 test("the homepage leads with the map while the CV retains the portrait", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("I build and improve");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("industrial ecology");
   await expect(page.locator("[data-sm]")).toBeVisible();
   await expect(page.locator("[data-sm]").getByRole("img", { name: "Portrait of Simon van Lierde" })).toHaveCount(0);
   await page.goto("/cv/");

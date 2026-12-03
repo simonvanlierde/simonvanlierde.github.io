@@ -8,7 +8,7 @@ import { ProjectSchema } from "../../src/data/projectSchema.ts";
 import { card, dockHtml, esc, restHtml } from "../../src/data/systemCards.ts";
 import { COMPACT, type Geometry, LP, layout, PORTX, sample, XT } from "../../src/data/systemLayout.ts";
 import { systemInput } from "../../src/data/systemMap.ts";
-import { buildModel, type MapInput, MIN_ROUTES, MIN_STATIONS } from "../../src/data/systemModel.ts";
+import { buildModel, longDate, type MapInput, MIN_ROUTES, MIN_STATIONS } from "../../src/data/systemModel.ts";
 import { renderPhone, renderSvg, twin } from "../../src/data/systemRender.ts";
 import upstreamJson from "../../src/data/upstream.json" with { type: "json" };
 import { upstream } from "../../src/data/upstream.ts";
@@ -47,7 +47,7 @@ test("every total on the figure is derived from the PR snapshot and the graph", 
   assert.match(
     model.countLine,
     new RegExp(
-      `^Counted ${real.asOf}: ${drawn} merged PRs = ${model.totals.untied} with no project of mine \\+ ${model.totals.tied} through a project\\.`,
+      `^Counted ${longDate(real.asOf)}: ${drawn} merged PRs, ${model.totals.untied} on my own and ${model.totals.tied} through a project\\.`,
     ),
   );
   assert.match(
@@ -325,11 +325,11 @@ test("every trunk is labelled, and a stage's trunk labels sum to its head and to
   }
   assert.match(
     renderSvg(model, geo, null),
-    /aria-description="[^"]*30 merged pull requests to libraries with no project of mine \(24 Other modelling tools, 6 Brightway\)/,
+    /aria-description="[^"]*30 merged pull requests on my own \(24 Other modelling tools, 6 Brightway\)/,
   );
   assert.match(
     card(model, "s:model-and-assess").line,
-    /30 merged PRs to libraries with no project of mine \(24 Other modelling tools, 6 Brightway\)/,
+    /30 merged PRs on my own \(24 Other modelling tools, 6 Brightway\)/,
   );
 });
 

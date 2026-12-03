@@ -13,7 +13,7 @@ const entries = [...concepts, ...properties];
   <main id="main" tabindex="-1" class="container archive">
     <header>
       <h1>Vocabulary</h1>
-      <p class="prose">The words the project data on this site uses. Each term's identifier is <code>{NAMESPACE}</code> followed by its id. Download it as <a href="/vocab/vocabulary.ttl">Turtle</a>, with the <a href="/vocab/context.jsonld">JSON-LD context</a>.</p>
+      <p class="prose">The terms used in this site's project data. Each term's identifier is <code>{NAMESPACE}</code> plus its id. Download them as <a href="/vocab/vocabulary.ttl">Turtle</a> (an RDF text format) or as a <a href="/vocab/context.jsonld">JSON-LD context</a>.</p>
     </header>
     {schemes.map((scheme) => (
       <section aria-labelledby={scheme.id}>
