@@ -38,6 +38,7 @@ const day = (iso: string) =>
     timeZone: "UTC",
   });
 const firstTeardown = stats.series.find((row) => row.teardowns > 0)?.label;
+const lastTeardown = stats.series.findLast((row) => row.teardowns > 0)?.label;
 const totals = [
   ["Products documented", stats.totals.teardowns],
   ["Components catalogued", stats.totals.parts],
@@ -52,7 +53,7 @@ const totals = [
   </ul>}
   {id === "r9lab" ? <>
     <p>Industrial ecology has little data on what products are made of. R9lab records it by taking durable goods apart, component by component. I designed the platform and lead its development.</p>
-    <p>It has a FastAPI backend, a PostgreSQL data model for life-cycle assessment, and an Expo / React Native capture app. Researchers and students at CML, Leiden University's Institute of Environmental Sciences, have recorded products in it since {firstTeardown}, including at two teardown workshops. Most were recorded before June 2026; the chart below shows each month.</p>
+    <p>It has a FastAPI backend, a PostgreSQL data model for life-cycle assessment, and an Expo / React Native capture app. Researchers and students at CML, Leiden University's Institute of Environmental Sciences, have recorded products in it from {firstTeardown} to {lastTeardown}, including at two teardown workshops. The chart below shows each month.</p>
     <Heading>From products to open data</Heading>
     <p>Researchers and students collect parts, materials and photos in an open platform, with an API for using the records in other studies.</p>
     <div class="r9lab__chart">
