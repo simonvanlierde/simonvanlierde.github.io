@@ -1,7 +1,7 @@
 ---
 title: brightway-benchmarks
 line: "Times Brightway's calculations so slowdowns show up"
-description: "This suite caught Brightway's LCA calculator, bw2calc 3.0.0, running its iterative solver about {slowdown} times slower with UMFPACK when the optional PyPardiso solver is missing. I reported it, and the maintainer's fix shipped in 3.1.0. It tracks speed across Brightway releases and checks each score against an independent calculation, on made-up databases shaped like ecoinvent."
+description: "I built a suite that times every release of Brightway, open-source software for life-cycle assessment (LCA), and checks each score against an independent calculation. It caught bw2calc 3.0.0, Brightway's calculation library, making one kind of calculation about {reported} times slower when the optional PyPardiso solver is missing. On a later version of the test database it was {slowdown} times slower. I reported it, and the maintainer's fix shipped in 3.1.0."
 repo: https://github.com/simonvanlierde/brightway-benchmarks
 language: python
 first_release: "2026-10-28"
@@ -27,10 +27,14 @@ tooling:
 featured: true
 order: 1
 figures:
+  reported:
+    value: "5"
+    source: https://github.com/brightway-lca/brightway2-calc/issues/176
+    as_of: "2026-10-18"
   slowdown:
     value: "12"
-    source: https://github.com/simonvanlierde/brightway-benchmarks/blob/main/docs/findings.md#bw2calc-300-slowed-iterativelca-without-pypardiso-and-310-fixed-it
-    as_of: "2026-11-27"
+    source: https://github.com/simonvanlierde/brightway-benchmarks/blob/e095cbf0ee7900de7dd472fc3dac1512ea36a8f1/docs/findings.md#L142
+    as_of: "2026-11-30"
 serves:
   - builders
   - researchers
@@ -81,8 +85,8 @@ story_figures:
     as_of: "2026-11-28"
 ---
 
-How fast is Brightway, and does it still give the right answer? Brightway is an open-source library for life-cycle assessment, and I built a suite that times each release and checks every score against an independent calculation.
+The standard LCA database, ecoinvent, may be used in studies but not shared. So the suite runs on synthetic databases with ecoinvent's size and sparsity, generated from a seed so that every machine gets the same matrices. Solving one takes about {synthetic_ratio} times as long as solving the real ecoinvent, so real times are shorter.
 
-The suite showed that version 3.0.0 of Brightway's calculation library had made one kind of repeated calculation slower with the UMFPACK solver and about {superlu_slowdown} times slower with SuperLU. I reported it. The issue was closed the same day, and Chris Mutel's fix is in 3.1.0.
+Every release runs on the same fixed dependencies, so a jump in the timings is that release's own change. That is how the slowdown in version 3.0.0 showed up. With SuperLU, the solver that comes with SciPy, the same calculation was about {superlu_slowdown} times slower. I sent the numbers to the maintainer, Chris Mutel, and he merged his fix the same day.
 
-The choice of solver matters too. On a made-up database the size of ecoinvent, one score takes {superlu_seconds} seconds with SuperLU and {umfpack_seconds} with UMFPACK on OpenBLAS. That database takes about {synthetic_ratio} times as long to solve as the real ecoinvent.
+If you use bw2calc 3.0.0 without PyPardiso, upgrade to 3.1.0. The solver you install matters too: one score takes {superlu_seconds} seconds with SuperLU and {umfpack_seconds} seconds with UMFPACK, another solver, built on OpenBLAS, a tuned maths library.

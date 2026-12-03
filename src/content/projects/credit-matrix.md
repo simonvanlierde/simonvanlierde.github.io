@@ -1,7 +1,7 @@
 ---
 title: credit-matrix
 line: "Author contribution roles for papers"
-description: "Co-authors fill in who did what on a paper with the CRediT roles and export it as JATS4R XML. A Python tool beside it reads the roles from open-access papers. On {held_out} papers it never trained on, a small fine-tuned model matched the publishers' own role tags better than my rule-based parser (F-score {score_model} against {score_rules}) and better than a mid-sized open language model given no examples ({score_llm}). On a smaller set of labels voted by three language models, the parser and the model were about equal."
+description: "I built a grid where co-authors record who did what on a paper, with CRediT, the standard list of contributor roles that journals ask for, and export the statement. A small model I fine-tuned reads those roles out of published papers. On {held_out} papers it never saw in training, it agreed with the publishers' own role tags with an F-score of {score_model}, where one means a perfect match. My rule-based parser scored {score_rules}."
 repo: https://github.com/simonvanlierde/credit-matrix
 language: typescript
 first_release: "2026-06-29"
@@ -23,20 +23,16 @@ order: 5
 figures:
   held_out:
     value: "27,874"
-    source: https://github.com/simonvanlierde/credit-matrix/blob/main/census/README.md
-    as_of: "2026-11-27"
+    source: https://github.com/simonvanlierde/credit-matrix/blob/30aea0551aac85eb22d4b276f41c445068624d20/census/README.md#L555
+    as_of: "2026-12-02"
   score_model:
     value: "0.899"
-    source: https://github.com/simonvanlierde/credit-matrix/blob/main/census/README.md
-    as_of: "2026-11-19"
+    source: https://github.com/simonvanlierde/credit-matrix/blob/30aea0551aac85eb22d4b276f41c445068624d20/census/README.md#L562
+    as_of: "2026-12-02"
   score_rules:
     value: "0.877"
-    source: https://github.com/simonvanlierde/credit-matrix/blob/main/census/README.md
-    as_of: "2026-11-19"
-  score_llm:
-    value: "0.862"
-    source: https://github.com/simonvanlierde/credit-matrix/blob/main/census/README.md
-    as_of: "2026-11-19"
+    source: https://github.com/simonvanlierde/credit-matrix/blob/30aea0551aac85eb22d4b276f41c445068624d20/census/README.md#L560
+    as_of: "2026-12-02"
 serves:
   - researchers
 could_serve:
@@ -74,10 +70,8 @@ story_figures:
     as_of: "2026-12-02"
 ---
 
-Many journals ask a paper to say who did what, using {roles} standard roles called CRediT. CRediT Matrix is a grid in the browser: tick the roles per author and it writes the statement. Co-authors can check their own row through a link, and everything stays in the browser. It was inspired by an existing Python tool, CRediT Generator.
+Many journals ask a paper to say who did what with the {roles} CRediT roles. Most papers write it as prose, such as "designed the study", and reading the roles out of that prose is the hard part.
 
-The statement is one output of several. The app also draws a heatmap of who did what, and writes the files that journal submission systems take. The same logic runs as plug-ins for Pandoc, Quarto, MyST and Typst, so the statement can come straight from a manuscript's front matter.
+Some publishers tag each author's roles in the article's machine-readable markup and also print the statement. Those papers are free training pairs: the prose and the answer side by side. I fine-tuned the model on them. The tags are sometimes wrong, though. On a later set of {statements} statements, labelled by a vote of language models, the model scored {vote_model} and my parser {vote_rules}, so on that set the model and the parser are about equal. The app now uses the model to read a statement you paste in.
 
-Beside the app I ran a census of how published papers use the roles. It reads every open-access article in Europe PMC, {gigabytes} GB of them, and feeds a tab in the app that shows what is usual in your field.
-
-Reading the roles out of free text is the hard part. The F-scores above measure agreement with the publishers' own tags, and the tags are sometimes wrong. On a later set of {statements} statements, labelled by a vote of language models, the model scores {vote_model} and the parser {vote_rules}.
+The census behind it reads every open-access article in Europe PMC, a mostly biomedical archive, {gigabytes} GB of article text, and shows what is usual in your field. The grid itself is the simple part: tick each author's roles and it writes the statement, and co-authors can check their own row through a link. It was inspired by an existing Python tool, CRediT Generator.
