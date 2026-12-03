@@ -537,6 +537,8 @@ test.describe("transition to a project page", () => {
     expect(await page.evaluate(() => "navigation" in window)).toBe(false);
     await page.getByRole("link", { name: "Read the story" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("jsonvet");
+    // The forward transition records its own names once it is ready; clear them only after that.
+    await expect.poll(() => page.evaluate(() => sessionStorage.getItem("named"))).toContain("node:project-head");
     await page.evaluate(() => sessionStorage.removeItem("named"));
     await page.goBack();
     await expect(dockTitle(page)).toHaveText("jsonvet");
