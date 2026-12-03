@@ -34,4 +34,4 @@ export const intro =
 
 /** The line under the name on the home page (PRODUCT.md, Positioning). */
 export const positioning =
-  "At CML, Leiden University's environmental sciences institute, I build data tools for industrial ecology, the study of how materials and energy flow through the economy, and fix the open-source libraries it uses.";
+  "At CML, Leiden University, I build data tools for industrial ecology, the study of how materials and energy move through the economy. I make its open-source libraries faster and check that their results hold.";

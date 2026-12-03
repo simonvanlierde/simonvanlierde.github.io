@@ -51,9 +51,9 @@ not enough.
 
 ## Positioning
 
-The line under my name: "I build and improve the open software industrial ecology runs on: data
-platforms, analysis tools, faster libraries, and the checks that keep results reproducible. Where
-the field already has a tool, I fix it there."
+The line under my name: "At CML, Leiden University, I build data tools for industrial ecology, the
+study of how materials and energy move through the economy. I make its open-source libraries faster
+and check that their results hold."
 
 R9lab is one data platform among the work, next to the benchmarks, the explorer and the checkers.
 Each claim is backed by a live demo, a DOI, a release or a merged PR.
