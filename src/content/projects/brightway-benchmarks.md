@@ -56,6 +56,9 @@ benchmarks:
   - id: brightway-lca/bw_graph_tools
     proof: "https://github.com/simonvanlierde/brightway-benchmarks/blob/25bb4fffbe363a896a764e1fb9d41188b23ab800/asv/bw_graph_tools.json#L5"
 contributed_to:
+  - id: brightway-lca/brightway2-calc
+    pr: 186
+    proof: "https://github.com/simonvanlierde/brightway-benchmarks/blob/e095cbf0ee7900de7dd472fc3dac1512ea36a8f1/docs/findings.md#L95"
   - id: brightway-lca/bw_timex
     pr: 244
     proof: "https://github.com/brightway-lca/bw_timex/pull/244"
