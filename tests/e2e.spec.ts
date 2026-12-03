@@ -418,19 +418,7 @@ test("a project page gives each number once: the story repeats none from its des
 });
 
 // Stories written before sourcing was asked for. Remove an id once its numbers have story_figures.
-const unsourcedStories = [
-  "ai4ie",
-  "citesync",
-  "cml-gallery",
-  "duinlab-today",
-  "io-notebook",
-  "monitoring",
-  "msc-thesis-ie",
-  "project-templates",
-  "ramascene-explorer",
-  "sourceledger",
-  "vuurtoren",
-];
+const unsourcedStories = ["ai4ie", "citesync", "cml-gallery", "duinlab-today", "io-notebook"];
 
 const numberRegions: Record<string, string[]> = {
   "/projects/jsonvet/": [".story-description", ".story-body"],

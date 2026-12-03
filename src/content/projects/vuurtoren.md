@@ -1,6 +1,6 @@
 ---
 title: vuurtoren
-description: "A FIRE and net-worth planner for Dutch households. Its tax engine covers Box 3, mortgage interest, transfer tax and fiscal partners, and every tax figure is dated and cites its source. The plan stays in a file on your machine, and a browser build runs the same Python engine client-side."
+description: "I built Vuurtoren to plan financial independence and early retirement (FIRE) for a Dutch household. It forecasts a household's savings and net worth year by year under Dutch tax rules, and every tax figure in it is dated and cites its source. Your plan stays in a file on your machine, and the demo runs entirely in your browser."
 repo: https://github.com/simonvanlierde/vuurtoren
 language: python
 first_release: "2026-10-21"
@@ -22,10 +22,19 @@ stack:
   - Vite
   - Tailwind CSS
   - Pyodide
+story_figures:
+  examples:
+    value: "16"
+    source: https://github.com/simonvanlierde/vuurtoren/tree/d44346a3352b3b23d2077820d3465230f915d262/tests/golden/box3
+    as_of: "2026-10-21"
+  users:
+    value: "three"
+    source: https://github.com/simonvanlierde/vuurtoren/blob/d44346a3352b3b23d2077820d3465230f915d262/docs/community-validation.md#L7
+    as_of: "2026-12-01"
 ---
 
 I wanted to see what a household's savings look like years ahead under Dutch tax rules. Most of the planning tools I found are built around US tax.
 
-Vuurtoren projects the money year by year with the Dutch rules in it: the wealth tax (Box 3), mortgage interest, the state pension age. It also covers parts of the Austrian rules and the extra ones for Americans abroad.
+Vuurtoren has the Dutch rules in it: Box 3, the tax on savings and investments, mortgage interest, the transfer tax when you buy a home, the state pension age, and partners who are taxed together. It can also model a move to Austria, and the US tax that Americans living abroad still owe.
 
-I checked its Box 3 calculation against 16 of the tax office's worked examples. Six come out to the euro, and each of the other ten has a written reason for the difference. The docs ask three independent users to compare it with their own figures, and none has done so yet.
+I checked its Box 3 calculation against {examples} of the tax office's worked examples. Where it does not match one to the euro, the test file says why. Before I call it confirmed, I want at least {users} people to compare it with their own figures.
