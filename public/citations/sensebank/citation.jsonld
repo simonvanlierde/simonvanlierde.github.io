@@ -1,0 +1,17 @@
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "sensebank",
+  "description": "Multilingual word lists with concept context and group rules",
+  "codeRepository": "https://github.com/simonvanlierde/sensebank",
+  "license": "https://spdx.org/licenses/MIT",
+  "author": [
+    {
+      "@type": "Person",
+      "@id": "https://orcid.org/0009-0006-6953-909X",
+      "givenName": "Simon",
+      "familyName": "van Lierde",
+      "name": "Simon van Lierde"
+    }
+  ]
+}

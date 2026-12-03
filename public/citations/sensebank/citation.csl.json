@@ -1,0 +1,14 @@
+[
+  {
+    "id": "sensebank",
+    "type": "software",
+    "title": "sensebank",
+    "author": [
+      {
+        "family": "van Lierde",
+        "given": "Simon"
+      }
+    ],
+    "URL": "https://github.com/simonvanlierde/sensebank"
+  }
+]

@@ -1,1 +1,1 @@
-van Lierde, S. (n.d.). Cooling for Comfort, Warming the World: cooling demand and environmental impact model for The Hague [Computer software]. https://github.com/simonvanlierde/msc-thesis-ie
+van Lierde, S. (n.d.). Cooling for Comfort, Warming the World: cooling demand and environmental impact model for The Hague (Version 1.1.0) [Computer software]. https://doi.org/10.5281/zenodo.24728676
