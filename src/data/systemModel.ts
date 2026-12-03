@@ -106,10 +106,10 @@ export const SET_NAMES: Record<SetId, string> = {
   year: "Year",
   stack: "Built with",
 };
-/** The relation words as /vocab names them: `uses` is Reads, `checks` is Checked against, and Benchmarks too, `improves` is Contributed to. */
+/** The relation words as /vocab names them: `uses` is Reads, `checks` is Tested against (Checked against and Benchmarks both), `improves` is Contributed to. */
 export const RELATION_NAMES: Record<EdgeKind, string> = {
   uses: "Reads",
-  checks: "Checked against",
+  checks: "Tested against",
   improves: "Contributed to",
   pub: "Publishes",
 };

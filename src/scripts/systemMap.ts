@@ -3,7 +3,7 @@
 // runs the keyboard. The model is rebuilt from the same data the build used.
 import { card, dockHtml, esc, restHtml, sheetHtml } from "../data/systemCards.ts";
 import { connectorPath } from "../data/systemConnector.ts";
-import { buildModel, type MapInput, type SetId } from "../data/systemModel.ts";
+import { buildModel, type EdgeKind, type MapInput, RELATION_NAMES, type SetId } from "../data/systemModel.ts";
 
 interface Data {
   input: MapInput;
@@ -148,7 +148,9 @@ function init() {
     const k = act();
     if (k?.[0] !== "p") return;
     for (const q of frame.labels[k.slice(2)] ?? [])
-      g.appendChild(mk("text", { class: "ll", x: q.x, y: q.y }, `${q.kind} ${q.n}`));
+      g.appendChild(
+        mk("text", { class: "ll", x: q.x, y: q.y }, `${RELATION_NAMES[q.kind as EdgeKind].toLowerCase()} ${q.n}`),
+      );
   }
   function drawConn() {
     const g = gid("gConn");

@@ -4,7 +4,7 @@
 import { card, dockHtml, esc, glyph, glyphPaths, restHtml, sheetHtml } from "./systemCards.ts";
 import { connectorPath } from "./systemConnector.ts";
 import { type Geometry, LP, PIT, wrapName } from "./systemLayout.ts";
-import { type Edge, type Model, plural, RELATION_NAMES, SET_NAMES, type SetId } from "./systemModel.ts";
+import { type Edge, type EdgeKind, type Model, plural, RELATION_NAMES, SET_NAMES, type SetId } from "./systemModel.ts";
 
 const f1 = (n: number) => +n.toFixed(1);
 const lc = (c: string | undefined) => (c ? ` style="--lc:${c}"` : "");
@@ -13,7 +13,7 @@ export function pAria(m: Model, id: string) {
   const p = m.P.get(id);
   const es = m.E.filter((e) => e.src === `p:${id}`);
   const n = es.filter((e) => e.kind === "improves").reduce((s, e) => s + e.n, 0);
-  return `${p?.name}, project, ${m.kindLabel(p?.kind ?? "").toLowerCase()}. Checked against ${es.filter((e) => e.kind === "checks").length} libraries, ${n} merged pull requests, ${es.filter((e) => e.ds).length} datasets.`;
+  return `${p?.name}, project, ${m.kindLabel(p?.kind ?? "").toLowerCase()}. Tested against ${plural(es.filter((e) => e.kind === "checks").length, "library", "libraries")}. Contributed ${plural(n, "merged pull request")}. ${plural(es.filter((e) => e.ds).length, "dataset")}.`;
 }
 
 /** A node's name comes from its own text; what that text lacks goes in its description. */
@@ -166,13 +166,13 @@ export function renderSvg(m: Model, g: Geometry, pin: string | null, sfx = "") {
     const n = l.prs.length;
     const latest = l.prs[n - 1]?.d;
     const ch = Math.max(9, g.cap[id] ?? 0);
-    const label = `${l.name}, library, ${n ? `${plural(n, "merged pull request")}, last merged ${latest}` : "checked only, no merged pull requests of mine"}`;
+    const label = `${l.name}, library, ${n ? `${plural(n, "merged pull request")}, last merged ${latest}` : "tested only, no merged pull requests of mine"}`;
     lib += `<g ${nodeAttrs(`l:${id}`, label)} data-y="${f1(ly)}"><rect class="hit" x="${XT - 12}" y="${ly - LP / 2}" width="${W - 28 - XT + 12}" height="${LP}"/><rect class="ring" x="${XT - 10}" y="${ly - LP / 2 + 1}" width="${W - 28 - XT + 8}" height="${LP - 2}" rx="5"/><rect class="cap-r" x="${XT - 3}" y="${f1(ly - ch / 2)}" width="6" height="${f1(ch)}" rx="3"/><text class="ln" x="${TX}" y="${ly + 5}">${esc(l.name)}</text><text class="rc" x="${CNT}" y="${ly + 4.5}">${n || "–"}</text>${DATE ? `<text class="rd" x="${DATE}" y="${ly + 4.5}">${latest ?? "–"}</text>` : ""}</g>`;
   }
 
   const conn = pin?.[0] === "p" ? connectorPath(XS, g.stY[pin.slice(2)], g.dock.top) : null;
   const labels = pin?.[0] === "p" ? (g.labels[pin.slice(2)] ?? []) : [];
-  return `<defs></defs><rect id="sm-ground${sfx}" width="${W}" height="${g.H}" fill="transparent"/><g id="gGlow${sfx}">${glow.join("")}</g><g id="gGround${sfx}">${ground.join("")}</g><g id="gCase${sfx}">${casing.join("")}</g><g id="gLit${sfx}">${lit.join("")}</g><g id="gLab${sfx}">${labels.map((q) => `<text class="ll" x="${q.x}" y="${q.y}">${q.kind} ${q.n}</text>`).join("")}</g><g id="gSpine${sfx}">${spine.join("")}</g><g id="gLanes${sfx}">${lanes}</g><g id="gConn${sfx}">${conn ? `<path d="${conn.d}" class="conn"/><circle cx="${conn.x}" cy="${conn.top}" r="3" class="cdot"/>` : ""}</g><g id="gNodes${sfx}">${nodes.join("")}</g><g id="gLibCol${sfx}">${lib}</g>`;
+  return `<defs></defs><rect id="sm-ground${sfx}" width="${W}" height="${g.H}" fill="transparent"/><g id="gGlow${sfx}">${glow.join("")}</g><g id="gGround${sfx}">${ground.join("")}</g><g id="gCase${sfx}">${casing.join("")}</g><g id="gLit${sfx}">${lit.join("")}</g><g id="gLab${sfx}">${labels.map((q) => `<text class="ll" x="${q.x}" y="${q.y}">${RELATION_NAMES[q.kind as EdgeKind].toLowerCase()} ${q.n}</text>`).join("")}</g><g id="gSpine${sfx}">${spine.join("")}</g><g id="gLanes${sfx}">${lanes}</g><g id="gConn${sfx}">${conn ? `<path d="${conn.d}" class="conn"/><circle cx="${conn.x}" cy="${conn.top}" r="3" class="cdot"/>` : ""}</g><g id="gNodes${sfx}">${nodes.join("")}</g><g id="gLibCol${sfx}">${lib}</g>`;
 }
 
 /** What the figure's text equivalent says to a screen reader, before the table. */
@@ -189,16 +189,16 @@ export function summary(m: Model) {
             .join(", ")}`,
       )
       .join("; ") +
-    `. Datasets sit on the left, ${input.dsets.filter((d) => d.role === "read").length} read and ${input.dsets.filter((d) => d.role === "pub").length} published. ${input.libs.length} libraries sit on the right, grouped in ${input.families.length} families. Each line is one change I got merged into an open-source library, or one library a project is checked against. ${m.totals.prs} merged pull requests went to the libraries, ${m.totals.tied} through a project and ${m.totals.untied} on my own. You can group the lines by: ${m.shown.map((s) => SET_NAMES[s].toLowerCase()).join(", ")}. A table with the same data follows the figure.`
+    `. Datasets sit on the left, ${input.dsets.filter((d) => d.role === "read").length} read and ${input.dsets.filter((d) => d.role === "pub").length} published. ${input.libs.length} libraries sit on the right, grouped in ${input.families.length} families. Each line is one change I got merged into an open-source library, or one library a project is tested against. ${m.totals.prs} merged pull requests went to the libraries, ${m.totals.tied} through a project and ${m.totals.untied} on my own. You can group the lines by: ${m.shown.map((s) => SET_NAMES[s].toLowerCase()).join(", ")}. A table with the same data follows the figure.`
   );
 }
 
 /** The relation chips drop the preposition so the row of tabs, chips and key fits the frame; the card keeps the full words. */
-const CHIP_TEXT: Record<string, string> = { checks: "Checked", improves: "Contributed" };
+const CHIP_TEXT: Record<string, string> = { checks: "Tested", improves: "Contributed" };
 const chip = (m: Model, set: SetId, i: number, pin: string | null) => {
   const r = m.offered(set)[i];
   const text = set === "relation" ? (CHIP_TEXT[r.id] ?? r.label) : r.label;
-  return `<button type="button" class="chip" data-r="${esc(r.id)}" aria-pressed="${pin === `r:${set}|${r.id}`}" style="--cc:${r.color}">${set === "kind" ? glyph(r.id, r.label, 15) : "<u></u>"}<span class="cl2" title="${esc(r.label)}">${esc(text)}</span></button>`;
+  return `<button type="button" class="chip" data-r="${esc(r.id)}"${set === "relation" ? ` aria-label="${esc(r.label)}"` : ""} aria-pressed="${pin === `r:${set}|${r.id}`}" style="--cc:${r.color}">${set === "kind" ? glyph(r.id, r.label, 15) : "<u></u>"}<span class="cl2" title="${esc(r.label)}">${esc(text)}</span></button>`;
 };
 /** The set tabs and, for every set, its route chips; the script shows the chips of the chosen set. */
 export function controls(m: Model, pin: string | null, phone = false) {
@@ -275,7 +275,7 @@ export function twin(m: Model) {
       esc(
         names(
           m.E.filter((e) => e.dst === `l:${l.id}` && (e.src[0] === "p" || e.src[0] === "s")),
-          (e) => `${m.nameOf(e.src)} ${e.kind === "checks" ? "checks" : `improves ${e.n}`}`,
+          (e) => `${m.nameOf(e.src)} ${e.kind === "checks" ? "tested against" : `contributed to (${e.n})`}`,
         ),
       ),
     ];
@@ -288,14 +288,19 @@ export function twin(m: Model) {
   return (
     t(
       "Projects",
-      ["Project", "Stage", "Contribution", "Latest release", "Checks", "Improves (PRs)", "Datasets", "Reads projects"],
+      [
+        "Project",
+        "Stage",
+        "Work type",
+        "Latest release",
+        "Tested against",
+        "Contributed to (PRs)",
+        "Datasets",
+        "Reads projects",
+      ],
       pr,
     ) +
-    t(
-      "Libraries",
-      ["Library", "Family", "Merged PRs", "Last merged", "PRs with no project", "Projects and stages"],
-      lb,
-    ) +
+    t("Libraries", ["Library", "Family", "Merged PRs", "Last merged", "Merged on my own", "Projects and stages"], lb) +
     t("Datasets", ["Dataset", "Role", "Project"], ds)
   );
 }
@@ -310,7 +315,7 @@ export function renderPhone(m: Model, pin: string | null) {
   const cell = (id: string, rel: string, n: number) => {
     const l = L.get(id);
     const latest = l?.prs.at(-1)?.d;
-    return `<li><button type="button" class="lb node${nS.has(`l:${id}`) ? " lit" : ""}${pin === `l:${id}` ? " sel" : ""}" data-k="l:${esc(id)}" aria-pressed="${pin === `l:${id}`}" aria-description="${esc(`library, ${l?.prs.length ? plural(l.prs.length, "merged pull request") : "checked only"}`)}"><span class="l1">${esc(l?.name ?? "")}</span><span class="l2">${rel === "improves" ? `${plural(n, "PR")} · ` : ""}${latest ?? "–"}</span></button></li>`;
+    return `<li><button type="button" class="lb node${nS.has(`l:${id}`) ? " lit" : ""}${pin === `l:${id}` ? " sel" : ""}" data-k="l:${esc(id)}" aria-pressed="${pin === `l:${id}`}" aria-description="${esc(`library, ${l?.prs.length ? plural(l.prs.length, "merged pull request") : "tested only"}`)}"><span class="l1">${esc(l?.name ?? "")}</span><span class="l2">${rel === "improves" ? `${plural(n, "PR")} · ` : ""}${latest ?? "–"}</span></button></li>`;
   };
   const loop = (kind: "checks" | "improves", es: typeof E, n: number, hidden: boolean) =>
     `<div class="loop ${kind}" data-loop="${kind}"${hidden ? " hidden" : ""}><span class="lt">${RELATION_NAMES[kind]} ${n}</span><ul>${es.map((e) => cell(e.dst.slice(2), kind, e.n)).join("")}</ul></div>`;

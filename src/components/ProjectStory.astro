@@ -79,7 +79,7 @@ const totals = [
     {data.links.length > 0 && <ul class="story-actions">{data.links.map((link) => <li><a href={link.url}>{link.label}</a>{link.license && <> · <a href={link.license} aria-label={`${licenseLabel(link.license)} licence for the ${link.label}`}>{licenseLabel(link.license)}</a></>}</li>)}</ul>}
   </>}
   {story && <><Heading>The longer story</Heading><div class="prose story-body" set:html={story} /></>}
-  {sources.length > 0 && <details class="story-evidence"><summary>Where the numbers come from</summary><ul>{sources.map(([key, figure]) => <li>{sourceLabel(key)} (<a href={figure.source}>{figure.value}</a>), counted <time datetime={figure.as_of}>{day(figure.as_of)}</time></li>)}</ul></details>}
+  {sources.length > 0 && <details class="story-evidence"><summary>Where the numbers come from</summary><ul>{sources.map(([key, figure]) => <li><a href={figure.source}>{sourceLabel(key)} ({figure.value})</a>, counted <time datetime={figure.as_of}>{day(figure.as_of)}</time></li>)}</ul></details>}
   <ProjectMetadata id={id} repo={data.repo} />
   {data.tags.length > 0 && <p class="story-technologies">{data.tags.join(" · ")}</p>}
 </div>

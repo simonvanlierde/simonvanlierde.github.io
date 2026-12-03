@@ -9,7 +9,7 @@ import { card, dockHtml, esc, restHtml } from "../../src/data/systemCards.ts";
 import { COMPACT, type Geometry, LP, layout, PORTX, sample, XT } from "../../src/data/systemLayout.ts";
 import { systemInput } from "../../src/data/systemMap.ts";
 import { buildModel, longDate, type MapInput, MIN_ROUTES, MIN_STATIONS } from "../../src/data/systemModel.ts";
-import { renderPhone, renderSvg, twin } from "../../src/data/systemRender.ts";
+import { controls, pAria, renderPhone, renderSvg, twin } from "../../src/data/systemRender.ts";
 import upstreamJson from "../../src/data/upstream.json" with { type: "json" };
 import { upstream } from "../../src/data/upstream.ts";
 import { stressInput } from "../fixtures/stressMap.ts";
@@ -402,4 +402,34 @@ test("every library line on the phone and in the cards hangs from a source the d
     for (const e of model.E.filter((x) => x.dst === `l:${l.id}` && x.kind === "checks"))
       assert.ok(JSON.stringify(c.rows).includes(esc(model.nameOf(e.src) ?? "")), `${l.id} checked by ${e.src}`);
   }
+});
+
+test("a library that is only benchmarked is never said to be checked against", () => {
+  const html = dockHtml(model, card(model, "l:brightway-lca/bw_graph_tools"));
+  assert.doesNotMatch(html, /checks against|checked against|checked by/i);
+  assert.match(html, /Tested by/);
+  assert.match(html, /A project of mine tests against it/);
+});
+
+test("chips, table headers and cards use the same relation words", () => {
+  const chips = controls(model, null);
+  for (const [chip, full] of [
+    ["Reads", "Reads"],
+    ["Tested", "Tested against"],
+    ["Contributed", "Contributed to"],
+  ]) {
+    assert.ok(chips.includes(`aria-label="${full}"`), full);
+    assert.ok(chips.includes(`>${chip}</span>`), chip);
+    assert.ok(full.startsWith(chip), "the visible text starts the accessible name");
+  }
+  const tables = twin(model);
+  for (const word of ["Work type", "Tested against", "Contributed to", "on my own"])
+    assert.ok(tables.includes(word), word);
+  assert.doesNotMatch(tables, /Checks|Improves|checks<|improves \d|PRs with no project|Contribution</);
+  const proj = card(model, "p:brightway-benchmarks");
+  assert.ok(proj.rows.some((r) => r.t.includes("Tested against")));
+  assert.match(
+    pAria(model, "brightway-benchmarks"),
+    /^[^.]+\. Tested against \d+ librar\w+\. Contributed \d+ merged pull requests?\. \d+ datasets?\.$/,
+  );
 });

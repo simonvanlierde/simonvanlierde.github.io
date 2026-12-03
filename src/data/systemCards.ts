@@ -73,7 +73,7 @@ export function card(m: Model, key: string): Card {
         rows.push({ t: `${k(RELATION_NAMES.improves)} ${link(x.u, `${l?.name} #${x.n} ${x.t}`)}`, d: x.d });
     }
     const nI = imp.reduce((s, e) => s + e.n, 0);
-    const cap = `Highlighted: ${[ck.length ? plural(ck.length, "check") : "", nI ? plural(nI, "merged PR") : "", uses.length ? `${uses.length} read` : "", pub.length ? `${pub.length} published` : ""].filter(Boolean).join(", ") || "no lines"}`;
+    const cap = `Highlighted: ${[ck.length ? `tested against ${plural(ck.length, "library", "libraries")}` : "", nI ? plural(nI, "merged PR") : "", uses.length ? `${uses.length} read` : "", pub.length ? `${pub.length} published` : ""].filter(Boolean).join(", ") || "no lines"}`;
     return {
       title: p.name,
       sub: m.kindLabel(p.kind),
@@ -96,7 +96,7 @@ export function card(m: Model, key: string): Card {
       t: `${link(x.u, `#${x.n} ${x.t}`)}${x.via ? ` ${dim(`via ${esc(P.get(x.via)?.name ?? "")}`)}` : ""}`,
       d: x.d,
     }));
-    if (ck.length) rows.push({ t: `${k("Checked by")} ${dim(ck.map((e) => esc(nameOf(e.src) ?? "")).join(", "))}` });
+    if (ck.length) rows.push({ t: `${k("Tested by")} ${dim(ck.map((e) => esc(nameOf(e.src) ?? "")).join(", "))}` });
     const untied = l.prs.filter((x) => !x.via).length;
     const count = l.prs.length;
     return {
@@ -106,13 +106,13 @@ export function card(m: Model, key: string): Card {
       glyph: "library",
       line: count
         ? `${plural(count, "merged PR")}, ${l.prs[0].d} to ${sameYear(l.prs[0].d, l.prs[count - 1].d)}.${untied ? ` ${untied} on my own.` : ""}`
-        : "No merged PRs of mine. A project of mine checks against it.",
+        : "No merged PRs of mine. A project of mine tests against it.",
       links: [
         link(l.url, "Source"),
         count ? link(`${l.url}/pulls?q=is%3Apr+is%3Amerged+author%3Asimonvanlierde`, "All my PRs") : "",
       ].join(""),
       rows,
-      cap: `Highlighted: ${[count ? plural(count, "merged PR") : "", ck.length ? `checked by ${plural(ck.length, "project")}` : ""].filter(Boolean).join(", ") || "this library"}`,
+      cap: `Highlighted: ${[count ? plural(count, "merged PR") : "", ck.length ? `tested by ${plural(ck.length, "project")}` : ""].filter(Boolean).join(", ") || "this library"}`,
     };
   }
   if (t0 === "d") {
@@ -164,7 +164,7 @@ export function card(m: Model, key: string): Card {
       glyph: null,
       line: `${ps.map((p) => p.name).join(", ") || "No projects"}. ${plural(lr.length, "library", "libraries")}${n ? `, ${m.directOf(s.id).text}` : ""}.`,
       links: "",
-      rows: lr.map(([id, c]) => ({ t: k(esc(nameOf(id) ?? "")), c: c.n ? c.n : "checked" })),
+      rows: lr.map(([id, c]) => ({ t: k(esc(nameOf(id) ?? "")), c: c.n ? c.n : "tested" })),
       cap: `Highlighted: ${plural(ps.length, "project")}${n ? `, ${plural(n, "direct PR")}` : ""}`,
     };
   }
@@ -208,7 +208,7 @@ export function dockHtml(m: Model, c: Card) {
 export function sheetHtml(m: Model, c: Card) {
   return `<p class="ln">${esc(c.line)}</p>${c.links ? `<div class="links">${c.links}</div>` : ""}<div class="sh-more"><ol>${rowsHtml(m, c.rows)}</ol><p class="d">${esc(c.cap)}</p></div>`;
 }
-/** The contribution key: one glyph per kind. */
+/** The work-type key: one glyph per kind. */
 export const kindKey = (m: Model) =>
   m.input.kinds.map((k) => `<span>${glyph(k.id, k.label)}${esc(k.short)}</span>`).join("");
 /** Nothing pinned: one line of counts. */

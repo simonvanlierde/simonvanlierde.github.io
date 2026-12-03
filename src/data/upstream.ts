@@ -71,7 +71,7 @@ export const upstream: UpstreamProject[] = [
   {
     name: "Activity Browser",
     repo: "LCA-ActivityBrowser/activity-browser",
-    what: "[kept parameter amounts editable], loaded scenario files with empty keys, counted a Monte Carlo seed of 0 as a seed, stopped dropping activities with an empty field from the contribution analysis, and checked the online project templates once per session",
+    what: "[kept parameter amounts editable], loaded scenario files with empty keys, counted a Monte Carlo seed of 0 as a seed, kept the impacts of activities with an empty field when aggregating contributions, and checked the online project templates once per session",
     prs: [1743, 1744, 1754, 1766],
   },
   {

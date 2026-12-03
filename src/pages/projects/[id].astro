@@ -51,7 +51,7 @@ const width = (dots.at(-1) ?? 0) + 4;
       spine.i >= 0 && (
         <nav class="spine-nav" aria-label="Along the system map">
           {spine.prev ? <a class="step" rel="prev" href={`/projects/${spine.prev.id}/`}>← {spine.prev.name}</a> : <span />}
-          <a class="locator" href={`/#p=${project.id}`} aria-label={`${project.data.title} is station ${spine.i + 1} of ${spine.n} on the system map. Show it there.`}>
+          <a class="locator" href={`/#p=${project.id}`} aria-label={`${project.data.title} is project ${spine.i + 1} of ${spine.n} on the system map. Show it there.`}>
             <svg viewBox={`0 0 ${width} 16`} width={width} height="16" aria-hidden="true">
               <line x1="0" y1="8" x2={width} y2="8" />
               {dots.map((x, i) => <circle class={i === spine.i ? "here" : ""} cx={x} cy="8" r={i === spine.i ? 5 : 2.5} />)}
