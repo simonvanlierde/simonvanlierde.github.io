@@ -1,0 +1,45 @@
+/* The system map and work index use the same palette and type. */
+@font-face {
+  font-family: "Hanken Grotesk";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("/fonts/hanken-grotesk-var-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-var-latin.woff2") format("woff2");
+}
+:root {
+  --sm-bg: light-dark(#f5f1e6, #06080c);
+  --sm-panel: light-dark(#fffdf8, #0e131a);
+  --sm-ink: light-dark(#1a1c20, #eef2f7);
+  --sm-dim: light-dark(#4a515a, #a9b4c2);
+  --sm-rule: light-dark(#ddd6c4, #1f2733);
+  --sm-line: light-dark(#c9c1ab, #3a4656);
+  --sm-bar: light-dark(#8a9099, #566275);
+  --sm-spine: light-dark(#1a1c20, #aeb6c2);
+  --sm-focus: light-dark(#0b5cad, #7cc0ff);
+  --sm-rest: light-dark(#1a1c20, #9fb0c8);
+  --sm-uses: light-dark(#1560b8, #33a0ff);
+  --sm-checks: light-dark(#a85d00, #ffbe3a);
+  --sm-imp: light-dark(#c4126f, #ff3fa4);
+  --sm-pub: light-dark(#1a1c20, #eef2f7);
+  --sm-k-platform: light-dark(#0b7d6e, #5fd3c4);
+  --sm-k-tool: light-dark(#2455c9, #7ea8ff);
+  --sm-k-performance: light-dark(#c25a00, #ffa23a);
+  --sm-k-check: light-dark(#8a2fb5, #d98bff);
+  --sm-k-resource: light-dark(#4a7d00, #b6e062);
+  --sm-f-0: light-dark(#0b7d6e, #5fd3c4);
+  --sm-f-1: light-dark(#2455c9, #7ea8ff);
+  --sm-f-2: light-dark(#8a2fb5, #d98bff);
+  --sm-f-3: light-dark(#c25a00, #ffa23a);
+  --sm-f-4: light-dark(#4a7d00, #b6e062);
+  --sm-f-5: light-dark(#c4126f, #ff8f7a);
+  --sm-t-0: light-dark(#0b7d6e, #5fd3c4);
+  --sm-t-1: light-dark(#c25a00, #ffa23a);
+  --sm-t-2: light-dark(#8a2fb5, #d98bff);
+}

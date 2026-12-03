@@ -115,7 +115,7 @@ for (const path of ["/archive/", ...projectIds.map((id) => `/projects/${id}/`)])
       ]);
     for (const node of projects) {
       const id = String(node["@id"]).split("#project-")[1];
-      const line = page.locator(`:is(#project-${id}, [data-project-story="${id}"]) .project-metadata`);
+      const line = page.locator(`:is(#item-${id}, [data-project-story="${id}"]) .project-metadata`);
       if (node.version) await expect(line).toContainText(`v${node.version}`);
       if (node.datePublished) await expect(line.locator(`time[datetime="${node.datePublished}"]`)).toHaveCount(1);
       for (const href of [node.identifier ?? [], node.license ?? []].flat() as string[])
@@ -123,7 +123,7 @@ for (const path of ["/archive/", ...projectIds.map((id) => `/projects/${id}/`)])
     }
     for (const node of graph.filter((node) => String(node["@id"]).includes("/#dataset-"))) {
       const id = String(node["@id"]).split("#dataset-")[1];
-      const links = page.locator(`:is(#project-${id}, [data-project-story="${id}"])`);
+      const links = page.locator(`:is(#item-${id}, [data-project-story="${id}"])`);
       expect(node.license).toBeTruthy();
       for (const href of [node.url, node.license] as string[])
         await expect(links.locator(`a[href="${href}"]`)).toHaveCount(1);
@@ -201,8 +201,8 @@ test("project titles open websites and keep source links, with repositories as t
   }
   await page.goto("/archive/");
   await expect(
-    page.locator("#project-project-templates").getByRole("link", { name: "project-templates", exact: true }),
-  ).toHaveAttribute("href", "https://github.com/simonvanlierde/project-templates");
+    page.locator("#item-project-templates").getByRole("link", { name: "project-templates", exact: true }),
+  ).toHaveAttribute("href", "/projects/project-templates/");
 });
 
 test("an unknown path serves the 404 page with a way back", async ({ page }) => {
@@ -432,7 +432,10 @@ for (const [route, selectors] of Object.entries(numberRegions)) {
     page,
   }) => {
     await page.goto(route);
-    for (const sel of selectors) await expect(page.locator(sel).first()).toBeVisible();
+    for (const sel of selectors) {
+      if (route === "/archive/") await page.locator(".index-details > summary").first().click();
+      await expect(page.locator(sel).first()).toBeVisible();
+    }
     const regions = page.locator(selectors.join(", "));
     await expect(page.locator(".notes__list [data-source]")).toHaveCount(0);
 

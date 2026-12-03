@@ -1,0 +1,378 @@
+@import "./system-theme.css";
+
+body:has(.work-index) {
+  --bg: var(--sm-bg);
+  --paper: var(--sm-bg);
+  --sheet: var(--sm-panel);
+  --ink: var(--sm-ink);
+  --ink-2: var(--sm-dim);
+  --rule: var(--sm-line);
+  --river: var(--sm-focus);
+  --text-muted: var(--sm-dim);
+}
+
+.work-index {
+  color: var(--sm-ink);
+  font:
+    400 1rem / 1.5 "Hanken Grotesk",
+    system-ui,
+    sans-serif;
+  max-width: 76rem;
+  padding-block: clamp(2.5rem, 5vw, 4.5rem) 4rem;
+}
+
+.work-index a {
+  color: var(--sm-focus);
+  text-underline-offset: 0.18em;
+}
+
+.work-index :focus-visible {
+  outline: 2px solid var(--sm-focus);
+  outline-offset: 3px;
+}
+
+.work-index ::selection {
+  color: var(--sm-bg);
+  background: var(--sm-focus);
+}
+
+.index-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: clamp(1.75rem, 4vw, 3rem);
+}
+
+.index-head h1 {
+  font:
+    650 clamp(2.75rem, 6vw, 5rem) / 0.98 "Hanken Grotesk",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+
+.index-head p {
+  margin-top: 0.85rem;
+  max-width: 58ch;
+  font-size: clamp(1rem, 1.4vw, 1.175rem);
+  color: var(--sm-dim);
+}
+
+.index-head nav {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  white-space: nowrap;
+}
+
+.index-head nav > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.index-head [aria-current] {
+  border-bottom: 2px solid var(--sm-ink);
+}
+
+.index-controls:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+  padding: 1rem;
+  border-block: 1px solid var(--sm-line);
+  background: var(--sm-panel);
+}
+
+.index-controls label {
+  display: grid;
+  gap: 0.275rem;
+  color: var(--sm-dim);
+  font-size: 0.9rem;
+}
+
+.index-controls input,
+.index-controls select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.45rem 0.65rem;
+  background: var(--sm-bg);
+  border: 1px solid var(--sm-bar);
+  border-radius: var(--radius);
+  color: var(--sm-ink);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.index-controls input::placeholder {
+  color: var(--sm-dim);
+}
+
+.index-data {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--sm-dim);
+}
+
+.index-data a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+
+.index-count,
+.index-quantity time {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.75rem;
+}
+
+.index-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.index-table :is(th, td) {
+  vertical-align: top;
+  text-align: left;
+  padding: 0.9rem 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.index-table :is(th, td):first-child {
+  padding-left: 0;
+}
+
+.index-table :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.index-table thead th {
+  border-bottom: 1px solid var(--sm-bar);
+  color: var(--sm-dim);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.index-table thead th:nth-child(1) {
+  width: 34%;
+}
+.index-table thead th:nth-child(2) {
+  width: 17%;
+}
+
+.index-table tbody tr {
+  border-bottom: 1px solid var(--sm-line);
+}
+
+.index-table tbody tr:target {
+  background: var(--sm-panel);
+  outline: 1px solid var(--sm-focus);
+  outline-offset: -1px;
+}
+
+.index-table th[scope="row"] {
+  font-weight: 400;
+}
+
+.index-table td {
+  font-size: 0.925rem;
+}
+
+.index-table ul,
+.index-other {
+  padding: 0;
+  list-style: none;
+}
+
+.index-name {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  font-size: 1.18rem;
+  line-height: 1.25;
+  font-weight: 650;
+}
+
+.index-type,
+.index-relation,
+.index-mobile-label,
+.index-line,
+.index-no-links {
+  color: var(--sm-dim);
+}
+
+.index-type,
+.index-relation {
+  display: block;
+  font-size: 0.85rem;
+}
+
+.index-type::before {
+  content: "";
+  display: inline-block;
+  width: 0.56em;
+  height: 0.56em;
+  margin-right: 0.45em;
+  border: 1px solid currentColor;
+  transform: translateY(-0.02em);
+}
+
+[data-type="library"] .index-type::before {
+  border-inline: 0;
+}
+[data-type="dataset"] .index-type::before {
+  border-radius: 50%;
+}
+
+.index-line {
+  margin-top: 0.3rem;
+  max-width: 42ch;
+  font-size: 0.925rem;
+}
+
+.index-quantity {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 0.7rem;
+  margin-top: 0.2rem;
+  color: var(--sm-dim);
+  font-size: 0.9rem;
+}
+
+.index-quantity a,
+.index-connections a {
+  display: inline-block;
+  min-height: 24px;
+}
+
+.index-connections li + li,
+.index-more ul {
+  margin-top: 0.5rem;
+}
+
+.index-connections .index-proof {
+  margin-inline-start: 0.5rem;
+  color: var(--sm-dim);
+  font-size: 0.8rem;
+}
+
+.index-details summary,
+.index-more summary {
+  width: fit-content;
+  min-height: 28px;
+  padding-block: 0.25rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: var(--sm-focus);
+}
+
+.index-details > p,
+.index-links {
+  margin: 0.5rem 0;
+  max-width: 54ch;
+}
+
+.index-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.75rem;
+}
+
+.index-links a {
+  display: inline-block;
+  min-height: 24px;
+}
+
+.index-empty {
+  padding: 1rem 0;
+  color: var(--sm-dim);
+}
+
+.index-upstream {
+  margin-top: 2rem;
+  border-top: 1px solid var(--sm-line);
+}
+
+.index-upstream :is(h2, h3) {
+  font-family: "Hanken Grotesk", system-ui, sans-serif;
+  text-wrap: initial;
+}
+
+.index-other {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+
+.index-other a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+
+.index-mobile-label {
+  display: none;
+}
+
+@media (max-width: 46rem) {
+  .index-controls:not([hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .index-table,
+  .index-table tbody {
+    display: block;
+  }
+
+  .index-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .index-table tr:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem 1rem;
+    padding-block: 0.85rem;
+  }
+
+  .index-table tbody {
+    border-top: 1px solid var(--sm-bar);
+  }
+
+  .index-table :is(th, td) {
+    padding: 0;
+  }
+  .index-table :is(th, td:nth-child(2)) {
+    grid-column: 1 / -1;
+  }
+  .index-mobile-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .index-table td.index-no-links {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .index-table td.index-connections:not(.index-no-links):has(+ .index-no-links),
+  .index-table td.index-no-links + td.index-connections {
+    grid-column: 1 / -1;
+  }
+}

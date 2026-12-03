@@ -1,84 +1,15 @@
-/* The home figure ("system map"). Colours are --sm-* so they never meet the site's tokens; html[data-theme=light] is the paper mode. */
-@font-face {
-  font-family: "Hanken Grotesk";
-  font-style: normal;
-  font-weight: 300 700;
-  font-display: swap;
-  src: url("/fonts/hanken-grotesk-var-latin.woff2") format("woff2");
-}
-@font-face {
-  font-family: "JetBrains Mono";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/jetbrains-mono-var-latin.woff2") format("woff2");
-}
+@import "./system-theme.css";
+
 :root {
   color-scheme: dark;
-  --sm-bg: #06080c;
-  --sm-panel: #0e131a;
-  --sm-ink: #eef2f7;
-  --sm-dim: #a9b4c2;
-  --sm-rule: #1f2733;
-  --sm-line: #3a4656;
-  --sm-bar: #566275;
-  --sm-spine: #aeb6c2;
-  --sm-focus: #7cc0ff;
-  --sm-rest: #9fb0c8;
   --sm-o-rest: 0.2;
   --sm-o-dim: 0.05;
-  --sm-uses: #33a0ff;
-  --sm-checks: #ffbe3a;
-  --sm-imp: #ff3fa4;
-  --sm-pub: #eef2f7;
-  --sm-k-platform: #5fd3c4;
-  --sm-k-tool: #7ea8ff;
-  --sm-k-performance: #ffa23a;
-  --sm-k-check: #d98bff;
-  --sm-k-resource: #b6e062;
-  --sm-f-0: #5fd3c4;
-  --sm-f-1: #7ea8ff;
-  --sm-f-2: #d98bff;
-  --sm-f-3: #ffa23a;
-  --sm-f-4: #b6e062;
-  --sm-f-5: #ff8f7a;
-  --sm-t-0: #5fd3c4;
-  --sm-t-1: #ffa23a;
-  --sm-t-2: #d98bff;
   --sm-glow: 0.55;
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --sm-bg: #f5f1e6;
-  --sm-panel: #fffdf8;
-  --sm-ink: #1a1c20;
-  --sm-dim: #4a515a;
-  --sm-rule: #ddd6c4;
-  --sm-line: #c9c1ab;
-  --sm-bar: #8a9099;
-  --sm-spine: #1a1c20;
-  --sm-focus: #0b5cad;
-  --sm-rest: #1a1c20;
   --sm-o-rest: 0.2;
   --sm-o-dim: 0.07;
-  --sm-uses: #1560b8;
-  --sm-checks: #a85d00;
-  --sm-imp: #c4126f;
-  --sm-pub: #1a1c20;
-  --sm-k-platform: #0b7d6e;
-  --sm-k-tool: #2455c9;
-  --sm-k-performance: #c25a00;
-  --sm-k-check: #8a2fb5;
-  --sm-k-resource: #4a7d00;
-  --sm-f-0: #0b7d6e;
-  --sm-f-1: #2455c9;
-  --sm-f-2: #8a2fb5;
-  --sm-f-3: #c25a00;
-  --sm-f-4: #4a7d00;
-  --sm-f-5: #c4126f;
-  --sm-t-0: #0b7d6e;
-  --sm-t-1: #c25a00;
-  --sm-t-2: #8a2fb5;
   --sm-glow: 0;
 }
 .sm * {
