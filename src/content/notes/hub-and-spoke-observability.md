@@ -39,7 +39,7 @@ I also left out a separate token per project, and walls between projects' logs. 
 
 ## Who reports to it
 
-Today that is R9lab, CML's platform for recording what products are made of, in production and staging. The CML Gallery has not joined yet. No other project sends data yet, and the repository's [README](https://github.com/CMLPlatform/monitoring#who-reports-here) keeps that list current.
+Today that is R9lab, CML's platform for recording what products are made of, in production and staging. The CML Gallery is planned next, with uptime checks and page-load timings from visitors' browsers. No other project sends data yet, and the repository's [README](https://github.com/CMLPlatform/monitoring#who-reports-here) keeps that list current.
 
 ## Scale and limits
 
