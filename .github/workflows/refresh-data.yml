@@ -64,8 +64,6 @@ jobs:
       - name: Commit refreshed snapshots and deploy if changed
         env:
           GH_TOKEN: ${{ github.token }}
-          # The bot commits fetched data only; the git hooks need tools this runner lacks (uvx for reuse).
-          LEFTHOOK: "0"
           FILES: src/data/stats.json src/data/upstream.json src/data/cardImages.json src/data/codemeta.json src/data/provenance.json public/citations public/provenance CITATION.cff src/assets/cards
         # fetched_at changes on every successful run, so this commits weekly. The
         # drift check reads that stamp to see that the refresh still works.
@@ -84,8 +82,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -- "${changed[@]}"
-          git commit -m "chore: refresh site data"
+          # The bot commits fetched data only; the hooks would set up their tool environments on every run.
+          git commit --no-verify -m "chore: refresh site data"
           # Rebase onto commits that landed while this job ran.
           git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
-          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"
+          git push --no-verify "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"
           gh workflow run deploy.yml --ref "${GITHUB_REF_NAME}"
