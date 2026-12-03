@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { parse } from "yaml";
 import { formatPeriod, isoDay } from "../src/components/cvPeriod.ts";
 import { listablePublications, PublicationSchema } from "../src/data/publications.ts";
+import { mergedPrCount } from "../src/data/upstream.ts";
 
 // Read the export instead of hard-coding it, so the tests check the page against
 // whatever was exported.
@@ -177,4 +178,9 @@ test("the CV sheet stamps when its data was exported, and marks itself current",
   const nav = page.getByRole("navigation", { name: "Primary" });
   await expect(nav.getByRole("link", { name: "Sheet 2: CV" })).toHaveAttribute("aria-current", "page");
   await expect(nav.getByRole("link", { name: "Sheet 1: Index" })).not.toHaveAttribute("aria-current", "page");
+});
+
+test("the CV states the merged pull request count the upstream list holds", async ({ page }) => {
+  await page.goto("/cv/");
+  await expect(page.getByText(`(${mergedPrCount} merged pull requests in all)`)).toBeVisible();
 });
