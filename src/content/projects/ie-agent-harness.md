@@ -1,6 +1,6 @@
 ---
 title: ie-agent-harness
-description: "An AI coding agent can change an LCA model and report a number that looks fine and is wrong. This teaching example keeps a reference answer worked out by hand ({golden} kg CO2e for {steel} kg of steel), a mass balance and a git hook that refuses a commit changing the reference unless a person approves it, around a toy matrix LCA with {processes} processes and made-up numbers. The README shows what each check catches and misses. A student exercise is proposed, and no course uses it yet."
+description: "I built a teaching example for checking the work of AI coding agents on a life cycle assessment (LCA), a model for estimating environmental impacts. The toy model uses made-up data for {processes} processes, with a reference answer worked out by hand: {golden} kg of carbon dioxide equivalent for {steel} kg of steel. No course uses it yet."
 repo: https://github.com/simonvanlierde/ie-agent-harness
 artefact: teaching example
 language: python
@@ -29,3 +29,7 @@ figures:
     source: https://github.com/simonvanlierde/ie-agent-harness#what-the-model-is
     as_of: "2026-12-02"
 ---
+
+Say an agent changes how a model converts methane to its climate impact. The material going in and out still adds up, but the footprint is wrong. In [the worked example](https://github.com/simonvanlierde/ie-agent-harness/blob/d0898b57754cb2d6e1fd41757fb4774d00efc861/README.md#L86-L105), only the hand-calculated answer catches that mistake. Change the amount of methane a process emits instead and the mass balance can tell you which process is out of balance.
+
+The example ends by changing the model and the expected answer together. The tests pass, which is exactly the problem. [With the commit hook installed, Git refuses to save the reference change unless approval is marked](https://github.com/simonvanlierde/ie-agent-harness/blob/d0898b57754cb2d6e1fd41757fb4774d00efc861/README.md#L100-L117). That mark doesn't prove who approved. On a shared repository, require human review before merging, including changes to the check itself.

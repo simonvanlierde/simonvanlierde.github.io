@@ -1,6 +1,6 @@
 ---
 title: sensebank
-description: "The word lists of my drawing game sit in one seed file, and a duplicate answer, or a translation that copies the English, is easy to miss. sensebank keeps each word list as plain-text YAML with a concept id, a source and a review state per word, and checks every group for answers that collide. Its export reproduces the game's seed file byte for byte. It writes a review prompt for a person or a model, and a person accepts or rejects each proposed fix before anything is written. It is early: the web interface is planned."
+description: "I built sensebank to check multilingual word lists for my drawing game. It stores words in plain-text YAML with a stable concept ID, a source and a review state, and exports the list in the game's original format. The web interface is planned."
 repo: https://github.com/simonvanlierde/sensebank
 artefact: word-list tool
 language: python
@@ -11,3 +11,7 @@ tags:
 category: personal
 order: 8
 ---
+
+In my drawing game Six Second Scribbles, different prompts in the same round can end up accepting the same guess. Sometimes that's deliberate. [I put those exceptions in the word list](https://github.com/simonvanlierde/sensebank/blob/94a4500fcfcec52684b873130ffffd197828c682/docs/design.md#L41-L47), so the checker can separate a new collision from an allowed overlap. It also spots exceptions the list no longer needs.
+
+A person reviews proposed edits in a [spreadsheet](https://github.com/simonvanlierde/sensebank/blob/94a4500fcfcec52684b873130ffffd197828c682/README.md#L39-L53). Someone can write the suggestions by hand or ask a model to make them, but Sensebank itself doesn't call a model. If the label or accepted answers a row would change have been edited since the sheet was made, [Sensebank refuses to overwrite them](https://github.com/simonvanlierde/sensebank/blob/94a4500fcfcec52684b873130ffffd197828c682/docs/design.md#L137-L150).
