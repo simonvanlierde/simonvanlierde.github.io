@@ -4,13 +4,14 @@ import SiteHeader from "../components/SiteHeader.astro";
 import { cv, profiles } from "../data/cv.ts";
 import Base from "../layouts/Base.astro";
 ---
-<Base title="Contact — Simon van Lierde" description="Get in touch about industrial ecology, open tools and data, or working together.">
+<Base title="Contact | Simon van Lierde" description="Get in touch about industrial ecology, open tools and data, or working together.">
   <SiteHeader />
   <main id="main" tabindex="-1" class="container contact-page">
     <h1>Contact</h1>
     <div id="contact">
       <p>For questions about the tools, data, or working together:</p>
       {cv.basics.email && <a class="contact-email" href={`mailto:${cv.basics.email}`}>{cv.basics.email}</a>}
+      <p>For a bug in a tool, open an issue on its repository.</p>
       <ul class="link-list" aria-label="Profiles">{profiles.map((p) => <li><a href={p.href}>{p.label}</a></li>)}</ul>
       <img src="/portrait.jpg" width="128" height="128" alt={`Portrait of ${cv.basics.name}`} />
     </div>

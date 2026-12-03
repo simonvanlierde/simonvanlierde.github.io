@@ -88,7 +88,7 @@ const ref = (id: string) => sections.find((s) => s.id === id)?.ref;
       </div>
 
       <nav class="cv-index" aria-label="Sections">
-        <p class="cv-index__instruction">Go to any lettered section.</p>
+        <p class="cv-index__instruction">Jump to a section.</p>
         <ol class="cv-index__list">
           {
             sections.map((sec) => (
@@ -274,7 +274,7 @@ const ref = (id: string) => sections.find((s) => s.id === id)?.ref;
     }
 
     <aside class="container cv-download-utility" aria-label="PDF download">
-      <p class="prose">Generated from the same source as this page.</p>
+      <p class="prose">The PDF is generated from the same data as this page.</p>
       {/* Plain link: the header holds the sheet's one stamp. */}
       <a class="draft cv-download-utility__link" href={pdf} download>Download as PDF</a>
     </aside>
