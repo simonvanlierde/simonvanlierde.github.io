@@ -1,7 +1,7 @@
 ---
 title: R9lab
 line: "Open platform for recording what products are made of"
-description: "R9lab records what products are made of by taking them apart, component by component. Researchers and students collect parts, materials and photos in an open platform, with an API for using the records in other studies."
+description: "I lead R9lab, an open platform for recording what products are made of. People take a product apart and record each part with its material, weight and photos, and other studies can use the records through its API."
 repo: https://github.com/CMLPlatform/r9lab
 language: typescript
 first_release: "2025-07-31"
@@ -42,38 +42,38 @@ builds_on:
 story_figures:
   lca_datasets:
     value: "130,000"
-    source: https://github.com/CMLPlatform/r9lab/blob/7ca3164af2613730a16fbace9b4b90690f88d0fb/docs/src/content/docs/project/index.md#L17
-    as_of: "2026-11-18"
+    source: https://github.com/CMLPlatform/r9lab/blob/8b60520d7114d4030f8b7040d3d1575e1c76434c/docs/src/content/docs/project/index.md#L17
+    as_of: "2026-12-02"
   repair_records:
     value: "400,000"
-    source: https://github.com/CMLPlatform/r9lab/blob/7ca3164af2613730a16fbace9b4b90690f88d0fb/docs/src/content/docs/project/index.md#L25
-    as_of: "2026-11-18"
+    source: https://github.com/CMLPlatform/r9lab/blob/8b60520d7114d4030f8b7040d3d1575e1c76434c/docs/src/content/docs/project/index.md#L25
+    as_of: "2026-12-02"
   products:
     value: "78"
-    source: https://github.com/CMLPlatform/r9lab/blob/7ca3164af2613730a16fbace9b4b90690f88d0fb/docs/src/content/docs/project/index.md#L38
-    as_of: "2026-11-18"
+    source: https://github.com/CMLPlatform/r9lab/blob/8b60520d7114d4030f8b7040d3d1575e1c76434c/docs/src/content/docs/project/index.md#L38
+    as_of: "2026-12-02"
   lab_products:
     value: "46"
-    source: https://github.com/CMLPlatform/r9lab/blob/7ca3164af2613730a16fbace9b4b90690f88d0fb/docs/src/content/docs/project/index.md#L38
-    as_of: "2026-11-18"
+    source: https://github.com/CMLPlatform/r9lab/blob/8b60520d7114d4030f8b7040d3d1575e1c76434c/docs/src/content/docs/project/index.md#L38
+    as_of: "2026-12-02"
   workshop_products:
     value: "32"
-    source: https://github.com/CMLPlatform/r9lab/blob/7ca3164af2613730a16fbace9b4b90690f88d0fb/docs/src/content/docs/project/index.md#L39
-    as_of: "2026-11-18"
+    source: https://github.com/CMLPlatform/r9lab/blob/8b60520d7114d4030f8b7040d3d1575e1c76434c/docs/src/content/docs/project/index.md#L39
+    as_of: "2026-12-02"
   components:
     value: "1,331"
-    source: https://github.com/CMLPlatform/r9lab/blob/7ca3164af2613730a16fbace9b4b90690f88d0fb/docs/src/content/docs/project/index.md#L40
-    as_of: "2026-11-18"
+    source: https://github.com/CMLPlatform/r9lab/blob/8b60520d7114d4030f8b7040d3d1575e1c76434c/docs/src/content/docs/project/index.md#L40
+    as_of: "2026-12-02"
   images:
     value: "3,610"
-    source: https://github.com/CMLPlatform/r9lab/blob/7ca3164af2613730a16fbace9b4b90690f88d0fb/docs/src/content/docs/project/index.md#L40
-    as_of: "2026-11-18"
+    source: https://github.com/CMLPlatform/r9lab/blob/8b60520d7114d4030f8b7040d3d1575e1c76434c/docs/src/content/docs/project/index.md#L40
+    as_of: "2026-12-02"
 ---
 
-To work out a product's environmental footprint you need to know what it is made of. That data is mostly closed and slow to produce: about {lca_datasets} datasets are openly listed, against millions of products on sale. Meanwhile repairers and dismantlers open products every day, and R9lab is a platform for recording what they find inside. Researchers and students at CML use it today.
+To work out a product's environmental footprint with a life-cycle assessment (LCA), you need to know what the product is made of. That data is mostly closed and slow to produce. The Global LCA Data Access network listed about {lca_datasets} datasets, and small expert teams cannot keep up with the new products reaching the market.
 
-It has a phone app for recording a product part by part with photos, a server that stores the records, and a public site for browsing them. Repair groups already keep more than {repair_records} records of what broke and whether it was fixed. R9lab adds what those leave out: the parts, their weights and what they look like.
+Repairers and dismantlers open products every day. Repair groups already keep more than {repair_records} records of what broke and whether it was fixed, but those leave out the parts, their weights and what they look like. R9lab records that. It has a phone app for recording a product part by part with photos, a server that stores the records, and a public site for browsing them.
 
-A pilot covered {products} products: {lab_products} taken apart in a lab, and {workshop_products} at the workshops, whose participants were mostly life-cycle assessment practitioners and researchers. It produced {components} component records and {images} images. The lab records went much deeper than the workshop ones. Use by repairers and dismantlers themselves is still untested.
+A pilot covered {products} products. Of those, {lab_products} were taken apart in a lab and {workshop_products} at the pilot workshops, mostly by LCA practitioners and researchers. Together they gave {components} component records and {images} images. The lab records went into more detail than the workshop ones. Nobody has tried it yet with repairers and dismantlers at work.
 
 I lead the project and built nearly all of it, starting from a collaborator's first prototype of the interface.

@@ -42,7 +42,7 @@ test("a card's description has its figures filled in", () => {
   const jsonvet = nodes.find((n) => n["@id"] === "https://simonvanlierde.com/#project-jsonvet");
   assert.equal(
     jsonvet?.description,
-    "jsonvet began as my Rust rewrite of check-json5, Ben Mares's Python tool that checks JSON files for errors, and has grown well past it. It checks a large JSON5 file 2,098 times faster, and at release it agreed with the Python version in all 40,228 side-by-side runs. It reads six JSON dialects and is on PyPI and crates.io.",
+    "I built jsonvet to find errors and repeated keys in JSON files and point at their exact line and column. It began as my fork of check-json5, Ben Mares's Python tool, and I rewrote it in Rust. On most of its benchmarks it runs 6 to 42 times faster than check-json5, and 2,149 times faster in the best case, a 1.8 MB JSON5 file (JSON5 is a looser JSON that allows comments).",
   );
 });
 

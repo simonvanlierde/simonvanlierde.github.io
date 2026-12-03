@@ -382,11 +382,8 @@ const sameNumber = (a: ReturnType<typeof numberOf>, b: ReturnType<typeof numberO
 
 // Story numbers that equal a number above but state another fact.
 const distinctFacts: Record<string, string[]> = {
-  // The median's window, which the story also needs to say when the window is full; the
-  // last-cycle rule's error, which rounds to the fixed cycle's 2.6.
-  tide: ["six", "2.58"],
-  // The smallest speed-up on the other cases, beside the description's six dialects.
-  jsonvet: ["6"],
+  // The median's window of six cycles, beside the description's six cycles of history.
+  tide: ["six"],
   // SuperLU's time for one score, which rounds to the description's first-report slowdown of 5.
   "brightway-benchmarks": ["4.98"],
 };
@@ -422,23 +419,9 @@ test("a project page gives each number once: the story repeats none from its des
   expect(Object.fromEntries(Object.entries(repeats).filter(([, found]) => found.length))).toEqual({});
 });
 
-// Stories written before sourcing was asked for. Remove an id once its numbers have story_figures.
-const unsourcedStories = [
-  "monitoring",
-  "msc-thesis-ie",
-  "project-templates",
-  "ramascene-explorer",
-  "sourceledger",
-  "vuurtoren",
-];
-
 const numberRegions: Record<string, string[]> = {
   "/projects/jsonvet/": [".story-description", ".story-body"],
-  ...Object.fromEntries(
-    storyIds
-      .filter((id) => id !== "jsonvet" && !unsourcedStories.includes(id))
-      .map((id) => [`/projects/${id}/`, [".story-body"]]),
-  ),
+  ...Object.fromEntries(storyIds.filter((id) => id !== "jsonvet").map((id) => [`/projects/${id}/`, [".story-body"]])),
   "/archive/": [".bom-row__desc"],
 };
 

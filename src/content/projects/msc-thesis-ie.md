@@ -1,7 +1,7 @@
 ---
 title: msc-thesis-ie
 line: "Cooling demand and impact of a city's buildings from open data"
-description: "In The Hague, offices have {office_area} of the floor area but cause {office_ghg} of the greenhouse-gas emissions from cooling. I rebuilt the model from my MSc Industrial Ecology thesis (Leiden / TU Delft) as a Snakemake pipeline: an hourly heat balance for buildings in The Hague from the Dutch building register (BAG), followed by LCA."
+description: "I rebuilt the model from my MSc Industrial Ecology thesis (Leiden / TU Delft) as a pipeline that reruns from public Dutch data. It estimates how much cooling each building in The Hague needs, and the electricity, emissions and materials that cooling costs. Offices have {office_area} of the floor area but cause {office_ghg} of the greenhouse-gas emissions from cooling."
 repo: https://github.com/simonvanlierde/msc-thesis-ie
 language: python
 demo: https://simonvanlierde.com/msc-thesis-ie/
@@ -23,12 +23,12 @@ order: 11
 figures:
   office_area:
     value: "11%"
-    source: https://github.com/simonvanlierde/msc-thesis-ie#key-findings
-    as_of: "2026-10-28"
+    source: https://github.com/simonvanlierde/msc-thesis-ie/blob/9cd999fc42106a7b0272f91ab33f49617600efb9/README.md#L36
+    as_of: "2026-12-01"
   office_ghg:
     value: "79%"
-    source: https://github.com/simonvanlierde/msc-thesis-ie#key-findings
-    as_of: "2026-10-28"
+    source: https://github.com/simonvanlierde/msc-thesis-ie/blob/9cd999fc42106a7b0272f91ab33f49617600efb9/README.md#L37
+    as_of: "2026-12-01"
 serves:
   - researchers
 could_serve:
@@ -53,10 +53,19 @@ stack:
 reads:
   - id: bag
     proof: "https://github.com/simonvanlierde/msc-thesis-ie/blob/299b0c6f1872f132ae0154bc0e5327c214107e80/README.md#L43"
+story_figures:
+  demand_thesis:
+    value: "1,118"
+    source: https://github.com/simonvanlierde/msc-thesis-ie/blob/9cd999fc42106a7b0272f91ab33f49617600efb9/CHANGELOG.md#L43
+    as_of: "2026-12-01"
+  demand_now:
+    value: "527"
+    source: https://github.com/simonvanlierde/msc-thesis-ie/blob/9cd999fc42106a7b0272f91ab33f49617600efb9/CHANGELOG.md#L43
+    as_of: "2026-12-01"
 ---
 
-My MSc thesis estimated how much cooling the buildings of The Hague need, and what that costs in electricity, emissions and materials. It sorts every building in the national register into types and runs an hour-by-hour heat balance on each with measured weather.
+Cities run warmer than the countryside around them. That extra warmth, the urban heat island, adds to the cooling a building needs. The model sorts every building in the national building register into types and runs an hour-by-hour heat balance on each with measured weather.
 
-I later rebuilt it as a pipeline, and one result changed. The thesis warmed the whole city by the same fixed amount for the heat island effect, one value by day and one by night. The current model gives each building its own local value and scales it with the weather and the time of day. With that and 2021 to 2025 weather, today's cooling demand comes out at 527 GWh a year, where the thesis had 1,118. An estimated 54% of that demand goes unmet, and the gap is worst in the lower-income neighbourhoods.
+When I rebuilt it, I found the thesis had the heat island wrong. It added the same daytime warmth across the whole city all year, taken from satellite measurements of how hot surfaces get. Cooling depends on the air temperature. The rebuilt model gives each building its own value from a map of air temperatures, and scales it with the weather and the hour.
 
-A new dataset release is still to come.
+That cut the city's cooling demand from {demand_thesis} GWh a year to {demand_now}. Most homes in the model have no cooling installed, so much of that demand goes unmet and those rooms stay too warm.

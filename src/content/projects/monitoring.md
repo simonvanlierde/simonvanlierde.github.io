@@ -1,7 +1,7 @@
 ---
 title: monitoring
 line: "Shared observability for the institute's services"
-description: "A backup container once crash-looped {restarts} times over {hours} hours while every monitor read green. So I redesigned CML's shared monitoring: now a scheduled job that stops checking in raises an alarm. Logs, traces and metrics come in through OpenTelemetry and link up in Grafana, and R9lab sends to it today."
+description: "I redesigned the shared monitoring for the research servers at CML, Leiden University's Institute of Environmental Sciences. A backup container there once crashed and restarted {restarts} times in {hours} hours while every monitor read green. Now a server or a scheduled job that goes quiet raises an alarm."
 repo: https://github.com/CMLPlatform/monitoring
 language: python
 first_release: "2026-07-05"
@@ -15,11 +15,11 @@ order: 6
 figures:
   restarts:
     value: "668"
-    source: https://github.com/CMLPlatform/monitoring/blob/main/docs/adr/0002-hub-and-spoke-observability.md
+    source: https://github.com/CMLPlatform/monitoring/blob/ccb0a862cbe4672f083ad413e2aa4a29c9f4efa2/docs/adr/0002-hub-and-spoke-observability.md#L16
     as_of: "2026-11-27"
   hours:
     value: "19"
-    source: https://github.com/CMLPlatform/monitoring/blob/main/docs/adr/0002-hub-and-spoke-observability.md
+    source: https://github.com/CMLPlatform/monitoring/blob/ccb0a862cbe4672f083ad413e2aa4a29c9f4efa2/docs/adr/0002-hub-and-spoke-observability.md#L16
     as_of: "2026-11-27"
 serves:
   - builders
@@ -32,10 +32,17 @@ stack:
   - Tempo
   - Prometheus
   - OpenTofu
+story_figures:
+  spokes:
+    value: "18"
+    source: https://github.com/CMLPlatform/monitoring/blob/ccb0a862cbe4672f083ad413e2aa4a29c9f4efa2/docs/RUNBOOK.md#L69
+    as_of: "2026-11-30"
 ---
 
-Several CML projects run on their own servers, at very different stages, with one part-time operator and no budget. I need to know when one of them stops reporting.
+Several CML projects run on their own servers, at very different stages, with one part-time operator and no budget. Most monitors only sound when they see something go wrong. A server that has stopped reporting looks the same as a healthy one.
 
-One host runs Grafana, Loki, Tempo and Prometheus, and each project server sends its metrics, logs and traces there. I left out the hosted free tier. Container logs can quote research and personal data in their error lines, and sending those to a US-operated service is a GDPR problem. Each connected server adds about 1,400 metric series, and the hub warns at 30,000.
+So I set up one central server, the hub. It runs Grafana for dashboards and alerts, with Loki, Tempo and Prometheus to store logs, traces and metrics. Each project server sends all of them there through OpenTelemetry, an open standard for that data, and the hub notices when a project stops sending. An outside service expects a check-in from every scheduled job, such as a backup, and raises the alarm when one doesn't come.
 
-In August the alert for a silent server fired on a real outage and cleared when the server came back. Only R9lab reports to the hub today.
+I chose not to use Grafana's hosted free service. Container logs can quote research and personal data in their error lines, and sending those to a US company is a GDPR problem.
+
+In August the alert for a silent server fired on a real outage and cleared when the server came back. Only R9lab reports to the hub today, and it has room for roughly {spokes} more servers before it warns about its size.
