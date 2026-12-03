@@ -53,19 +53,10 @@ stack:
 reads:
   - id: bag
     proof: "https://github.com/simonvanlierde/msc-thesis-ie/blob/299b0c6f1872f132ae0154bc0e5327c214107e80/README.md#L43"
-story_figures:
-  demand_thesis:
-    value: "1,118"
-    source: https://github.com/simonvanlierde/msc-thesis-ie/blob/9cd999fc42106a7b0272f91ab33f49617600efb9/CHANGELOG.md#L43
-    as_of: "2026-12-01"
-  demand_now:
-    value: "527"
-    source: https://github.com/simonvanlierde/msc-thesis-ie/blob/9cd999fc42106a7b0272f91ab33f49617600efb9/CHANGELOG.md#L43
-    as_of: "2026-12-01"
 ---
 
 Cities run warmer than the countryside around them. That extra warmth, the urban heat island, adds to the cooling a building needs. The model sorts every building in the national building register into types and runs an hour-by-hour heat balance on each with measured weather.
 
-When I rebuilt it, I found the thesis had the heat island wrong. It added the same daytime warmth across the whole city all year, taken from satellite measurements of how hot surfaces get. Cooling depends on the air temperature. The rebuilt model gives each building its own value from a map of air temperatures, and scales it with the weather and the hour.
+Cooling depends on the air temperature, so the model gives each building its own heat-island value from a map of air temperatures, and scales it with the weather and the hour.
 
-That cut the city's cooling demand from {demand_thesis} GWh a year to {demand_now}. Most homes in the model have no cooling installed, so much of that demand goes unmet and those rooms stay too warm.
+Most homes in the model have no cooling installed. Much of the cooling they need goes unmet, and those rooms stay too warm.
