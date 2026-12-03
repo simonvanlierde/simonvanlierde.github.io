@@ -24,7 +24,7 @@ export interface Frame {
   compact: boolean;
 }
 /** The full frame's dock, caption included. */
-const FULL_DOCK_H = 166;
+const FULL_DOCK_H = 204;
 export const FULL: Frame = {
   W: 1440,
   XS: 470,

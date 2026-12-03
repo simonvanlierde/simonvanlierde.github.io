@@ -1,0 +1,14 @@
+[
+  {
+    "id": "r9lab-vocabulary",
+    "type": "software",
+    "title": "r9lab-vocabulary",
+    "author": [
+      {
+        "family": "van Lierde",
+        "given": "Simon"
+      }
+    ],
+    "URL": "https://github.com/simonvanlierde/r9lab-vocabulary"
+  }
+]

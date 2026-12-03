@@ -101,7 +101,7 @@ jobs:
   # draft or closes.
   preview:
     if: github.event_name == 'pull_request' && !github.event.pull_request.draft
-    # Shares preview-retire.yml's group, so a retire waits for an upload in flight.
+    # Shares preview-retire.yml's group: a retire cancels an upload in flight, then points the alias at the closed page.
     concurrency:
       group: preview-${{ github.event.pull_request.number }}
     needs: check

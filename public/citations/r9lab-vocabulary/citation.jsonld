@@ -1,0 +1,17 @@
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "r9lab-vocabulary",
+  "description": "A SKOS vocabulary of product types and of component and material classes for repair and disassembly records, with typed crosswalks to CPC 2.1, UNU-KEYs, WEEE categories, PMDco, Wikidata and BAFU activity names, and an SSSOM mapping of the R9lab lab tags with a separate review log.",
+  "codeRepository": "https://github.com/simonvanlierde/r9lab-vocabulary",
+  "license": "https://spdx.org/licenses/Apache-2.0",
+  "author": [
+    {
+      "@type": "Person",
+      "@id": "https://orcid.org/0009-0006-6953-909X",
+      "givenName": "Simon",
+      "familyName": "van Lierde",
+      "name": "Simon van Lierde"
+    }
+  ]
+}

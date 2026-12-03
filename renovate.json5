@@ -28,6 +28,9 @@
   // `uv lock --script scripts/metadata.py` is run on the branch (packageRules below).
   pep723: { managerFilePatterns: ["/^scripts\\/metadata\\.py$/"] },
 
+  // Off by default: without it the hook revs in .pre-commit-config.yaml never move.
+  "pre-commit": { enabled: true },
+
   packageRules: [
     // Its own PR, never automerged: the lock refresh above is a manual step.
     {

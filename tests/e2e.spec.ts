@@ -320,6 +320,8 @@ const names = [
   "version 2.0",
   "version 3.0.0",
   "bw2calc 3.0.0",
+  "CPC 2.1",
+  "CO2e",
   // A Dutch tax category, not a figure.
   "Box 3",
   "3.1.0",

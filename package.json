@@ -12,7 +12,7 @@
     "dev": "astro dev",
     "build": "node scripts/gen-vocab.mjs && astro check && astro build",
     "preview": "astro preview",
-    "prepare": "lefthook install",
+    "prepare": "prek install",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "typecheck": "astro check",
@@ -42,10 +42,10 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.12.1",
     "@biomejs/biome": "^2.6.4",
+    "@j178/prek": "^0.5.11",
     "@playwright/test": "^1.63.0",
     "@types/node": "^26.6.5",
     "jsonld": "9.0.0",
-    "lefthook": "^2.1.14",
     "n3": "2.13.12",
     "sharp": "^0.35.4",
     "wrangler": "4.156.2"

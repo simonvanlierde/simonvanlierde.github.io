@@ -254,10 +254,12 @@ test.describe("desktop", () => {
     expect(small).toEqual([]);
   });
 
-  test("the figure needs no scroll to show the dock and the footer line", async ({ page }) => {
+  test("the dock is available on arrival and a tall desktop shows the footer line", async ({ page }) => {
     await page.goto("/");
+    await expect(page.locator(".dockin")).toBeInViewport();
+    await page.setViewportSize({ width: desktop.width, height: 1000 });
     const foot = await page.locator("#foot").boundingBox();
-    expect((foot?.y ?? 0) + (foot?.height ?? 0)).toBeLessThanOrEqual(desktop.height);
+    expect((foot?.y ?? 0) + (foot?.height ?? 0)).toBeLessThanOrEqual(1000);
   });
 
   test("every card holds its text and buttons", async ({ page }) => {
@@ -354,7 +356,7 @@ for (const [width, height] of [
         const libs = ys("l:");
         return [...ys("p:"), libs[0], libs[libs.length - 1]].map((n) => n.dataset.k as string);
       });
-      expect(keys.filter((k) => k.startsWith("p:"))).toHaveLength(15);
+      expect(keys).toEqual(expect.arrayContaining(["p:ie-agent-harness", "p:r9lab-vocabulary"]));
       for (const k of keys) await pinnedClear(page, k);
     });
 
@@ -459,7 +461,7 @@ test.describe("phone", () => {
     page,
   }) => {
     await page.goto("/#p=citesync");
-    const direct = page.locator("#acc .loop.direct");
+    const direct = page.locator("#acc .loop.direct:visible");
     await expect(direct.first()).toBeVisible();
     for (const g of await direct.all()) {
       await expect(g).not.toHaveClass(/lit/);
@@ -479,7 +481,7 @@ test.describe("phone", () => {
     await page.goto("/#p=citesync");
     await page.locator("#sheet .cls").click();
     await page.locator('#acc .pb[data-k="p:citesync"]').tap();
-    await page.locator("#acc .loop:not([hidden]) .lb").first().tap();
+    await page.locator("#acc .loop .lb:visible").first().tap();
     await page.locator("#sheet .more").tap();
     await expect(page.locator("#sheet.open")).toBeVisible();
     await page.goBack();

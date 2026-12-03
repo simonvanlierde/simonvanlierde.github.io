@@ -15,7 +15,14 @@ import {
   staleEntries,
   staleFigures,
 } from "../../scripts/evidence.mjs";
-import { alsoMerged, prGroups, upstream, upstreamShowcase } from "../../src/data/upstream.ts";
+import {
+  alsoMerged,
+  mergedPrCount,
+  prGroups,
+  stampPrCount,
+  upstream,
+  upstreamShowcase,
+} from "../../src/data/upstream.ts";
 import { droppingPort } from "./driftRun.ts";
 
 const run = promisify(execFile);
@@ -81,6 +88,7 @@ test("the six showcase entries and also-merged line account for every curated re
       "brightway-lca/brightway2-data",
       "brightway-lca/brightway2-io",
       "brightway-lca/bw_processing",
+      "brightway-lca/matrix_utils",
       "brightway-lca/stats_arrays",
       "brightway-lca/bw_timex",
     ],
@@ -239,4 +247,12 @@ test("foldReleases counts published releases only, keeps the latest, and reports
     () => foldReleases({}, { data: { r0: page([{ tagName: "v1", isDraft: false, isPrerelease: false }]) } }, ["a/b"]),
     /missing a field/,
   );
+});
+
+test("the CV's pull request count is the sum of every upstream entry's PRs", () => {
+  assert.equal(mergedPrCount, upstream.flatMap((project) => project.prs).length);
+  const stamped = `a (${mergedPrCount} merged pull requests in all).`;
+  assert.equal(stampPrCount("a (3 pull requests in all)."), stamped);
+  assert.equal(stampPrCount("a (50 merged pull requests in all, counted 19 November 2026)."), stamped);
+  assert.throws(() => stampPrCount("no count"), /no '\(N merged pull requests in all\)'/);
 });

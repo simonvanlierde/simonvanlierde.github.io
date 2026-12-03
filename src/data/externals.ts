@@ -41,6 +41,9 @@ const libraryStage: Record<string, Stage> = {
   "brightway-lca/brightway2-calc": "model-and-assess",
   "brightway-lca/brightway2-io": "model-and-assess",
   "brightway-lca/bw_processing": "model-and-assess",
+  "brightway-lca/matrix_utils": "model-and-assess",
+  "IAMconsortium/pyam": "model-and-assess",
+  "electricitymaps/electricitymaps-contrib": "collect",
   "polca/premise": "model-and-assess",
   "GreenDelta/olca-ipc.py": "model-and-assess",
   "brightway-lca/stats_arrays": "model-and-assess",
@@ -95,17 +98,16 @@ const contributed = upstream.map(
 
 // Benchmarked or cross-checked, with no PRs of mine.
 const otherLibraries: ExternalItem[] = [
-  ["brightway-lca/matrix_utils", "Brightway (matrix_utils)"],
-  ["brightway-lca/bw_graph_tools", "Brightway (bw_graph_tools)"],
-].map(([id, name]) => ({
-  id,
-  type: "library",
-  name,
-  url: `https://github.com/${id}`,
-  stage: "model-and-assess",
-  family: "Brightway",
-  quantities: [],
-}));
+  {
+    id: "brightway-lca/bw_graph_tools",
+    type: "library",
+    name: "Brightway (bw_graph_tools)",
+    url: "https://github.com/brightway-lca/bw_graph_tools",
+    stage: "model-and-assess",
+    family: "Brightway",
+    quantities: [],
+  },
+];
 
 const ccBy = "https://spdx.org/licenses/CC-BY-4.0.html";
 const r9labCount = (value: number, unit: string): Quantity => ({
