@@ -4,7 +4,7 @@
 import { card, dockHtml, esc, glyph, glyphPaths, restHtml, sheetHtml } from "./systemCards.ts";
 import { connectorPath } from "./systemConnector.ts";
 import { type Geometry, LP, PIT, wrapName } from "./systemLayout.ts";
-import { type Edge, type Model, plural, SET_NAMES, type SetId } from "./systemModel.ts";
+import { type Edge, type Model, plural, RELATION_NAMES, SET_NAMES, type SetId } from "./systemModel.ts";
 
 const f1 = (n: number) => +n.toFixed(1);
 const lc = (c: string | undefined) => (c ? ` style="--lc:${c}"` : "");
@@ -13,7 +13,7 @@ export function pAria(m: Model, id: string) {
   const p = m.P.get(id);
   const es = m.E.filter((e) => e.src === `p:${id}`);
   const n = es.filter((e) => e.kind === "improves").reduce((s, e) => s + e.n, 0);
-  return `${p?.name}, project, ${m.kindLabel(p?.kind ?? "").toLowerCase()}. Checks ${es.filter((e) => e.kind === "checks").length}, improves ${n} merged pull requests, datasets ${es.filter((e) => e.ds).length}.`;
+  return `${p?.name}, project, ${m.kindLabel(p?.kind ?? "").toLowerCase()}. Checked against ${es.filter((e) => e.kind === "checks").length} libraries, ${n} merged pull requests, ${es.filter((e) => e.ds).length} datasets.`;
 }
 
 /** A node's name comes from its own text; what that text lacks goes in its description. */
@@ -75,7 +75,7 @@ export function renderSvg(m: Model, g: Geometry, pin: string | null, sfx = "") {
     if (!f.rt) continue;
     agg.push(path("rb improves agg", f.rt, ""), ...f.br.map((e) => path("rb improves agg", e.ap, "")));
     if (f.cn) {
-      const to = `${plural(f.cn.n, "merged PR")} from ${m.nameOf(f.src)} to ${f.fam} libraries with no project of mine`;
+      const to = `${plural(f.cn.n, "merged PR")} from ${m.nameOf(f.src)} to ${f.fam} libraries, made on my own`;
       agg.push(
         `<text class="an" x="${f.cn.x}" y="${f.cn.y}" role="img" aria-label="${esc(to)}">${plural(f.cn.n, "PR")}</text>`,
       );
@@ -87,11 +87,11 @@ export function renderSvg(m: Model, g: Geometry, pin: string | null, sfx = "") {
     `<path class="spine sp" d="M${XS} 188V${g.spineEnd}" stroke-width="4" pathLength="1"/>`,
     `<path class="spine" d="M${XS - 34} ${g.spineEnd + 2}H${XS + 66}" stroke-width="7"/>`,
     `<path class="spine" d="M${XS - 12} ${g.hdrY.infrastructure ?? g.spineEnd}V${g.spineEnd}" stroke-width="1.6" stroke-opacity=".7"/>`,
-    `<text class="sc" x="${XS + 80}" y="${g.spineEnd + 7}">underneath all five</text>`,
+    `<text class="sc" x="${XS + 80}" y="${g.spineEnd + 7}">under all five</text>`,
   ];
   const dys = Object.values(g.ds);
   if (dys.length) spine.push(`<path class="wspine" d="M${XL + 0.5} ${Math.min(...dys)}V${Math.max(...dys)}"/>`);
-  spine.push(`<text class="hd" x="28" y="${compact ? 196 : 212}">Data cycle</text>`);
+  spine.push(`<text class="hd" x="28" y="${compact ? 196 : 212}">Datasets</text>`);
   const words = new Map<string, string>();
   for (const d of input.dsets) {
     const cur = words.get(d.role);
@@ -154,7 +154,7 @@ export function renderSvg(m: Model, g: Geometry, pin: string | null, sfx = "") {
     );
   }
 
-  let lib = `<text class="hd" x="${XT - 8}" y="108" style="font-weight:600">Software cycle</text><text class="hd sm" x="${CNT}" y="108" text-anchor="end">merged PRs</text>${DATE ? `<text class="hd sm" x="${DATE}" y="108">last merged</text>` : ""}`;
+  let lib = `<text class="hd" x="${XT - 8}" y="108" style="font-weight:600">Libraries</text><text class="hd sm" x="${CNT}" y="108" text-anchor="end">merged PRs</text>${DATE ? `<text class="hd sm" x="${DATE}" y="108">last merged</text>` : ""}`;
   for (const f of input.families) {
     const fy = g.famY[f];
     lib += `<text class="fh" x="${XT - 8}" y="${fy.y + 5}">${esc(f)}<tspan class="fs">  ${plural(fy.n, "library", "libraries")} · ${fy.prs} PRs</tspan></text><path d="M${XT - 8} ${fy.y + 15}H${W - 28}" stroke="var(--sm-rule)" stroke-width="1"/>`;
@@ -179,7 +179,7 @@ export function renderSvg(m: Model, g: Geometry, pin: string | null, sfx = "") {
 export function summary(m: Model) {
   const { input } = m;
   return (
-    `System map of Simon van Lierde's work. ${input.projects.length} projects stand as stations along a vertical line of ${input.stages.length} stages: ` +
+    `System map of Simon van Lierde's work. ${input.projects.length} projects sit along a vertical line of ${input.stages.length} stages: ` +
     input.stages
       .map(
         (s) =>
@@ -189,13 +189,16 @@ export function summary(m: Model) {
             .join(", ")}`,
       )
       .join("; ") +
-    `. Datasets sit on the left, ${input.dsets.filter((d) => d.role === "read").length} read and ${input.dsets.filter((d) => d.role === "pub").length} published. ${input.libs.length} libraries sit on the right, grouped in ${input.families.length} families. Lines run from a station to a library it checks or improves; one line stands for one merged pull request. ${m.totals.prs} merged pull requests went to the libraries, ${m.totals.tied} through a project and ${m.totals.untied} with no project of mine. Route sets: ${m.shown.map((s) => SET_NAMES[s]).join(", ")}. A table with the same data follows the figure.`
+    `. Datasets sit on the left, ${input.dsets.filter((d) => d.role === "read").length} read and ${input.dsets.filter((d) => d.role === "pub").length} published. ${input.libs.length} libraries sit on the right, grouped in ${input.families.length} families. Each line is one change I got merged into an open-source library, or one library a project is checked against. ${m.totals.prs} merged pull requests went to the libraries, ${m.totals.tied} through a project and ${m.totals.untied} on my own. You can group the lines by: ${m.shown.map((s) => SET_NAMES[s].toLowerCase()).join(", ")}. A table with the same data follows the figure.`
   );
 }
 
+/** The relation chips drop the preposition so the row of tabs, chips and key fits the frame; the card keeps the full words. */
+const CHIP_TEXT: Record<string, string> = { checks: "Checked", improves: "Contributed" };
 const chip = (m: Model, set: SetId, i: number, pin: string | null) => {
   const r = m.offered(set)[i];
-  return `<button type="button" class="chip" data-r="${esc(r.id)}" aria-pressed="${pin === `r:${set}|${r.id}`}" style="--cc:${r.color}">${set === "kind" ? glyph(r.id, r.label, 15) : "<u></u>"}<span class="cl2" title="${esc(r.label)}">${esc(r.label)}</span></button>`;
+  const text = set === "relation" ? (CHIP_TEXT[r.id] ?? r.label) : r.label;
+  return `<button type="button" class="chip" data-r="${esc(r.id)}" aria-pressed="${pin === `r:${set}|${r.id}`}" style="--cc:${r.color}">${set === "kind" ? glyph(r.id, r.label, 15) : "<u></u>"}<span class="cl2" title="${esc(r.label)}">${esc(text)}</span></button>`;
 };
 /** The set tabs and, for every set, its route chips; the script shows the chips of the chosen set. */
 export function controls(m: Model, pin: string | null, phone = false) {
@@ -208,15 +211,15 @@ export function controls(m: Model, pin: string | null, phone = false) {
   const chips = m.shown
     .map(
       (s) =>
-        `<div class="chips${s === "relation" ? "" : " off"}" role="group" aria-label="${SET_NAMES[s]} routes" data-chips="${s}">${m
+        `<div class="chips${s === "relation" ? "" : " off"}" role="group" aria-label="${SET_NAMES[s]}" data-chips="${s}">${m
           .offered(s)
           .map((_, i) => chip(m, s, i, pin))
           .join("")}</div>`,
     )
     .join("");
   return phone
-    ? `<div class="sets" role="group" aria-label="Route sets">${tabs}</div>${chips}`
-    : `<span class="cl">Routes</span><div class="setg" role="group" aria-label="Route sets">${tabs}</div><i></i>${chips}`;
+    ? `<div class="sets" role="group" aria-label="Group the lines by">${tabs}</div>${chips}`
+    : `<span class="cl">Show</span><div class="setg" role="group" aria-label="Group the lines by">${tabs}</div><i></i>${chips}`;
 }
 /** The same data as tables: projects, libraries, datasets. */
 export function twin(m: Model) {
@@ -310,12 +313,12 @@ export function renderPhone(m: Model, pin: string | null) {
     return `<li><button type="button" class="lb node${nS.has(`l:${id}`) ? " lit" : ""}${pin === `l:${id}` ? " sel" : ""}" data-k="l:${esc(id)}" aria-pressed="${pin === `l:${id}`}" aria-description="${esc(`library, ${l?.prs.length ? plural(l.prs.length, "merged pull request") : "checked only"}`)}"><span class="l1">${esc(l?.name ?? "")}</span><span class="l2">${rel === "improves" ? `${plural(n, "PR")} · ` : ""}${latest ?? "–"}</span></button></li>`;
   };
   const loop = (kind: "checks" | "improves", es: typeof E, n: number, hidden: boolean) =>
-    `<div class="loop ${kind}" data-loop="${kind}"${hidden ? " hidden" : ""}><span class="lt">${kind} ${n}</span><ul>${es.map((e) => cell(e.dst.slice(2), kind, e.n)).join("")}</ul></div>`;
+    `<div class="loop ${kind}" data-loop="${kind}"${hidden ? " hidden" : ""}><span class="lt">${RELATION_NAMES[kind]} ${n}</span><ul>${es.map((e) => cell(e.dst.slice(2), kind, e.n)).join("")}</ul></div>`;
   // A stage's own PRs to libraries no project of mine is tied to: not a station's loop, so it has no connector from the
   // spine and is grey unless the stage or one of its libraries is selected.
   const directLoop = (stage: string, es: typeof E, n: number) => {
     const lit = pin === `s:${stage}` || es.some((e) => e.dst === pin);
-    return `<div class="loop improves direct${lit ? " lit" : ""}" data-loop="direct" role="group" aria-label="${esc(`improves ${n}, no project of mine`)}"><span class="lt" aria-hidden="true">improves ${n} · no project of mine</span><ul>${es.map((e) => cell(e.dst.slice(2), "improves", e.n)).join("")}</ul></div>`;
+    return `<div class="loop improves direct${lit ? " lit" : ""}" data-loop="direct" role="group" aria-label="${esc(`Contributed to ${n}, on my own`)}"><span class="lt" aria-hidden="true">Contributed to ${n} · on my own</span><ul>${es.map((e) => cell(e.dst.slice(2), "improves", e.n)).join("")}</ul></div>`;
   };
   // A dataset row sits in the station of the project that reads or publishes it.
   const dsList = (proj: string, name: string) => {
@@ -334,7 +337,7 @@ export function renderPhone(m: Model, pin: string | null) {
       const sum = [
         plural(ps.length, "project"),
         dsl.length ? plural(dsl.length, "dataset") : "",
-        dn ? `${plural(dn, "PR")} to libraries, no project of mine` : "",
+        dn ? `${plural(dn, "PR")} to libraries on my own` : "",
       ]
         .filter(Boolean)
         .join(" · ");

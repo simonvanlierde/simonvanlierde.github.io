@@ -26,11 +26,11 @@ const destination = (id: string) => `/projects/${id}/`;
     <header>
       <h1>Project archive</h1>
       <p class="prose">Research tools, personal apps, smaller projects and every merged upstream contribution.</p>
-      <a class="stamp sheet-stamp" href="/">Selected work</a>
+      <a class="stamp sheet-stamp" href="/">Featured projects</a>
     </header>
     <section aria-labelledby="projects-heading">
       <h2 id="projects-heading">Project register</h2>
-      <p class="archive-note" id="archive-note">Projects outside the featured selection. An archive entry does not mean a project is discontinued.</p>
+      <p class="archive-note" id="archive-note">Projects outside the featured selection.</p>
       {groups.map(({ category, heading, rows }) => <>
         <h3 class="archive-subheading" id={`register-${category}`}>{heading}</h3>
         {/* The roles repeat the native ones on purpose: the phone layout sets display on the rows,
@@ -40,7 +40,7 @@ const destination = (id: string) => `/projects/${id}/`;
           <tbody role="rowgroup">{rows.map((p) => <tr id={`project-${p.id}`} role="row">
             <th scope="row" role="rowheader"><a href={p.data.demo ?? p.data.repo}>{p.data.title}</a><p class="bom-row__desc">{figureParts(p.data.description, p.data.figures).map((part) => typeof part === "string" ? part : <Figure {...part} />)}</p>
               <ProjectMetadata id={p.id} repo={p.data.repo} />
-              {([['Tooling', related.get(p.id)?.tooling ?? []], ['Tooling for', related.get(p.id)?.toolingFor ?? []]] as const).map(([label, cards]) => cards.length > 0 && <div class="ref-list"><span class="ref-list__label">{label}</span>{cards.slice(0, 3).map((card) => <a class="ref" href={destination(card.id)}>{card.title}</a>)}{cards.length > 3 && <details class="ref-more"><summary>+{cards.length - 3}<span class="visually-hidden"> more {label.toLowerCase()} links for {p.data.title}</span></summary>{cards.slice(3).map((card) => <a class="ref" href={destination(card.id)}>{card.title}</a>)}</details>}</div>)}
+              {([['Tooling', related.get(p.id)?.tooling ?? []], ['Tooling for', related.get(p.id)?.toolingFor ?? []]] as const).map(([label, cards]) => cards.length > 0 && <div class="ref-list"><span class="ref-list__label">{label}</span>{cards.slice(0, 3).map((card) => <a class="ref" href={destination(card.id)}>{card.title}</a>)}{cards.length > 3 && <details class="ref-more"><summary>+{cards.length - 3} more<span class="visually-hidden"> {label.toLowerCase()} {p.data.title}</span></summary>{cards.slice(3).map((card) => <a class="ref" href={destination(card.id)}>{card.title}</a>)}</details>}</div>)}
             </th>
             <td role="cell">{p.data.artefact}</td>
             <td role="cell">{p.data.tags.join(", ")}</td>

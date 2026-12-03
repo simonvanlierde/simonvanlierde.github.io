@@ -172,16 +172,13 @@ test.describe("desktop", () => {
 
   test("a route set pins a route, and the set is in the hash", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Contribution", exact: true }).click();
+    await page.getByRole("button", { name: "Work type", exact: true }).click();
     await page
       .getByRole("button", { name: /Performance/ })
       .first()
       .click();
     await expect(page).toHaveURL(/set=kind/);
-    await expect(page.getByRole("button", { name: "Contribution", exact: true })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    await expect(page.getByRole("button", { name: "Work type", exact: true })).toHaveAttribute("aria-pressed", "true");
     await expect(dockTitle(page)).toHaveText("Performance work");
     await expect(page.getByRole("button", { name: "Family", exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Theme", exact: true })).toHaveCount(0);
@@ -287,8 +284,8 @@ test.describe("desktop", () => {
     });
     await page.goto("/");
     await node(page, "p:jsonvet").click();
-    await page.getByRole("button", { name: "Stack", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Stack", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: "Built with", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Built with", exact: true })).toHaveAttribute("aria-pressed", "true");
     expect(errors).toEqual([]);
     expect(foreign).toEqual([]);
   });
@@ -409,7 +406,7 @@ test.describe("without JavaScript", () => {
     await page.goto("/");
     await expect(page.locator("svg.fig:visible")).toHaveCount(1);
     await expect(dockTitle(page)).toHaveText("brightway-benchmarks");
-    await expect(page.locator("#foot")).toContainText("Counted 20");
+    await expect(page.locator("#foot")).toContainText("Counted ");
     await page.locator("#twin summary").click();
     await expect(page.locator("#twin table").first()).toBeVisible();
     await expect(page.locator("#twin").getByRole("link", { name: "jsonvet" })).toHaveAttribute(
@@ -466,9 +463,9 @@ test.describe("phone", () => {
     await expect(direct.first()).toBeVisible();
     for (const g of await direct.all()) {
       await expect(g).not.toHaveClass(/lit/);
-      await expect(g).toHaveAttribute("aria-label", /no project of mine/);
+      await expect(g).toHaveAttribute("aria-label", /on my own/);
     }
-    await expect(page.getByRole("group", { name: /improves 1, no project of mine/ })).toHaveCount(1);
+    await expect(page.getByRole("group", { name: /Contributed to 1, on my own/ })).toHaveCount(1);
   });
 
   test("a dataset row sits in the station of the project that reads or publishes it", async ({ page }) => {

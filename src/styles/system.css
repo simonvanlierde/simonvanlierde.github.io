@@ -320,7 +320,7 @@ body:has(.sm) {
 .sm .ctrl {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   height: 32px;
   white-space: nowrap;
 }
@@ -331,7 +331,7 @@ body:has(.sm) {
 }
 .sm .ctrl .setg {
   display: flex;
-  gap: 18px;
+  gap: 12px;
 }
 .sm .ctrl button.set {
   font-size: 15px;

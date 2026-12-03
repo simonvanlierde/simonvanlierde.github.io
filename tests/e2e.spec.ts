@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 test("renders the page shell: title, main landmark, single h1", async ({ page }) => {
   await expect(page).toHaveTitle(/Simon van Lierde/);
   await expect(page.getByRole("main")).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("I build and improve");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("industrial ecology");
 });
 
 // Check the complete page at narrow and wide viewport sizes.

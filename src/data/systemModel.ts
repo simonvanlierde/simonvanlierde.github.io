@@ -100,17 +100,33 @@ export interface Route {
 
 export const SET_NAMES: Record<SetId, string> = {
   relation: "Relation",
-  kind: "Contribution",
+  kind: "Work type",
   family: "Family",
   theme: "Theme",
   year: "Year",
-  stack: "Stack",
+  stack: "Built with",
+};
+/** The relation words as /vocab names them: `uses` is Reads, `checks` is Checked against, and Benchmarks too, `improves` is Contributed to. */
+export const RELATION_NAMES: Record<EdgeKind, string> = {
+  uses: "Reads",
+  checks: "Checked against",
+  improves: "Contributed to",
+  pub: "Publishes",
 };
 const SET_ORDER = Object.keys(SET_NAMES) as SetId[];
 const RELATIONS: EdgeKind[] = ["uses", "checks", "improves"];
 /** A route needs this many stations and one library or dataset reached; a set needs this many routes. */
 export const MIN_STATIONS = 2;
 export const MIN_ROUTES = 3;
+
+/** "2026-12-02" as "2 December 2026". */
+export const longDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -153,7 +169,7 @@ export function buildModel(input: MapInput) {
   const kindLabel = (id: string) => input.kinds.find((k) => k.id === id)?.label ?? id;
   const sets = new Map<SetId, Route[]>();
   const defs: Record<SetId, { id: string; label: string; projs?: string[] }[]> = {
-    relation: RELATIONS.map((id) => ({ id, label: id })),
+    relation: RELATIONS.map((id) => ({ id, label: RELATION_NAMES[id] })),
     kind: input.kinds.map((k) => ({
       id: k.id,
       label: k.short,
@@ -226,11 +242,11 @@ export function buildModel(input: MapInput) {
   const untied = input.libs.reduce((s, l) => s + l.prs.filter((p) => !p.via).length, 0);
   const totals = { prs: prsTotal, untied, tied: prsTotal - untied, outside: input.outside };
   const countLine =
-    `Counted ${input.asOf}: ${plural(prsTotal, "merged PR")}` +
+    `Counted ${longDate(input.asOf)}: ${plural(prsTotal, "merged PR")}` +
     (untied && totals.tied
-      ? ` = ${untied} with no project of mine + ${totals.tied} through a project.`
+      ? `, ${untied} on my own and ${totals.tied} through a project.`
       : untied
-        ? ", all with no project of mine."
+        ? ", all on my own."
         : ", all through a project.") +
     (input.outside.prs
       ? ` ${input.outside.prs} more, in ${plural(input.outside.libs, "library", "libraries")} outside the stages, are not drawn.`
@@ -256,7 +272,7 @@ export function buildModel(input: MapInput) {
       }
     const n = [...by.values()].reduce((a, b) => a + b, 0);
     const split = by.size > 1 ? ` (${[...by].map(([f, c]) => `${c} ${f}`).join(", ")})` : "";
-    return { n, by, text: `${plural(n, "merged PR")} to libraries with no project of mine${split}` };
+    return { n, by, text: `${plural(n, "merged PR")} on my own${split}` };
   };
 
   /** The stage a station, stage or dataset key belongs to. */

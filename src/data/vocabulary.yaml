@@ -63,7 +63,7 @@ concepts:
   - id: resource
     scheme: kind
     prefLabel: Resource
-    definition: A collection, a gallery or teaching material that people read or learn from, not software that does a task.
+    definition: A collection, a gallery or teaching material that people read or learn from.
 
 properties:
   - id: builds_on
@@ -93,7 +93,7 @@ properties:
   - id: tooling
     scheme: relation
     prefLabel: Tooling
-    definition: The project uses the other one's templates or checks while it is developed, but does not need it to run.
+    definition: The project uses the other project's templates or checks during development. It does not need them to run.
   - id: contributed_to
     scheme: relation
     prefLabel: Contributed to

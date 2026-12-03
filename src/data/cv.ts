@@ -34,4 +34,4 @@ export const intro =
 
 /** The line under the name on the home page (PRODUCT.md, Positioning). */
 export const positioning =
-  "I build and improve the open software industrial ecology runs on: data platforms, analysis tools, faster libraries, and the checks that keep results reproducible. Where the field already has a tool, I fix it there.";
+  "At CML, Leiden University's environmental sciences institute, I build data tools for industrial ecology, the study of how materials and energy flow through the economy, and fix the open-source libraries it uses.";
