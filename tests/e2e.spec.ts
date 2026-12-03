@@ -382,11 +382,8 @@ const sameNumber = (a: ReturnType<typeof numberOf>, b: ReturnType<typeof numberO
 
 // Story numbers that equal a number above but state another fact.
 const distinctFacts: Record<string, string[]> = {
-  // The median's window, which the story also needs to say when the window is full; the
-  // last-cycle rule's error, which rounds to the fixed cycle's 2.6.
-  tide: ["six", "2.58"],
-  // The smallest speed-up on the other cases, beside the description's six dialects.
-  jsonvet: ["6"],
+  // The median's window of six cycles, beside the description's six cycles of history.
+  tide: ["six"],
 };
 
 test("a project page gives each number once: the story repeats none from its description or totals", async ({
