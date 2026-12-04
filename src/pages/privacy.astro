@@ -13,24 +13,41 @@ const { email } = cv.basics;
       <header>
         <h1>Privacy</h1>
         <p class="privacy-summary">This site sets no cookies and runs no analytics scripts.</p>
+        <p>This notice covers simonvanlierde.com, not the apps or sites it links to.</p>
       </header>
 
       <section>
-        <h2>What your browser loads</h2>
-        <figure>
-          <div class="request-path">
-            <span>Your browser</span>
-            <span class="visually-hidden">requests files from</span>
-            <svg viewBox="0 0 42 20" width="42" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-              <path d="M1 10h38m-7-7 7 7-7 7" />
-            </svg>
-            <span>simonvanlierde.com</span>
+        <h2 id="request-heading">What your browser loads and keeps</h2>
+        <figure aria-labelledby="request-heading" class="request-map">
+          <div class="request-browser">
+            <p class="request-label">Your browser</p>
+            <p>Search runs here. No search service receives what you type.</p>
+            <p>Theme changes and the choice to turn off the <kbd>/</kbd> shortcut stay here too.</p>
           </div>
-          <figcaption>
-            Pages, fonts, images, styles and scripts load from this domain. On pages with project
-            links, some browsers may start loading a project page before you open it. External links
-            take you to other sites.
-          </figcaption>
+          <ul class="request-branches" role="list">
+            <li>
+              <svg viewBox="0 0 42 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M1 10h38m-7-7 7 7-7 7" />
+              </svg>
+              <div>
+                <p class="request-label">Ordinary requests</p>
+                <p>Site files and the search index load from simonvanlierde.com.</p>
+              </div>
+            </li>
+            <li>
+              <svg viewBox="0 0 42 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M1 10h38" stroke-dasharray="4 4" />
+                <path d="m32 3 7 7-7 7" />
+              </svg>
+              <div>
+                <p class="request-label">If a request fails</p>
+                <p>
+                  Your browser may send a{" "}
+                  <a href="https://developers.cloudflare.com/network-error-logging/">network error report</a> to Cloudflare.
+                </p>
+              </div>
+            </li>
+          </ul>
         </figure>
       </section>
 
@@ -38,47 +55,22 @@ const { email } = cv.basics;
         <h2 id="visit-heading">Hosting and request logs</h2>
         <p>
           <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages</a>{" "}
-          hosts the site and says it logs IP addresses for security.{" "}
-          <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> serves the site and
-          processes request data, which can include your IP address. I see request totals in
-          Cloudflare, not individual request logs.
-        </p>
-        <p>
-          If a request fails, a compatible browser may send a{" "}
-          <a href="https://developers.cloudflare.com/network-error-logging/">network error report</a> to Cloudflare.
+          hosts the site and logs IP addresses for security.{" "}
+          <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> delivers the site and
+          processes requests, which may include your IP address. I see request totals, not individual logs.
         </p>
       </section>
 
       <section>
-        <h2>Theme preference</h2>
+        <h2 id="contact-heading">Your data</h2>
+        {email && (
+          <p>
+            For a copy, correction or deletion of personal data I hold, email <a href={`mailto:${email}`}>{email}</a>.
+            I use your address and message to reply.
+          </p>
+        )}
         <p>
-          If you change the theme, your browser saves that choice in its local storage. The site
-          doesn’t send it anywhere.
-        </p>
-      </section>
-
-      <section>
-        <h2>Site search</h2>
-        <p>
-          Site search uses Pagefind in your browser. The index loads from this domain, and no search
-          service receives your query. When you open a result, your browser keeps the query and filters
-          in the previous page’s history entry so Back can restore them.
-        </p>
-        <p>
-          If you turn off the <kbd>/</kbd> search shortcut, your browser saves that choice in its local storage.
-        </p>
-      </section>
-
-      <section>
-        <h2 id="contact-heading">Email and privacy questions</h2>
-        <p>
-          If you email me, I use your address and message only to reply.{" "}
-          {email && <>For questions about your data, email <a href={`mailto:${email}`}>{email}</a>.</>}
-        </p>
-        <p>
-          You can also make a complaint to the{" "}
-          <a href="https://autoriteitpersoonsgegevens.nl/en/submitting-a-tip-off-or-a-complaint-to-the-ap">Autoriteit Persoonsgegevens</a>,
-          the Dutch data protection authority.
+          You can also complain to the <a href="https://autoriteitpersoonsgegevens.nl/en/submitting-a-tip-off-or-a-complaint-to-the-ap">Dutch data protection authority</a>.
         </p>
       </section>
     </article>
@@ -104,14 +96,9 @@ const { email } = cv.basics;
     font-size: var(--step-2);
   }
 
-  .privacy-sheet p,
-  .privacy-sheet figure {
+  .privacy-sheet p {
     max-inline-size: 68ch;
     font-size: 1.125rem;
-  }
-
-  .privacy-sheet p,
-  .privacy-sheet figcaption {
     line-height: 1.55;
   }
 
@@ -124,54 +111,87 @@ const { email } = cv.basics;
     margin-top: var(--space-xs);
   }
 
-  .privacy-sheet figure {
+  .request-map {
     display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    max-inline-size: 52rem;
+    margin-top: var(--space-m);
+  }
+
+  .request-browser {
+    display: grid;
+    align-content: center;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: var(--space-m);
+    background: var(--surface);
+  }
+
+  .request-branches {
+    display: grid;
+    gap: var(--space-s);
+    align-content: center;
+    padding: var(--space-s) 0;
+    list-style: none;
+  }
+
+  .request-branches li {
+    display: grid;
+    grid-template-columns: clamp(2rem, 5vw, 3.5rem) minmax(0, 1fr);
     gap: var(--space-xs);
-    padding-block: var(--space-s);
-    border-block: 1px solid var(--border);
+    align-items: start;
   }
 
-  .request-path {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2xs) var(--space-m);
-    font: 800 var(--step-0) / 1.4 var(--font-draft);
-  }
-
-  .request-path svg {
-    flex: none;
+  .request-branches svg {
+    inline-size: 100%;
+    margin-top: 0.15rem;
     color: var(--accent);
   }
 
-  .privacy-sheet figcaption {
-    margin-top: 0;
-    color: var(--text-muted);
-    font-style: normal;
+  .privacy-sheet .request-label {
+    font-family: var(--font-draft);
+    font-weight: 800;
+  }
+
+  .request-branches .request-label + p {
+    margin-top: var(--space-2xs);
   }
 
   .privacy-sheet a {
     overflow-wrap: anywhere;
   }
 
-  @media (max-width: 40rem) {
-    .request-path {
-      column-gap: var(--space-s);
+  @media (max-width: 42rem) {
+    .request-map {
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .request-path svg {
-      inline-size: 26px;
-    }
-  }
-
-  @media (max-width: 22.5rem) {
-    .request-path {
-      flex-direction: column;
-      align-items: flex-start;
+    .request-browser {
+      padding: var(--space-s);
     }
 
-    .request-path svg {
-      transform: rotate(90deg);
+    .request-branches {
+      position: relative;
+      margin-inline-start: var(--space-s);
+    }
+
+    .request-branches li {
+      position: relative;
+      grid-template-columns: 2rem minmax(0, 1fr);
+    }
+
+    .request-branches li::before {
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block: calc(-1 * var(--space-s)) 0;
+      border-inline-start: 1px solid var(--accent);
+      content: "";
+    }
+
+    .request-branches li:last-child::before {
+      inset-block-end: auto;
+      block-size: calc(var(--space-s) + 10px);
+      border-inline-start-style: dashed;
     }
   }
 </style>

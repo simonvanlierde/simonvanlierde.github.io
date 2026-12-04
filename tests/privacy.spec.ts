@@ -8,7 +8,7 @@ test("the privacy page names the hosts and has its own metadata", async ({ page 
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /.+/);
   const main = page.getByRole("main");
   await expect(main).toContainText("GitHub Pages hosts the site");
-  for (const word of ["GitHub", "Cloudflare", "Autoriteit Persoonsgegevens"]) {
+  for (const word of ["GitHub", "Cloudflare", "Dutch data protection authority"]) {
     await expect(main).toContainText(word);
   }
 });
@@ -28,14 +28,19 @@ test("the sitemap lists the privacy page", async ({ request }) => {
   expect(xml).toContain("<loc>https://simonvanlierde.com/privacy/</loc>");
 });
 
-test("the request path points toward the destination at 320 pixels", async ({ page }) => {
+test("the request map stacks without clipping at 320 pixels", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto("/privacy/");
   const path = page.getByRole("figure");
   const browser = await path.getByText("Your browser", { exact: true }).boundingBox();
-  const destination = await path.getByText("simonvanlierde.com", { exact: true }).boundingBox();
-  expect(destination?.y).toBeGreaterThan(browser?.y ?? Number.POSITIVE_INFINITY);
-  await expect(path.locator("svg")).not.toHaveCSS("transform", "none");
+  const ordinary = await path.getByText("Ordinary requests", { exact: true }).boundingBox();
+  const failed = await path.getByText("If a request fails", { exact: true }).boundingBox();
+  expect(ordinary?.y).toBeGreaterThan(browser?.y ?? Number.POSITIVE_INFINITY);
+  expect(failed?.y).toBeGreaterThan(ordinary?.y ?? Number.POSITIVE_INFINITY);
+  await expect(path.getByText(/Site files and the search index/)).toHaveCSS("font-size", "18px");
+  expect(await path.evaluate((element) => element.scrollWidth)).toBe(
+    await path.evaluate((element) => element.clientWidth),
+  );
 });
 
 test.describe("reading the privacy notice", () => {
@@ -50,8 +55,9 @@ test.describe("reading the privacy notice", () => {
       await page.keyboard.press("Enter");
       const main = page.getByRole("main");
       await expect(main).toBeFocused();
-      await expect(main.getByRole("figure")).toContainText("requests files from");
-      await expect(main.getByRole("heading", { name: "Theme preference" })).toBeVisible();
+      const map = main.getByRole("figure");
+      await expect(map.getByText("Ordinary requests")).toBeVisible();
+      await expect(map.getByRole("link", { name: "network error report" })).toBeVisible();
 
       for (const link of await main.getByRole("link").all()) {
         await page.keyboard.press("Tab");
@@ -97,11 +103,11 @@ test.describe("reading the privacy notice", () => {
       await page.goto("/privacy/");
       const main = page.getByRole("main");
       await expect(main.getByRole("figure")).toContainText("simonvanlierde.com");
-      await expect(main.getByText(/If you change the theme, your browser saves that choice/)).toBeVisible();
-      await expect(main.getByText(/search shortcut, your browser saves that choice/)).toBeVisible();
-      await expect(main.getByText(/no search service receives your query/)).toBeVisible();
-      await expect(main.getByText(/query and filters in the previous page’s history entry/)).toBeVisible();
-      await expect(main.getByRole("link", { name: "Autoriteit Persoonsgegevens" })).toHaveAttribute(
+      await expect(main.getByText(/not the apps or sites it links to/)).toBeVisible();
+      await expect(main.getByText(/No search service receives what you type/)).toBeVisible();
+      await expect(main.getByText(/shortcut stay here too/)).toBeVisible();
+      await expect(main.getByText(/For a copy, correction or deletion of personal data/)).toBeVisible();
+      await expect(main.getByRole("link", { name: "Dutch data protection authority" })).toHaveAttribute(
         "href",
         "https://autoriteitpersoonsgegevens.nl/en/submitting-a-tip-off-or-a-complaint-to-the-ap",
       );
