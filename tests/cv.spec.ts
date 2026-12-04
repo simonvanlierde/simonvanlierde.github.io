@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { parse } from "yaml";
 import { formatPeriod } from "../src/components/cvPeriod.ts";
@@ -63,7 +64,7 @@ test("the page is dated from the export, machine-readably", async ({ page }) => 
 });
 
 test("contact details render only what the export publishes", async ({ page }) => {
-  const contact = page.locator(".sheet-contact");
+  const contact = page.getByRole("main").locator(".sheet-contact:visible");
   await expect(contact).toContainText(cv.basics.location);
 
   // Without an exported address, the page must carry no mailto at all.
@@ -172,3 +173,40 @@ test("the CV states the merged pull request count the upstream list holds", asyn
   await page.goto("/cv/");
   await expect(page.getByText(`(${mergedPrCount} merged pull requests in all)`)).toBeVisible();
 });
+
+test("experience and the PDF are in the first phone viewport without JavaScript", async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  await page.goto("/cv/");
+  await expect(page.getByRole("link", { name: "Download as PDF" }).first()).toBeInViewport();
+  await expect(page.getByRole("heading", { name: cv.experience[0].role, exact: false })).toBeInViewport();
+  await page.close();
+});
+
+test("print keeps the CV header and profile without screen controls", async ({ page }) => {
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("heading", { name: cv.basics.name, level: 1 })).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "Profile", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download as PDF" })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "CV sections" })).toHaveCount(0);
+});
+
+for (const theme of ["light", "dark"] as const) {
+  test(`CV section jump keeps keyboard focus visible in ${theme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+    await page.reload();
+    const jump = page.getByRole("navigation", { name: "CV sections" }).getByRole("link", { name: "Education" });
+    await jump.focus();
+    await expect(jump).toBeFocused();
+    expect(await jump.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#education-heading$/);
+    const heading = page.getByRole("heading", { name: "Education", exact: true });
+    await expect(heading).toBeFocused();
+    expect(await heading.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThan(50);
+    const { violations } = await new AxeBuilder({ page })
+      .include("main")
+      .withTags(["wcag22aa", "wcag21aa", "wcag2aa", "wcag2a"])
+      .analyze();
+    expect(violations).toEqual([]);
+  });
+}
