@@ -1,0 +1,138 @@
+---
+import { type CollectionEntry, getCollection } from "astro:content";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import Base from "../layouts/Base.astro";
+
+const segmenter = new Intl.Segmenter("en", { granularity: "sentence" });
+
+function appSummary(data: CollectionEntry<"projects">["data"]) {
+  if (data.line) return data.line;
+  const [sentence] = segmenter.segment(data.description);
+  const purpose = sentence?.segment.trim().replace(/^I (built|made) /, "");
+  if (!purpose || /[{}]/.test(purpose)) return data.artefact;
+  return purpose[0].toUpperCase() + purpose.slice(1);
+}
+
+const apps = (await getCollection("projects"))
+  .flatMap(({ id, data }) => {
+    if (!data.demo) return [];
+    const { hostname } = new URL(data.demo);
+    return hostname.endsWith(".duinlab.nl") && !hostname.endsWith(".home.duinlab.nl") && hostname !== "home.duinlab.nl"
+      ? [{ id, title: data.title, demo: data.demo, hostname, source: data.repo, summary: appSummary(data) }]
+      : [];
+  })
+  .sort((a, b) => a.title.localeCompare(b.title, "en"));
+const description = "Small web apps for everyday tasks, research, and games.";
+---
+
+<Base title="duinlab | Simon van Lierde" description={description}>
+  <SiteHeader />
+  <main id="main" tabindex="-1" class="container duinlab">
+    <header>
+      <h1>duinlab</h1>
+      <p>{description}</p>
+    </header>
+
+    <ul class="app-list" aria-label="duinlab apps">
+      {apps.map((app) => (
+        <li class="app-row">
+          <h2>
+            <a class="app-open" href={app.demo}>
+              <span class="visually-hidden">Open </span>
+              <span class="app-name">{app.title}</span>
+              <span class="app-host">{app.hostname}</span>
+            </a>
+          </h2>
+          <p>{app.summary}</p>
+          <div class="app-links">
+            <a href={`/projects/${app.id}/`}>Project details<span class="visually-hidden"> for {app.title}</span></a>
+            <a href={app.source}>Source code<span class="visually-hidden"> for {app.title}</span></a>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </main>
+  <SiteFooter />
+</Base>
+
+<style>
+  .duinlab {
+    max-width: 60rem;
+    padding-block: var(--space-l) var(--space-m);
+  }
+
+  h1 {
+    font-size: clamp(2rem, 1.8rem + 0.9vw, 2.7rem);
+  }
+
+  header p {
+    max-width: 68ch;
+    margin-top: var(--space-xs);
+    color: var(--text-muted);
+    font-size: var(--step-2);
+  }
+
+  .app-list {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-l);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .app-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.8fr) minmax(0, 12rem);
+    align-items: center;
+    gap: var(--space-m);
+    padding-block: var(--space-s);
+    border-top: 1px solid var(--border);
+  }
+
+  .app-row h2 {
+    font-size: var(--step-0);
+  }
+
+  .app-open {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: var(--space-2xs);
+    min-height: 44px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  .app-name {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .app-host {
+    color: var(--text-muted);
+    font: 400 var(--step--1) / 1.4 var(--font-mono);
+  }
+
+  .app-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-s);
+    font: 400 var(--step--1) / 1.4 var(--font-draft);
+  }
+
+  .app-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  @media (max-width: 719px) {
+    .app-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xs);
+      padding-block: var(--space-xs) var(--space-2xs);
+    }
+  }
+</style>
