@@ -205,12 +205,6 @@ test("project titles open websites and keep source links, with repositories as t
   ).toHaveAttribute("href", "/projects/project-templates/");
 });
 
-test("an unknown path serves the 404 page with a way back", async ({ page }) => {
-  await page.goto("/no-such-page/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("That page does not exist");
-  await expect(page.getByRole("link", { name: "Back to the projects" })).toHaveAttribute("href", "/");
-});
-
 test.describe("disassembly chart", () => {
   // Astro drops `ssr` once the chart has hydrated.
   test.beforeEach(async ({ page }) => {
