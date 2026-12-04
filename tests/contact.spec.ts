@@ -43,3 +43,21 @@ for (const theme of ["dark", "light"] as const) {
     expect(results.violations).toEqual([]);
   });
 }
+
+test("the issue labels use the self-hosted bold face and profile icons do not change link names", async ({ page }) => {
+  await page.goto("/contact/");
+  const instructions = page.getByRole("region", { name: "Reporting a bug?" });
+  await expect(instructions).toContainText("choose Issues on GitHub");
+  const source = instructions.getByText("Source", { exact: true });
+  const loaded = await source.evaluate(async (text) => {
+    const { fontSize, fontWeight } = getComputedStyle(text);
+    const faces = await document.fonts.load(`${fontWeight} ${fontSize} "Newsreader"`);
+    return faces.map(({ status, weight }) => [status, weight]);
+  });
+  expect(loaded).toEqual([["loaded", "700"]]);
+  const profiles = page.getByRole("region", { name: "Profiles" });
+  for (const name of ["GitHub", "ORCID", "LinkedIn", "Leiden profile"]) {
+    const link = profiles.getByRole("link", { name, exact: true });
+    await expect(link.locator("svg")).toHaveAttribute("aria-hidden", "true");
+  }
+});

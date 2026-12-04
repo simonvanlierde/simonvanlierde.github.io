@@ -7,11 +7,11 @@ import { cv, profiles } from "../data/cv.ts";
 import Base from "../layouts/Base.astro";
 
 const { email, name } = cv.basics;
-const profileNotes: Record<string, string> = {
-  GitHub: "Repositories",
-  ORCID: "Research record",
-  LinkedIn: "Professional profile",
-  "Leiden profile": "University profile",
+const profileNotes: Record<string, { detail: string; icon: string }> = {
+  GitHub: { detail: "Repositories", icon: "m6 3-4 5 4 5m4-10 4 5-4 5" },
+  ORCID: { detail: "Research record", icon: "M2 3h12v10H2zM5 6h2m-2 4h6m-2-4h2" },
+  LinkedIn: { detail: "Professional profile", icon: "M2 5h12v8H2zM6 5V3h4v2M2 8h12m-7 0v1h2V8" },
+  "Leiden profile": { detail: "University profile", icon: "M2 6l6-3 6 3M3 7h10M4 8v4m4-4v4m4-4v4M2 13h12" },
 };
 ---
 <Base title="Contact | Simon van Lierde" description="Get in touch about industrial ecology, open tools and data, or working together.">
@@ -30,7 +30,7 @@ const profileNotes: Record<string, string> = {
       <div class="contact-directory">
         <section aria-labelledby="contact-bugs">
           <h2 id="contact-bugs">Reporting a bug?</h2>
-          <p>Find the tool in the <a href="/archive/">work index</a>. On its project page, follow <strong>Source</strong> and choose <strong>Issues</strong>.</p>
+          <p>Find the tool in the <a href="/archive/">work index</a>. On the project page, open <strong>Source</strong>, then choose <strong>Issues</strong> on GitHub.</p>
         </section>
 
         <section aria-labelledby="contact-profiles">
@@ -38,8 +38,13 @@ const profileNotes: Record<string, string> = {
           <ul>
             {profiles.map(({ label, href }) => (
               <li>
-                <a href={href}>{label}</a>
-                <span>{profileNotes[label]}</span>
+                <a href={href}>
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d={profileNotes[label].icon} />
+                  </svg>
+                  <span>{label}</span>
+                </a>
+                <span>{profileNotes[label].detail}</span>
               </li>
             ))}
           </ul>
@@ -51,6 +56,13 @@ const profileNotes: Record<string, string> = {
 </Base>
 
 <style>
+  @font-face {
+    font-family: "Newsreader";
+    src: url("/fonts/newsreader-latin-700.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+  }
+
   .contact-page {
     max-width: 60rem;
     padding-block: var(--space-xl) var(--space-l);
@@ -122,10 +134,21 @@ const profileNotes: Record<string, string> = {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    gap: var(--space-xs);
     font-family: var(--font-draft);
+    text-decoration: none;
   }
 
-  .contact-directory li span {
+  .contact-directory li a svg {
+    flex: none;
+  }
+
+  .contact-directory li a span {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .contact-directory li > span {
     color: var(--text-muted);
     text-align: end;
   }
