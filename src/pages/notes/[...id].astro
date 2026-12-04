@@ -14,15 +14,109 @@ const { Content } = await render(note);
 ---
 <Base title={`${note.data.title} | Simon van Lierde`} description={note.data.description}>
   <SiteHeader current="notes" />
-  <main id="main" tabindex="-1" class="container archive note">
+  <main id="main" tabindex="-1" class="container note">
+    <a class="note-back" href="/notes/">All notes</a>
     <article>
       <header>
         <h1>{note.data.title}</h1>
-        <p class="draft"><time datetime={note.data.date}>{formatIsoDate(note.data.date)}</time></p>
+        <time datetime={note.data.date}>{formatIsoDate(note.data.date)}</time>
       </header>
       <div class="prose note__body"><Content /></div>
     </article>
-    <a class="stamp sheet-stamp" href="/notes/">All notes</a>
   </main>
   <SiteFooter />
 </Base>
+
+<style>
+  .note {
+    max-width: 60rem;
+    padding-block: var(--space-m) var(--space-xl);
+    --measure: 68ch;
+  }
+
+  .note-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font: var(--step--1) var(--font-draft);
+  }
+
+  article {
+    max-width: var(--measure);
+    margin-inline: auto;
+  }
+
+  header {
+    padding-block: var(--space-m);
+    border-bottom: var(--border-width) solid var(--border);
+  }
+
+  h1 {
+    font-size: clamp(1.85rem, 1.3rem + 2.25vw, 3.5rem);
+    text-wrap: pretty;
+  }
+
+  time {
+    display: block;
+    margin-top: var(--space-s);
+    font: var(--step--1) var(--font-mono);
+    color: var(--text-muted);
+  }
+
+  .note__body {
+    margin-top: var(--space-m);
+    font-size: var(--step-0);
+    overflow-wrap: anywhere;
+  }
+
+  .note__body :global(code) {
+    font-family: var(--font-mono);
+  }
+
+  .note__body :global(pre) {
+    white-space: pre-wrap;
+  }
+
+  .note__body :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .note__body :global(th),
+  .note__body :global(td) {
+    padding: var(--space-xs);
+    vertical-align: top;
+    text-align: start;
+    border-bottom: var(--border-width) solid var(--border);
+  }
+
+  .note__body :global(th) {
+    font: 800 var(--step--1) var(--font-draft);
+  }
+
+  .note__body :global(ol) {
+    padding-inline-start: var(--space-m);
+  }
+
+  @media print {
+    .note {
+      padding-block: 0;
+    }
+
+    .note-back {
+      display: none;
+    }
+
+    h1 {
+      font-size: var(--step-3);
+    }
+
+    .note__body :global(thead) {
+      display: table-header-group;
+    }
+
+    .note__body :global(tr) {
+      break-inside: avoid;
+    }
+  }
+</style>

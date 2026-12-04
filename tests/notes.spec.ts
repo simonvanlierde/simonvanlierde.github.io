@@ -137,3 +137,18 @@ for (const theme of ["light", "dark"] as const) {
     await expect(page).toHaveURL(/\/notes\/$/);
   });
 }
+
+test("the article starts with a way back and keeps its source links in print", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(POST);
+  const back = page.getByRole("link", { name: "All notes", exact: true });
+  const adr = page.getByRole("link", { name: "ADR 0002", exact: true });
+  await expect(back).toBeInViewport();
+  await expect(adr).toHaveAttribute(
+    "href",
+    "https://github.com/CMLPlatform/monitoring/blob/main/docs/adr/0002-hub-and-spoke-observability.md",
+  );
+  await page.emulateMedia({ media: "print" });
+  await expect(back).toBeHidden();
+  await expect(adr).toBeVisible();
+});
