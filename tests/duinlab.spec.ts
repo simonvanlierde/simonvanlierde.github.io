@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { parse } from "yaml";
 
-test("the app register contains exactly the duinlab hosts and exposes all three links without JavaScript", async ({
+test("the launch board exposes every duinlab app, its project details and source without JavaScript", async ({
   browser,
   baseURL,
 }) => {
@@ -27,13 +27,16 @@ test("the app register contains exactly the duinlab hosts and exposes all three 
     await expect(page.getByRole("heading", { name: "duinlab", level: 1 })).toBeVisible();
     await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", "https://simonvanlierde.com/duinlab/");
 
-    const directory = page.getByRole("list", { name: "duinlab apps" });
+    const directory = page.getByRole("main");
+    await expect(directory.getByRole("heading", { level: 2 })).toHaveText(["Everyday", "Play", "Research"]);
     await expect(directory.getByRole("listitem")).toHaveCount(apps.length);
     for (const { title, demo, repo, path } of apps) {
-      const row = directory
-        .getByRole("listitem")
-        .filter({ has: page.getByRole("link", { name: `Open ${title} ${new URL(demo).hostname}`, exact: true }) });
-      await expect(row.getByRole("heading", { level: 2 }).getByRole("link")).toHaveAttribute("href", demo);
+      const row = directory.getByRole("listitem").filter({
+        has: page.getByRole("link", { name: new RegExp(`Open ${title}$`) }),
+      });
+      const open = row.getByRole("heading", { level: 3 }).getByRole("link");
+      await expect(open).toHaveAttribute("href", demo);
+      expect((await open.boundingBox())?.height).toBeGreaterThanOrEqual(44);
       await expect(row.getByRole("link", { name: `Project details for ${title}`, exact: true })).toHaveAttribute(
         "href",
         path,
@@ -49,12 +52,12 @@ test("the app register contains exactly the duinlab hosts and exposes all three 
 });
 
 for (const colorScheme of ["dark", "light"] as const) {
-  test(`the app register is readable, keyboard reachable and passes axe in ${colorScheme}`, async ({ page }) => {
+  test(`the launch board is readable, keyboard reachable and passes axe in ${colorScheme}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await page.goto("/duinlab/");
-    const first = page.getByRole("list", { name: "duinlab apps" }).getByRole("listitem").first();
-    const firstApp = first.getByRole("link", { name: /Open / });
+
+    const firstApp = page.getByRole("link", { name: "Remember where you parked your bike Open bikespot" });
 
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
@@ -63,9 +66,9 @@ for (const colorScheme of ["dark", "light"] as const) {
     await expect(firstApp).toBeFocused();
     expect(await firstApp.evaluate((link) => getComputedStyle(link).outlineStyle)).not.toBe("none");
     await page.keyboard.press("Tab");
-    await expect(first.getByRole("link", { name: /Project details/ })).toBeFocused();
+    await expect(page.getByRole("link", { name: "Project details for bikespot" })).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(first.getByRole("link", { name: /Source code/ })).toBeFocused();
+    await expect(page.getByRole("link", { name: "Source code for bikespot" })).toBeFocused();
     expect(await page.locator("main").evaluate((main) => main.scrollWidth <= main.clientWidth)).toBe(true);
 
     const axe = await new AxeBuilder({ page })

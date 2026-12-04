@@ -4,25 +4,31 @@ import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import Base from "../layouts/Base.astro";
 
-const segmenter = new Intl.Segmenter("en", { granularity: "sentence" });
-
-function appSummary(data: CollectionEntry<"projects">["data"]) {
-  if (data.line) return data.line;
-  const [sentence] = segmenter.segment(data.description);
-  const purpose = sentence?.segment.trim().replace(/^I (built|made) /, "");
-  if (!purpose || /[{}]/.test(purpose)) return data.artefact;
-  return purpose[0].toUpperCase() + purpose.slice(1);
-}
+const launchLabels: Record<string, { group: string; task: string }> = {
+  bikespot: { group: "Everyday", task: "Remember where you parked your bike" },
+  "duinlab-today": { group: "Everyday", task: "Read today’s page for The Hague" },
+  tide: { group: "Everyday", task: "Track your period" },
+  "6-second-scribbles": { group: "Play", task: "Draw and guess with friends" },
+  scattergories: { group: "Play", task: "Set up a round of Scattergories" },
+  "credit-matrix": { group: "Research", task: "Record who did what on a paper" },
+};
 
 const apps = (await getCollection("projects"))
   .flatMap(({ id, data }) => {
     if (!data.demo) return [];
     const { hostname } = new URL(data.demo);
-    return hostname.endsWith(".duinlab.nl") && !hostname.endsWith(".home.duinlab.nl") && hostname !== "home.duinlab.nl"
-      ? [{ id, title: data.title, demo: data.demo, hostname, source: data.repo, summary: appSummary(data) }]
-      : [];
+    if (!hostname.endsWith(".duinlab.nl") || hostname.endsWith(".home.duinlab.nl") || hostname === "home.duinlab.nl")
+      return [];
+    return [{ id, data, demo: data.demo }];
   })
-  .sort((a, b) => a.title.localeCompare(b.title, "en"));
+  .sort((a, b) => a.data.title.localeCompare(b.data.title, "en"));
+
+const board = ["Everyday", "Play", "Research", "More apps"].map((group) => ({
+  group,
+  apps: apps.filter(({ id }) => (launchLabels[id]?.group ?? "More apps") === group),
+}));
+const taskLabel = (id: string, data: CollectionEntry<"projects">["data"]) =>
+  launchLabels[id]?.task ?? data.line ?? data.title;
 const description = "Small web apps for everyday tasks, research, and games.";
 ---
 
@@ -34,90 +40,159 @@ const description = "Small web apps for everyday tasks, research, and games.";
       <p>{description}</p>
     </header>
 
-    <ul class="app-list" aria-label="duinlab apps">
-      {apps.map((app) => (
-        <li class="app-row">
-          <h2>
-            <a class="app-open" href={app.demo}>
-              <span class="visually-hidden">Open </span>
-              <span class="app-name">{app.title}</span>
-              <span class="app-host">{app.hostname}</span>
-            </a>
-          </h2>
-          <p>{app.summary}</p>
-          <div class="app-links">
-            <a href={`/projects/${app.id}/`}>Project details<span class="visually-hidden"> for {app.title}</span></a>
-            <a href={app.source}>Source code<span class="visually-hidden"> for {app.title}</span></a>
-          </div>
-        </li>
+    <div class="launch-board">
+      {board.filter(({ apps }) => apps.length).map(({ group, apps: entries }) => (
+        <section class="launch-group" aria-labelledby={`launch-${group.toLowerCase().replaceAll(" ", "-")}`}>
+          <h2 id={`launch-${group.toLowerCase().replaceAll(" ", "-")}`}>{group}</h2>
+          <ul role="list">
+            {entries.map(({ id, data, demo }) => (
+              <li class="launch-station">
+                <h3>
+                  <a class="app-open" href={demo}>
+                    <span class="station-mark" aria-hidden="true"></span>
+                    <span>
+                      <span class="app-task">{taskLabel(id, data)}</span>
+                      <span class="app-name"><span class="visually-hidden">Open </span>{data.title}</span>
+                    </span>
+                    <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <path d="M3.5 12.5 12.5 3.5M5 3.5h7.5V11" />
+                    </svg>
+                  </a>
+                </h3>
+                <div class="app-links">
+                  <a href={`/projects/${id}/`}>Project details<span class="visually-hidden"> for {data.title}</span></a>
+                  <a href={data.repo}>Source code<span class="visually-hidden"> for {data.title}</span></a>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
       ))}
-    </ul>
+    </div>
   </main>
   <SiteFooter />
 </Base>
 
 <style>
   .duinlab {
-    max-width: 60rem;
     padding-block: var(--space-l) var(--space-m);
   }
 
   h1 {
-    font-size: clamp(2rem, 1.8rem + 0.9vw, 2.7rem);
+    font-size: clamp(2.55rem, 2rem + 2.4vw, 4.25rem);
+    letter-spacing: -0.035em;
   }
 
   header p {
-    max-width: 68ch;
+    max-width: 46ch;
     margin-top: var(--space-xs);
-    color: var(--text-muted);
     font-size: var(--step-2);
   }
 
-  .app-list {
+  .launch-board {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-l);
+    margin-block-start: var(--space-l);
+  }
+
+  .launch-group {
+    --station: var(--river);
+    border-block-start: 2px solid var(--station);
+  }
+
+  .launch-group:has(#launch-play) {
+    --station: var(--loam);
+  }
+
+  .launch-group:has(#launch-research) {
+    --station: var(--eco);
+  }
+
+  .launch-group h2 {
+    padding-block: var(--space-s);
+    font-size: var(--step-2);
+  }
+
+  .launch-group ul {
     list-style: none;
     padding: 0;
-    margin-top: var(--space-l);
-    border-bottom: 1px solid var(--border);
   }
 
-  .app-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.8fr) minmax(0, 12rem);
-    align-items: center;
-    gap: var(--space-m);
-    padding-block: var(--space-s);
-    border-top: 1px solid var(--border);
-  }
-
-  .app-row h2 {
-    font-size: var(--step-0);
+  .launch-station {
+    border-block-start: 1px solid var(--border);
   }
 
   .app-open {
-    display: inline-flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    gap: var(--space-2xs);
+    display: grid;
+    grid-template-columns: 0.75rem minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-xs);
     min-height: 44px;
-    max-width: 100%;
-    overflow-wrap: anywhere;
+    padding-block: var(--space-s) 0;
+    color: var(--text);
     text-decoration: none;
   }
 
-  .app-name {
-    text-decoration: underline;
-    text-underline-offset: 0.18em;
+  .app-open:focus-visible {
+    outline-offset: 4px;
   }
 
-  .app-host {
-    color: var(--text-muted);
+  .app-task {
+    display: block;
+    font: 800 var(--step-1) / 1.1 var(--font-draft);
+    overflow-wrap: anywhere;
+    letter-spacing: -0.025em;
+  }
+
+  .app-name {
+    display: block;
+    margin-block-start: var(--space-2xs);
+    color: var(--accent);
     font: 400 var(--step--1) / 1.4 var(--font-mono);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
+  }
+
+  .station-mark {
+    width: 0.62rem;
+    height: 0.62rem;
+    border: 1.5px solid var(--station);
+    border-radius: 50%;
+    margin-block-start: 0.43em;
+  }
+
+  .app-open svg {
+    margin-block-start: 0.28em;
+    color: var(--accent);
+  }
+
+  .app-open:focus-visible .station-mark {
+    background: var(--station);
+  }
+
+  @media (hover: hover) {
+    .app-open:hover .station-mark {
+      background: var(--station);
+    }
+
+    .app-open:hover .app-task {
+      text-decoration: underline;
+      text-underline-offset: 0.16em;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .station-mark {
+      transition: background-color var(--dur-fast) var(--ease-out);
+    }
   }
 
   .app-links {
     display: flex;
     flex-wrap: wrap;
+    margin-inline-start: calc(0.75rem + var(--space-xs));
     gap: 0 var(--space-s);
     font: 400 var(--step--1) / 1.4 var(--font-draft);
   }
@@ -128,11 +203,13 @@ const description = "Small web apps for everyday tasks, research, and games.";
     min-height: 44px;
   }
 
-  @media (max-width: 719px) {
-    .app-row {
+  @media (max-width: 47rem) {
+    .launch-board {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-2xs);
-      padding-block: var(--space-xs) var(--space-2xs);
+    }
+
+    .app-open {
+      padding-block-start: var(--space-xs);
     }
   }
 </style>
