@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 const POST = "/notes/hub-and-spoke-observability/";
@@ -65,3 +66,74 @@ test("fenced code follows the colour scheme", async ({ page }) => {
   expect(dark).toBe(darkVar);
   expect(light).not.toBe(dark);
 });
+
+test("every feed item appears in the dated index and opens without JavaScript", async ({
+  browser,
+  baseURL,
+  request,
+}) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  const xml = await (await request.get("/notes/rss.xml")).text();
+  await page.goto("/notes/");
+  const feed = await page.evaluate((source) => {
+    const doc = new DOMParser().parseFromString(source, "text/xml");
+    return Array.from(doc.querySelectorAll("item"), (item) => ({
+      path: new URL(item.querySelector("link")?.textContent ?? "").pathname,
+      date: new Date(item.querySelector("pubDate")?.textContent ?? "").toISOString().slice(0, 10),
+    }));
+  }, xml);
+  expect(feed.length).toBeGreaterThan(0);
+  const rows = page.locator("main section li");
+  const entries = await rows.evaluateAll((items) =>
+    items.map((item) => ({
+      path: item.querySelector("a")?.getAttribute("href"),
+      date: item.querySelector("time")?.getAttribute("datetime"),
+      year: item.closest("section")?.querySelector("h2")?.textContent?.trim(),
+    })),
+  );
+  expect(entries).toEqual(feed.map((entry) => ({ ...entry, year: entry.date.slice(0, 4) })));
+  expect(feed.map(({ date }) => date)).toEqual(
+    feed
+      .map(({ date }) => date)
+      .sort()
+      .reverse(),
+  );
+  for (const { path, date } of feed) {
+    await expect(page.locator(`main a[href="${path}"]`)).toBeVisible();
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator("article time")).toHaveAttribute("datetime", date);
+    await expect(page.locator("article .note__body > p").first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await page.getByRole("link", { name: "All notes", exact: true }).click();
+    await expect(page).toHaveURL(/\/notes\/$/);
+  }
+  await page.close();
+});
+
+for (const theme of ["light", "dark"] as const) {
+  test(`Notes keyboard path and contrast in ${theme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+    await page.goto("/notes/");
+    const post = page.locator(`main a[href="${POST}"]`);
+    await post.focus();
+    await expect(post).toBeFocused();
+    expect(await post.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");
+    const audit = async () => {
+      const { violations } = await new AxeBuilder({ page })
+        .include("main")
+        .withTags(["wcag22aa", "wcag21aa", "wcag2aa", "wcag2a"])
+        .analyze();
+      expect(violations).toEqual([]);
+    };
+    await audit();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(new RegExp(`${POST}$`));
+    await audit();
+    const back = page.getByRole("link", { name: "All notes", exact: true });
+    await back.focus();
+    await expect(back).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/notes\/$/);
+  });
+}
