@@ -208,8 +208,7 @@ test.describe("desktop", () => {
 
   test("search: a miss quotes the query, and Escape clears it", async ({ page }) => {
     await page.goto("/");
-    await page.keyboard.press("/");
-    await expect(page.locator("#q")).toBeFocused();
+    await page.locator("#q").focus();
     await page.keyboard.type("zzqx");
     await expect(page.locator("#dockbody")).toContainText("matches “zzqx”");
     await page.keyboard.press("Escape");
@@ -270,7 +269,7 @@ test.describe("desktop", () => {
   test("Paper mode is chosen by the toggle and kept", async ({ page }) => {
     await page.goto("/");
     expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
-    await page.locator("[data-theme-set=light]").click();
+    await page.getByRole("button", { name: "Dark mode" }).click();
     expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe("light");
     await page.reload();
     expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("light");

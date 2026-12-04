@@ -42,6 +42,7 @@ btn?.addEventListener("click", () => {
   document.documentElement.dataset.theme = next;
   remember(next);
   sync();
+  document.dispatchEvent(new Event("site-theme-change"));
 });
 
 sync();

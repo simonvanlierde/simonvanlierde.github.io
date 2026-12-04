@@ -290,7 +290,7 @@ function init() {
     return { empty: !location.hash.slice(1), pin, set, mode };
   }
   const syncHash = () => {
-    if (location.hash !== hashFor()) history.replaceState(null, "", hashFor());
+    if (location.hash !== hashFor()) history.replaceState(history.state, "", hashFor());
   };
 
   // ---------- state changes ----------
@@ -496,15 +496,21 @@ function init() {
   const inInput = (t: EventTarget | null) => !!(t as Element)?.matches?.("input,textarea");
   const isSearch = (t: EventTarget | null) => (t as Element)?.id === "q" || (t as Element)?.id === "pq";
   document.addEventListener("keydown", (ev) => {
-    if (ev.ctrlKey || ev.metaKey || ev.altKey || (inInput(ev.target) && !isSearch(ev.target))) return;
-    if (ev.key === "/" && !inInput(ev.target) && !phone()) {
-      ev.preventDefault();
-      $<HTMLInputElement>("#q").focus();
-    } else if (ev.key === "Escape") {
+    if (
+      ev.defaultPrevented ||
+      (ev.target as Element)?.closest?.("#site-search") ||
+      ev.ctrlKey ||
+      ev.metaKey ||
+      ev.altKey ||
+      (inInput(ev.target) && !isSearch(ev.target))
+    )
+      return;
+    if (ev.key === "Escape") {
       if (!$("#help").hidden) toggleHelp(false);
       else if (inInput(ev.target) && (ev.target as HTMLInputElement).value) setQ("");
       else if (state.pin || state.hov) setPin(null, { refocus: true });
-    } else if (ev.key === "?" && !inInput(ev.target)) toggleHelp(Boolean($("#help").hidden));
+    } else if (ev.key === "?" && !inInput(ev.target) && (ev.target as Element)?.closest?.("[data-sm]"))
+      toggleHelp(Boolean($("#help").hidden));
   });
   const helpEl = $("#help");
   const helpBtn = $("#helpbtn");
@@ -570,36 +576,18 @@ function init() {
     const m = (ev as KeyboardEvent).key === "Enter" && norm(state.q) ? firstMatch() : null;
     if (m) {
       setPin(m);
-      $("#menu").hidden = true;
-      $("#pmenuBtn").setAttribute("aria-expanded", "false");
+      $<HTMLDetailsElement>("#map-find").open = false;
+      $("#map-find summary").focus();
     }
   });
 
   // ---------- colour mode ----------
-  function setTheme(t: "dark" | "light", save: boolean) {
-    document.documentElement.dataset.theme = t;
-    for (const b of $$("[data-theme-set]")) b.setAttribute("aria-pressed", String(b.dataset.themeSet === t));
-    const pt = $("#ptheme");
-    pt.textContent = t === "dark" ? "Paper" : "Dark";
-    pt.setAttribute(
-      "aria-label",
-      `Colour mode: ${t === "dark" ? "dark" : "paper"}. Switch to ${t === "dark" ? "paper" : "dark"}`,
-    );
-    document.querySelector(".theme-toggle")?.setAttribute("aria-pressed", String(t === "dark"));
-    if (save) {
-      try {
-        localStorage.setItem("theme", t);
-      } catch {
-        // storage blocked: the page works without it
-      }
-      syncHash();
-    }
+  function themeFromHash(mode: "dark" | "light" | null) {
+    if (!mode) return;
+    document.documentElement.dataset.theme = mode;
+    document.querySelector(".theme-toggle")?.setAttribute("aria-pressed", String(mode === "dark"));
   }
-  for (const b of $$("[data-theme-set]"))
-    b.addEventListener("click", () => setTheme(b.dataset.themeSet as "dark" | "light", true));
-  $("#ptheme").addEventListener("click", () =>
-    setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true),
-  );
+  document.addEventListener("site-theme-change", syncHash);
 
   // ---------- route controls ----------
   document.addEventListener("click", (ev) => {
@@ -718,11 +706,6 @@ function init() {
     const b = (ev.target as Element).closest<HTMLElement>(".pb,.lb,.db");
     if (b) togglePin(b.dataset.k as string);
   });
-  $("#pmenuBtn").addEventListener("click", () => {
-    const m = $("#menu");
-    m.hidden = !m.hidden;
-    $("#pmenuBtn").setAttribute("aria-expanded", String(!m.hidden));
-  });
   phoneMQ.addEventListener("change", () => refresh());
 
   // ---------- Read the story: tell the next page which station to grow out of ----------
@@ -746,7 +729,7 @@ function init() {
 
   addEventListener("popstate", () => {
     const h = parseHash();
-    if (h.mode) setTheme(h.mode, false);
+    themeFromHash(h.mode);
     if (h.set !== state.set) setSet(h.set, true);
     state.pin = h.empty ? D.pin : h.pin;
     onDefault = !!D.pin && state.pin === D.pin;
@@ -761,9 +744,7 @@ function init() {
   // ---------- boot ----------
   {
     const h = parseHash();
-    let t: "dark" | "light" = document.documentElement.dataset.theme === "light" ? "light" : "dark";
-    if (h.mode) t = h.mode;
-    setTheme(t, false);
+    themeFromHash(h.mode);
     if (h.set !== "relation") setSet(h.set, true);
     state.pin = h.empty ? D.pin : h.pin;
     onDefault = h.empty && !!D.pin;
@@ -792,7 +773,7 @@ function init() {
   }
   for (const mq of [compactMQ, fullMQ]) mq.addEventListener("change", swapFrame);
   // Old #project-<id> and #relab links are redirected to the project page by the layout's script.
-  if (!/^#(project-|relab$)/.test(location.hash)) history.replaceState(null, "", hashFor());
+  if (!/^#(project-|relab$)/.test(location.hash)) history.replaceState(history.state, "", hashFor());
   lastKey = state.pin;
   if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
     root.classList.add("intro");

@@ -21,7 +21,7 @@ This project needs Node 26 and [pnpm](https://pnpm.io).
 ```sh
 pnpm install      # install dependencies
 pnpm dev          # start the dev server at http://localhost:4321
-pnpm build        # type-check Astro and Svelte, then build to dist/
+pnpm build        # type-check Astro and Svelte, then build the site and Pagefind index
 pnpm gen:og       # regenerate public/og.png (the social-card image)
 pnpm fetch:cards  # copy each featured card's demo og:image into src/assets/cards/
 pnpm fetch:codemeta # refresh project metadata, citation downloads and source records

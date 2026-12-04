@@ -124,9 +124,6 @@ body:has(.sm) {
 .sm .mn {
   display: contents;
 }
-.sm .ph-head {
-  display: none;
-}
 .sm .phone {
   display: none;
 }
@@ -152,7 +149,6 @@ body:has(.sm) {
 .sm .fig.f-compact {
   display: none;
 }
-.sm .top,
 .sm .ctrlrow,
 .sm .srch,
 .sm .pers,
@@ -166,65 +162,6 @@ body:has(.sm) {
 .sm text {
   fill: var(--sm-ink);
   font-family: "Hanken Grotesk", system-ui, sans-serif;
-}
-.sm .top {
-  position: absolute;
-  left: 28px;
-  right: 28px;
-  top: 10px;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.sm .top .name {
-  font-weight: 650;
-  font-size: 15px;
-  text-decoration: none;
-}
-.sm .top nav {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.sm .top nav a {
-  display: flex;
-  align-items: center;
-  position: relative;
-  /* 44px to hit, drawn as the 30px bar it was: the negative margin returns the extra height */
-  height: 44px;
-  margin: -7px 0;
-  padding: 0 9px;
-  text-decoration: none;
-  font-weight: 500;
-  font-size: 14px;
-}
-.sm .top nav a[aria-current]::after {
-  content: "";
-  position: absolute;
-  left: 9px;
-  right: 9px;
-  bottom: 7px;
-  height: 2px;
-  background: var(--sm-ink);
-}
-.sm .seg {
-  display: inline-flex;
-  margin-left: 14px;
-  border: 1px solid var(--sm-line);
-  border-radius: 6px;
-  overflow: hidden;
-}
-.sm .seg button {
-  height: 28px;
-  padding: 0 10px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--sm-dim);
-}
-.sm .seg button[aria-pressed="true"] {
-  background: var(--sm-ink);
-  color: var(--sm-bg);
 }
 .sm .sentence {
   position: absolute;
@@ -377,20 +314,6 @@ body:has(.sm) {
   font: inherit;
   font-size: 14px;
   padding: 0 34px 0 10px;
-}
-.sm .srch kbd {
-  position: absolute;
-  right: 9px;
-  top: 8px;
-  font:
-    500 13px "JetBrains Mono",
-    monospace;
-  color: var(--sm-dim);
-  border: 1px solid var(--sm-line);
-  border-radius: 4px;
-  padding: 0 5px;
-  line-height: 16px;
-  pointer-events: none;
 }
 /* The column spans from the top of the figure to the dock's bottom so the dock can stick to a short viewport's bottom. */
 .sm .dockcol {
@@ -1284,64 +1207,27 @@ html.boot * {
   }
 }
 @media (max-width: 1119px) {
-  .sm .wide,
-  .sm .top {
+  .sm .wide {
     display: none;
+  }
+  body:has(.sm) {
+    padding-bottom: var(--sm-sheet-h, 0px);
   }
   .sm #phone {
     display: block;
     max-width: 640px;
     margin: 0 auto;
-    padding-bottom: calc(var(--sm-sheet-h, 0px) + 24px);
+    padding-bottom: 24px;
   }
-  .sm .ph-head {
-    max-width: 640px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 4px 16px 0;
-    height: 52px;
+  .sm #map-find {
+    margin: 0 16px 6px;
   }
-  .sm .ph-head .name {
-    font-weight: 650;
-    font-size: 16px;
-    text-decoration: none;
+  .sm #map-find summary {
+    align-content: center;
+    min-height: 44px;
+    cursor: pointer;
   }
-  .sm .ph-head .btns {
-    display: flex;
-    gap: 6px;
-  }
-  .sm .ph-head button {
-    height: 44px;
-    min-width: 44px;
-    padding: 0 12px;
-    border: 1px solid var(--sm-line);
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 14px;
-  }
-  .sm #menu {
-    margin: 0 16px;
-    padding: 6px 0 10px;
-    border-bottom: 1px solid var(--sm-rule);
-  }
-  .sm #menu[hidden] {
-    display: none;
-  }
-  /* Without JavaScript there is no Menu button, so the links stay open. */
-  html:not(.js) .sm #menu[hidden] {
-    display: block;
-  }
-  .sm #menu a {
-    display: flex;
-    align-items: center;
-    height: 44px;
-    text-decoration: none;
-    font-size: 16px;
-    font-weight: 500;
-  }
-  .sm #menu input {
+  .sm #map-find input {
     width: 100%;
     height: 44px;
     background: var(--sm-panel);
@@ -1353,16 +1239,16 @@ html.boot * {
     padding: 0 12px;
     margin-top: 6px;
   }
-  .sm #menu .empty {
+  .sm #map-find .empty {
     font-size: 14px;
     line-height: 20px;
     margin: 8px 0 0;
   }
-  .sm #menu .empty[hidden] {
+  .sm #map-find .empty[hidden] {
     display: none;
   }
-  .sm #menu .empty button,
-  .sm #menu .empty a {
+  .sm #map-find .empty button,
+  .sm #map-find .empty a {
     display: inline;
     height: auto;
     font-weight: 650;

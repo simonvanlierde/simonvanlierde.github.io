@@ -52,6 +52,7 @@
     "@types/node": "^26.6.5",
     "jsonld": "9.0.0",
     "n3": "2.13.12",
+    "pagefind": "1.6.0",
     "sharp": "^0.35.4",
     "svelte-check": "^4.7.8",
     "tailwindcss": "^4.3.5",

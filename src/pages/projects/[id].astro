@@ -44,7 +44,7 @@ const dots = spine.ids.map((stage, i) => {
 });
 const width = (dots.at(-1) ?? 0) + 4;
 ---
-<Base title={`${project.data.title} — Simon van Lierde`} description={figureText(project.data.description, project.data.figures)} jsonLd={projectJsonLd(project)}>
+<Base title={`${project.data.title} — Simon van Lierde`} description={figureText(project.data.description, project.data.figures)} jsonLd={projectJsonLd(project)} searchStage={project.data.stage}>
   <SiteHeader />
   <main id="main" tabindex="-1" class="container project-page">
     {

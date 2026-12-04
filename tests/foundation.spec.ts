@@ -62,12 +62,10 @@ for (const width of [320, 390, 1200]) {
       const header = page.getByRole("banner");
       await expect(header).toHaveCount(1);
       await expect(header.getByRole("link", { name: "Simon van Lierde", exact: true })).toHaveAttribute("href", "/");
-      // The home page keeps its links behind a Menu button on narrow screens.
-      const menu = page.getByRole("button", { name: "Menu", exact: true });
-      if (await menu.isVisible()) await menu.click();
       const primary = page.getByRole("navigation", { name: "Primary" });
       for (const [name, href] of [
         ["Work", "/"],
+        ["Index", "/archive/"],
         ["CV", "/cv/"],
         ["Notes", "/notes/"],
         ["Contact", "/contact/"],
@@ -125,7 +123,7 @@ test("keyboard users can skip content, navigate the shell and change theme", asy
   expect(await page.evaluate(() => document.querySelector("#main")?.contains(document.activeElement))).toBe(true);
 
   await page.goto("/cv/");
-  for (let i = 0; i < 4; i += 1) await page.keyboard.press("Tab");
+  for (let i = 0; i < 5; i += 1) await page.keyboard.press("Tab");
   await expect(
     page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "CV", exact: true }),
   ).toBeFocused();

@@ -1,10 +1,12 @@
 ---
 import CspScript from "../components/CspScript.astro";
+import SiteSearch from "../components/SiteSearch.astro";
 import hashRedirect from "../scripts/hashRedirect.js?raw";
 import themeInit from "../scripts/themeInit.js?raw";
 import themeToggle from "../scripts/themeToggle.js?raw";
 import "../styles/global.css";
 import "../styles/transition.css";
+import "../styles/site-shell.css";
 import ts from "typescript";
 import viewTransitionTs from "../scripts/viewTransition.ts?raw";
 
@@ -17,18 +19,25 @@ interface Props {
   canonical?: boolean;
   /** Font files to preload; the home figure sets its own, so it does not fetch the others' faces first. */
   preload?: string[];
+  searchStage?: string;
 }
 
 const {
   title,
   description,
   jsonLd,
+  searchStage,
   canonical: hasCanonical = true,
   preload = ["/fonts/schibsted-grotesk-latin-800.woff2", "/fonts/newsreader-latin-400-italic.woff2"],
 } = Astro.props;
 
 // Astro.site is set in astro.config.mjs (https://simonvanlierde.com).
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const searchType = /^\/projects\/[^/]+/.test(canonical.pathname)
+  ? "Project"
+  : /^\/notes\/[^/]+/.test(canonical.pathname)
+    ? "Note"
+    : "Page";
 const ogImage = new URL(`og.png?v=${import.meta.env.OG_VERSION}`, Astro.site);
 const ogImageAlt =
   "Simon van Lierde, research software engineer for industrial ecology, with his portrait beside an exploded drawing of a software system.";
@@ -48,6 +57,9 @@ const viewTransitionJs = `(() => {${ts.transpileModule(viewTransitionTs, { compi
     {hasCanonical && <link rel="canonical" href={canonical} />}
 
     <title>{title}</title>
+    <meta data-pagefind-meta="title[content]" content={canonical.pathname === "/" ? "System map" : title.replace(/ [|—] Simon van Lierde$/, "")} />
+    <meta data-pagefind-meta="type[content]" data-pagefind-filter="Type[content]" content={searchType} />
+    {searchStage && <meta data-pagefind-filter="Stage[content]" content={searchStage} />}
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
     <meta name="google-site-verification" content="BEI1tU9v8_DvNV4d3XjLj_E-Y-L7cIE0oVi-fozlfe4" />
@@ -92,8 +104,9 @@ const viewTransitionJs = `(() => {${ts.transpileModule(viewTransitionTs, { compi
     <CspScript code={themeInit} />
     <CspScript code={hashRedirect} />
     <CspScript type="speculationrules" code={speculationRules} />
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a data-pagefind-ignore="all" class="skip-link" href="#main">Skip to content</a>
     <slot />
+    <SiteSearch />
     <CspScript code={themeToggle} />
   </body>
 </html>
