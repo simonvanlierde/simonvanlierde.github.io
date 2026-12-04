@@ -9,6 +9,7 @@ import recoverProject from "../scripts/notFound.js?raw";
 const projects = (await getCollection("projects")).map(({ id, data }) => [id, data.title]);
 const routes = [
   { href: "/archive/", label: "Work index", hint: "Browse projects, libraries and datasets." },
+  { href: "", label: "", hint: "Possible match for this old project link." },
   { href: "/notes/", label: "Browse notes", hint: "Find a write-up by title or topic." },
   { href: "/", label: "System map", hint: "Explore how the projects connect." },
   { href: "/cv/", label: "CV", hint: "Read about my experience and publications." },
@@ -26,16 +27,17 @@ const routes = [
     <header class="recovery-intro">
       <svg class="orphan" width="56" height="30" viewBox="0 0 56 30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
         <path d="M2 15h28" stroke-dasharray="4 4" />
+        <path class="orphan-signal" d="M26 15h4" />
         <circle cx="43" cy="15" r="7" />
       </svg>
-      <h1>That page does not exist</h1>
+      <h1>Page not found</h1>
       <p>The link may be out of date, or the address may have a typo.</p>
     </header>
 
     <nav class="recovery-routes" aria-label="Ways to get back">
       <ul>
-        {[{ href: "", label: "", hint: "Possible match for this old project link." }, ...routes].map(({ href, label, hint }) => (
-          <li hidden={!href} data-project-recovery={!href ? "" : undefined}>
+        {routes.map(({ href, label, hint }) => (
+          <li class:list={{ "recovery-primary": href === "/archive/" }} hidden={!href} data-project-recovery={!href ? "" : undefined}>
             <a href={href || undefined}>
               <span>
                 <span class="recovery-label">{label}</span>
@@ -75,6 +77,28 @@ const routes = [
     color: var(--accent);
   }
 
+  .orphan-signal {
+    opacity: 0;
+    stroke: var(--text);
+    stroke-width: 2;
+  }
+
+  .notfound:has(.recovery-primary a:is(:hover, :focus-visible)) .orphan-signal {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .notfound:has(.recovery-primary a:is(:hover, :focus-visible)) .orphan-signal {
+      animation: trace-dash var(--dur-fast) var(--ease-out);
+    }
+  }
+
+  @keyframes trace-dash {
+    from {
+      transform: translateX(-24px);
+    }
+  }
+
   h1 {
     grid-area: title;
   }
@@ -95,7 +119,7 @@ const routes = [
     list-style: none;
   }
 
-  .recovery-routes li:not([hidden]) + li {
+  .recovery-routes li:not([hidden]) ~ li:not([hidden]) {
     border-block-start: 1px solid var(--border);
   }
 
@@ -138,10 +162,6 @@ const routes = [
     .recovery-intro {
       grid-template-areas: "mark title" "lead lead";
       column-gap: var(--space-s);
-    }
-
-    .orphan {
-      width: 36px;
     }
 
     .recovery-routes {
