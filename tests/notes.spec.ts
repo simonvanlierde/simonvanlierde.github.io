@@ -129,6 +129,7 @@ for (const theme of ["light", "dark"] as const) {
     await audit();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(new RegExp(`${POST}$`));
+    await page.getByText("On this page", { exact: true }).click();
     await audit();
     const back = page.getByRole("link", { name: "All notes", exact: true });
     await back.focus();
@@ -151,4 +152,26 @@ test("the article starts with a way back and keeps its source links in print", a
   await page.emulateMedia({ media: "print" });
   await expect(back).toBeHidden();
   await expect(adr).toBeVisible();
+});
+
+test("long notes expose contents and the monitoring diagram without JavaScript", async ({ browser, baseURL }) => {
+  const page = await browser.newPage({
+    baseURL,
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+  });
+  await page.goto(POST);
+  await expect(page.getByText(/About \d+ min read/)).toBeVisible();
+  const summary = page.getByText("On this page", { exact: true });
+  await summary.focus();
+  await page.keyboard.press("Enter");
+  const contents = page.getByRole("navigation", { name: "On this page" });
+  await expect(contents).toBeVisible();
+  await contents.getByRole("link", { name: "The setup", exact: true }).click();
+  await expect(page).toHaveURL(/#the-setup$/);
+  await expect(page.getByRole("img", { name: /Project telemetry flows into the hub/ })).toBeVisible();
+  await page.getByRole("link", { name: "Back to top" }).click();
+  await expect(page).toHaveURL(/#main$/);
+  await page.close();
 });
