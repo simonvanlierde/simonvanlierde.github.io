@@ -21,7 +21,7 @@ This project needs Node 26 and [pnpm](https://pnpm.io).
 ```sh
 pnpm install      # install dependencies
 pnpm dev          # start the dev server at http://localhost:4321
-pnpm build        # type-check (astro check) and build to dist/
+pnpm build        # type-check Astro and Svelte, then build to dist/
 pnpm gen:og       # regenerate public/og.png (the social-card image)
 pnpm fetch:cards  # copy each featured card's demo og:image into src/assets/cards/
 pnpm fetch:codemeta # refresh project metadata, citation downloads and source records
@@ -47,6 +47,7 @@ Every pull request and push to `main` runs `pnpm check` and `pnpm test:e2e`.
 ## Licence and credits
 
 MIT, see [LICENSE](LICENSE); [REUSE.toml](REUSE.toml) gives each file's license.
+The work index adapts the MIT-licensed [shadcn-svelte Nova components](https://github.com/huntabyte/shadcn-svelte/tree/7da90a37d6d55912dac175b6eac988e6830f0136/docs/static/registry/styles/nova).
 The self-hosted fonts are Schibsted Grotesk, Newsreader and a subset of IBM Plex Mono,
 under SIL OFL 1.1; [font sources and subset settings](public/fonts/SOURCES.md) record their provenance.
 The social-card generator still uses [osifont](https://github.com/hikikomori82/osifont)

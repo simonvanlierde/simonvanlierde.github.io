@@ -61,6 +61,20 @@ for (const path of ["/", "/cv/", "/archive/", "/notes/hub-and-spoke-observabilit
   });
 }
 
+for (const [width, colorScheme] of [
+  [1440, "dark"],
+  [390, "light"],
+] as const) {
+  test(`the work index filters pass axe at ${width}px in ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/archive/");
+    await page.getByRole("button", { name: "Filters", exact: true }).click();
+    await expect(page.getByRole("dialog", { name: "Filter work" })).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+  });
+}
+
 // The r9lab page always has the chart, so a missing "Components" button fails the scan of its state.
 async function pressComponents(page: Page) {
   const parts = page.getByRole("button", { name: "Components" });

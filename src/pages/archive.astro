@@ -5,6 +5,7 @@ import ProjectMetadata from "../components/ProjectMetadata.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import UpstreamList from "../components/UpstreamList.astro";
+import WorkIndexControls from "../components/WorkIndexControls.svelte";
 import { figureParts, licenseLabel } from "../data/projectSchema.ts";
 import { archiveJsonLd } from "../data/schemaOrg.ts";
 import { alsoMerged, prGroups, upstream, upstreamShowcase } from "../data/upstream.ts";
@@ -19,18 +20,18 @@ const byLibrary = new Map(upstream.map((lib) => [lib.repo, lib]));
 const graph = workGraph(projects);
 const vocab = readVocabulary();
 const stages = vocab.concepts.filter((c) => c.scheme === "stage" && !c.deprecated);
-const labels = new Map(stages.map((c) => [c.id, c.prefLabel]));
-const rank = (node: WorkNode) => {
-  const pos = stages.findIndex((s) => s.id === node.stage);
-  return pos === -1 ? stages.length : pos;
-};
-const types = ["project", "library", "dataset"] as const;
+const groups = [
+  ...stages.map((s) => ({ id: s.id, label: s.prefLabel })),
+  { id: "personal", label: "Personal work" },
+  { id: "outside", label: "Outside the research stages" },
+];
+const groupOf = (node: WorkNode) => node.stage ?? (node.category === "personal" ? "personal" : "outside");
+const rank = { project: 0, library: 1, dataset: 2, person: 3 };
 const nodes = graph.nodes
   .filter((n) => n.type !== "person")
   .sort(
     (a, b) =>
-      rank(a) - rank(b) ||
-      types.findIndex((type) => type === a.type) - types.findIndex((type) => type === b.type) ||
+      rank[a.type] - rank[b.type] ||
       (byProject.get(a.id)?.order ?? 0) - (byProject.get(b.id)?.order ?? 0) ||
       a.name.localeCompare(b.name),
   );
@@ -38,8 +39,6 @@ const byId = new Map(nodes.map((n) => [n.id, n]));
 const anchor = (id: string) => `item-${id.replace("/", "--")}`;
 const destination = (node: WorkNode) => (node.type === "project" ? `/projects/${node.id}/` : `#${anchor(node.id)}`);
 const typeNames = { project: "Project", library: "Library", dataset: "Dataset", person: "Person" };
-const stageName = (node: WorkNode) =>
-  node.stage ? labels.get(node.stage) : node.category === "personal" ? "Personal work" : "Outside the research stages";
 const connections = [
   ...nodes.flatMap((n) =>
     n.published_by ? [{ from: n.published_by, to: n.id, relation: "publishes" as const, proof: undefined }] : [],
@@ -68,120 +67,99 @@ const description =
   "My projects, the libraries I send fixes to or test against, and the datasets the work uses and publishes.";
 ---
 
-<Base title="Work index | Simon van Lierde" description={description} jsonLd={archiveJsonLd(projects)}>
+<Base title="Work index | Simon van Lierde" description={description} jsonLd={archiveJsonLd(projects)} preload={["/fonts/hanken-grotesk-var-latin.woff2"]}>
   <SiteHeader current="archive" />
   <main id="main" tabindex="-1" class="container work-index">
     <header class="index-head">
       <div>
         <h1>Work index</h1>
-        <p>{description}</p>
+        <p>Projects I build, libraries I work on, and the datasets they connect to.</p>
       </div>
-      <nav aria-label="Work views">
-        <a href="/">System map</a>
-        <span aria-current="page">Index</span>
-      </nav>
+      <a class="index-map" href="/">Explore the system map <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8h9m-4-4 4 4-4 4" /></svg></a>
     </header>
 
-    <form class="index-controls" aria-label="Filter work" hidden>
-      <label>Search <input name="q" type="search" placeholder="Find an item" /></label>
-      <label>Item type
-        <select name="type">
-          <option value="">All types</option>
-          <option value="project">Projects</option>
-          <option value="library">Libraries</option>
-          <option value="dataset">Datasets</option>
-        </select>
-      </label>
-      <label>Research stage
-        <select name="stage">
-          <option value="">All stages</option>
-          {stages.map((s) => <option value={s.id}>{s.prefLabel}</option>)}
-          <option value="outside">Outside the stages</option>
-        </select>
-      </label>
-      <label>Sort by
-        <select name="sort">
-          <option value="">Research stage</option>
-          <option value="name">Name, A–Z</option>
-        </select>
-      </label>
-    </form>
-
-    <div class="index-data">
-      <p class="index-count" role="status">{nodes.length} items</p>
-      <a href="/data/work.json" download>Download graph data (JSON)</a>
+    <WorkIndexControls client:load stages={groups} />
+    <p class="index-count" role="status">{nodes.length} items</p>
+    <div class="index-empty" hidden>
+      <h2>No matching work</h2>
+      <p>Try a shorter search or clear a filter.</p>
     </div>
 
     <table class="index-table" role="table" aria-label="Projects, libraries and datasets">
-      <thead role="rowgroup">
+      <thead class="visually-hidden" role="rowgroup">
         <tr role="row">
           <th role="columnheader" scope="col">Item</th>
-          <th role="columnheader" scope="col">Research stage</th>
-          <th role="columnheader" scope="col">What it connects to</th>
-          <th role="columnheader" scope="col">What connects to it</th>
+          <th role="columnheader" scope="col">Connections</th>
         </tr>
       </thead>
-      <tbody role="rowgroup">
-        {nodes.map((node) => {
-          const project = byProject.get(node.id);
-          const library = byLibrary.get(node.id);
-          const sides = [
-            { edges: connections.filter((e) => e.from === node.id), other: "to", names: forward },
-            { edges: connections.filter((e) => e.to === node.id), other: "from", names: reverse },
-          ] as const;
-          return (
-            <tr role="row" id={anchor(node.id)} data-name={node.name} data-type={node.type} data-stage={node.stage ?? "outside"}>
-              <th role="rowheader" scope="row">
-                <a class="index-name" id={project && !project.featured && node.id !== "r9lab" ? `project-${node.id}` : undefined} href={project ? destination(node) : node.url}>{node.name}</a>
-                <span class="index-type">{typeNames[node.type]}{project && ` · ${project.artefact}`}</span>
-                {project?.line && <p class="index-line">{project.line}</p>}
-                {node.quantities?.map((q) => (
-                  <span class="index-quantity"><a href={q.source}>{q.value.toLocaleString("en-GB")} {q.unit}</a><time datetime={q.as_of}>{q.as_of}</time></span>
-                ))}
-                {project && <details class="index-details">
-                  <summary>Project details<span class="visually-hidden"> for {node.name}</span></summary>
-                  <p class="bom-row__desc">{figureParts(project.description, project.figures).map((part) => typeof part === "string" ? part : <Figure {...part} />)}</p>
-                  <ProjectMetadata id={node.id} repo={project.repo} />
-                  <ul class="index-links">
-                    {project.demo && <li><a href={project.demo}>Demo</a></li>}
-                    <li><a href={project.repo} aria-label={`Source for ${node.name}`}>Source</a></li>
-                    {project.links.map((link) => <li><a href={link.url}>{link.label}</a>{link.license && <> · <a href={link.license}>{licenseLabel(link.license)}</a></>}</li>)}
-                  </ul>
-                </details>}
-                {library && <details class="index-details">
-                  <summary>Merged changes<span class="visually-hidden"> for {node.name}</span></summary>
-                  {prGroups(library).map(({ base, prs }) => (
-                    <p class="index-links">
-                      {base && <span>Merged into {base}</span>}
-                      {prs.map((n) => <a href={`${node.url}/pull/${n}`} aria-label={`Pull request ${n} in ${node.name}`}>#{n}</a>)}
-                    </p>
+      {groups.map((group) => (
+        <tbody role="rowgroup" data-index-group={group.id}>
+          <tr role="row" class="index-stage">
+            <th role="rowheader" scope="rowgroup" colspan="2"><h2>{group.label}</h2></th>
+          </tr>
+          {nodes.filter((node) => groupOf(node) === group.id).map((node) => {
+            const project = byProject.get(node.id);
+            const library = byLibrary.get(node.id);
+            const links = connections.flatMap((edge) => {
+              const outgoing = edge.from === node.id;
+              if (!outgoing && edge.to !== node.id) return [];
+              const peer = byId.get(outgoing ? edge.to : edge.from);
+              if (!peer) return [];
+              const label = (outgoing ? forward : reverse)[edge.relation];
+              return <li>
+                <span>{label}</span>{" "}
+                <a href={destination(peer)}>{peer.name}</a>
+                {edge.proof && <a class="index-proof" href={edge.proof} aria-label={`Evidence for ${node.name}: ${label} ${peer.name}`}>Evidence</a>}
+              </li>;
+            });
+            return (
+              <tr role="row" id={anchor(node.id)} data-name={node.name} data-type={node.type} data-stage={group.id}
+                data-search={[node.name, node.id, group.label, project?.line, project?.artefact].filter(Boolean).join(" ").toLowerCase()}>
+                <th role="rowheader" scope="row">
+                  <div class="index-item">
+                    <a class="index-name" id={project && !project.featured && node.id !== "r9lab" ? `project-${node.id}` : undefined} href={project ? destination(node) : node.url}>{node.name}</a>
+                    <span class="index-type">{typeNames[node.type]}</span>
+                    <span class="index-item-stage"> · {group.label}</span>
+                  </div>
+                  {project && <p class="index-line">{project.line ?? project.artefact}</p>}
+                  {node.quantities?.map((q) => (
+                    <span class="index-quantity"><a href={q.source}>{q.value.toLocaleString("en-GB")} {q.unit}</a><time datetime={q.as_of}>{q.as_of}</time></span>
                   ))}
-                </details>}
-              </th>
-              <td role="cell"><span class="index-mobile-label" aria-hidden="true">Research stage</span>{stageName(node)}</td>
-              {sides.map(({ edges, other, names }, i) => {
-                const links = edges.map((edge) => {
-                  const peer = byId.get(edge[other])!;
-                  return <li>
-                    <span class="index-relation">{names[edge.relation]}</span>
-                    <a href={destination(peer)}>{peer.name}</a>
-                    {edge.proof && <a class="index-proof" href={edge.proof} aria-label={`Evidence for ${node.name}: ${names[edge.relation]} ${peer.name}`}>Evidence</a>}
-                  </li>;
-                });
-                return <td role="cell" class:list={["index-connections", !links.length && "index-no-links"]}>
-                  <span class="index-mobile-label" aria-hidden="true">{i === 0 ? "What it connects to" : "What connects to it"}</span>
+                  {project && <details class="index-details">
+                    <summary>Project details<span class="visually-hidden"> for {node.name}</span></summary>
+                    <p class="bom-row__desc">{figureParts(project.description, project.figures).map((part) => typeof part === "string" ? part : <Figure {...part} />)}</p>
+                    <ProjectMetadata id={node.id} repo={project.repo} />
+                    <ul class="index-links">
+                      {project.demo && <li><a href={project.demo}>Demo</a></li>}
+                      <li><a href={project.repo} aria-label={`Source for ${node.name}`}>Source</a></li>
+                      {project.links.map((link) => <li><a href={link.url}>{link.label}</a>{link.license && <> · <a href={link.license}>{licenseLabel(link.license)}</a></>}</li>)}
+                    </ul>
+                  </details>}
+                  {library && <details class="index-details">
+                    <summary>Merged changes<span class="visually-hidden"> for {node.name}</span></summary>
+                    {prGroups(library).map(({ base, prs }) => (
+                      <p class="index-links">
+                        {base && <span>Merged into {base}</span>}
+                        {prs.map((n) => <a href={`${node.url}/pull/${n}`} aria-label={`Pull request ${n} in ${node.name}`}>#{n}</a>)}
+                      </p>
+                    ))}
+                  </details>}
+                </th>
+                <td role="cell" class:list={["index-connections", !links.length && "index-no-links"]}>
                   {links.length ? <>
-                    <ul>{links.slice(0, 2)}</ul>
-                    {links.length > 2 && <details class="index-more"><summary>{links.length - 2} more<span class="visually-hidden"> connections</span></summary><ul>{links.slice(2)}</ul></details>}
-                  </> : <span aria-label="No recorded connections">—</span>}
-                </td>;
-              })}
-            </tr>
-          );
-        })}
-      </tbody>
+                    <ul>{links.slice(0, 1)}</ul>
+                    {links.length > 1 && <details class="index-more"><summary>{links.length - 1} more {links.length === 2 ? "connection" : "connections"}</summary><ul>{links.slice(1)}</ul></details>}
+                  </> : <span class="visually-hidden">No recorded connections</span>}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      ))}
+      <tbody role="rowgroup" data-index-alpha hidden></tbody>
     </table>
-    <p class="index-empty" hidden>No items match. Try a different name or clear the filters.</p>
+
+    <p class="index-data"><a href="/data/work.json" download>Download the work graph (JSON)</a></p>
     <section class="index-upstream" aria-labelledby="upstream-heading">
       <h2 id="upstream-heading">What changed upstream</h2>
       <UpstreamList groups={upstreamShowcase} details />
@@ -193,7 +171,3 @@ const description =
   </main>
   <SiteFooter />
 </Base>
-
-<script>
-  import "../scripts/workIndex.ts";
-</script>

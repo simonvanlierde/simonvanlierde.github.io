@@ -57,3 +57,14 @@ SPDX-License-Identifier = "LicenseRef-all-rights-reserved"
 path = "src/content/notes/**"
 SPDX-FileCopyrightText = "2026 Simon van Lierde"
 SPDX-License-Identifier = "CC-BY-4.0"
+
+# Search input, popover and sheet adapted from the shadcn-svelte Nova registry.
+[[annotations]]
+path = "src/components/ui/work-index/*.svelte"
+SPDX-FileCopyrightText = [
+  "2023 Hunter Johnston <https://github.com/huntabyte>",
+  "2023 CokaKoala <https://github.com/adriangonz97>",
+  "2023 shadcn",
+  "2026 Simon van Lierde",
+]
+SPDX-License-Identifier = "MIT"

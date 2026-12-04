@@ -5,6 +5,8 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import process from "node:process";
 import preact from "@astrojs/preact";
+import svelte from "@astrojs/svelte";
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
 // The commit this build came from, for the title block's "Site rev". Actions sets
@@ -38,7 +40,7 @@ export default defineConfig({
       },
     },
   },
-  integrations: [preact()],
+  integrations: [preact(), svelte()],
   // Fenced code: both themes' colours land as CSS variables, and global.css picks one by colour-scheme.
   // The high-contrast pair clears 4.5:1 on --surface in both themes.
   markdown: {
@@ -48,6 +50,7 @@ export default defineConfig({
     },
   },
   vite: {
+    plugins: [tailwindcss()],
     define: {
       "import.meta.env.SITE_SHA": JSON.stringify(sha),
       "import.meta.env.OG_VERSION": JSON.stringify(ogVersion),
