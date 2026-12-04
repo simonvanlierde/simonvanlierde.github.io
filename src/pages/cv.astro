@@ -27,6 +27,19 @@ const {
 const publications = listablePublications(cv.publications);
 
 const exportedLabel = exported ? formatIsoDate(exported) : null;
+const [profileLead, ...profileContext] = intro.split(/(?<=\.)\s+/);
+
+const talkProgrammes: Record<string, { label: string; href: string }> = {
+  "Open Science Festival 2026 (lightning talk)": {
+    label: "Programme",
+    href: "https://opensciencefestival.nl/programme-items/crowdsourcing-the-circular-economy-a-prototype-for-turning-product-disassembly-into-open-data-for-ai",
+  },
+  "Brightcon 2025": { label: "Programme and slides", href: "https://indico.d-d-s.ch/event/1/contributions/31/" },
+  "ISIE 2025": {
+    label: "Programme (PDF)",
+    href: "https://is4ie.org/resources/documents/127/download?v=1#page=8",
+  },
+};
 
 const sections = [
   { id: "experience-heading", label: "Experience", show: true },
@@ -36,7 +49,6 @@ const sections = [
   { id: "skills-heading", label: "Skills", show: skills.length > 0 },
   { id: "development-heading", label: "Talks and training", show: talks.length + development.length > 0 },
   { id: "interests-heading", label: "Interests", show: interests.length > 0 },
-  { id: "profile-heading", label: "Profile", show: true },
 ].filter((section) => section.show);
 ---
 
@@ -55,11 +67,11 @@ const sections = [
       </div>
       <div class="cv-print-head"><SheetHead /></div>
       <div class="cv-actions">
-        <a class="stamp" href={pdf} download>
+        <a class="cv-pdf" href={pdf} download>
           <svg
             viewBox="0 0 24 24"
-            width="18"
-            height="18"
+            width="16"
+            height="16"
             fill="none"
             stroke="currentColor"
             stroke-width="2"
@@ -78,6 +90,31 @@ const sections = [
         )}
       </div>
     </header>
+
+    <section class="container cv-profile" aria-label="Profile">
+      <Image
+        class="cv-portrait"
+        src={portrait}
+        width={128}
+        densities={[1, 2]}
+        alt={`Portrait of ${basics.name}`}
+      />
+      <div>
+        <p class="prose">{profileLead}</p>
+        <ul class="cv-contact" aria-label="Contact" role="list">
+          <li>{basics.location}</li>
+          {basics.email && <li><a href={`mailto:${basics.email}`}>{basics.email}</a></li>}
+        </ul>
+        <details id="profile-heading">
+          <summary>Full profile</summary>
+          <p class="prose">{profile}</p>
+          {profileContext.length > 0 && <p class="prose cv-context">{profileContext.join(" ")}</p>}
+          <ul class="cv-contact" aria-label="Profiles" role="list">
+            {profiles.map(({ href, label }) => <li><a href={href} rel="me">{label}</a></li>)}
+          </ul>
+        </details>
+      </div>
+    </section>
 
     <nav class="container cv-index" aria-label="CV sections">
       <ul role="list">
@@ -178,13 +215,16 @@ const sections = [
                   <h3 class="cv-entry__role">
                     {project.url ? <a href={project.url}>{project.name}</a> : project.name}
                   </h3>
-                  {project.summary && <p class="cv-entry__org">{project.summary}</p>}
+                  {project.summary && <p class="cv-entry__org cv-project-summary">{project.summary}</p>}
                   {project.highlights.length > 0 && (
                     <ul class="cv-highlights">
                       {project.highlights.map((h) => (
                         <li>{h}</li>
                       ))}
                     </ul>
+                  )}
+                  {project.name === "Open-source contributions" && (
+                    <a class="cv-evidence" href="/archive/#upstream-heading">Upstream fixes and releases</a>
                   )}
                 </div>
               </article>
@@ -217,8 +257,9 @@ const sections = [
           <h2 id="development-heading" tabindex="-1">Talks and training</h2>
           {talks.length > 0 && (
             <div class="cv-entries">
-              {talks.map((talk) => (
-                <article class="cv-entry">
+              {talks.map((talk) => {
+                const programme = talkProgrammes[talk.event];
+                return <article class="cv-entry">
                   <p class="cv-entry__period" aria-hidden="true">{talk.date ? formatDate(talk.date) : ""}</p>
                   <div class="cv-entry__body">
                     <h3 class="cv-entry__role">
@@ -226,15 +267,21 @@ const sections = [
                       {talk.date && <span class="visually-hidden">, {formatDate(talk.date)}</span>}
                     </h3>
                     {talk.title && <p class="cv-entry__org">{talk.event}</p>}
+                    {programme && <a class="cv-evidence" href={programme.href}>{programme.label}<span class="visually-hidden"> for {talk.event}</span></a>}
                   </div>
-                </article>
-              ))}
+                </article>;
+              })}
             </div>
           )}
           {development.length > 0 && (
             <ul class="prose cv-list cv-aligned">
               {development.map((item) => (
-                <li>{item}</li>
+                <li>
+                  {item}
+                  {item.includes("distributed and GPU computing, Utrecht University (2026)") && (
+                    <div><a class="cv-evidence" href="https://utrechtuniversity.github.io/hpc-spring-school/2026.html">Utrecht HPC Spring School programme</a></div>
+                  )}
+                </li>
               ))}
             </ul>
           )}
@@ -246,37 +293,17 @@ const sections = [
       interests.length > 0 && (
         <section class="container" aria-labelledby="interests-heading">
           <h2 id="interests-heading" tabindex="-1">Interests</h2>
-          <p class="prose cv-interests cv-aligned">{interests.join(", ")}</p>
+          <ul class="prose cv-interests cv-aligned">
+            {interests.map((interest) => <li>{interest}</li>)}
+          </ul>
+          <p class="prose cv-print-interests cv-aligned">{interests.join(", ")}</p>
         </section>
       )
     }
 
-    <section class="container cv-profile" aria-labelledby="profile-heading">
-      <h2 id="profile-heading" tabindex="-1">Profile</h2>
-      <div class="cv-aligned">
-        <p class="prose">{profile}</p>
-        <div class="cv-screen-contact">
-          <Image
-            class="cv-portrait"
-            src={portrait}
-            width={128}
-            densities={[1, 2]}
-            alt={`Portrait of ${basics.name}`}
-            loading="lazy"
-          />
-          <p class="prose">{intro}</p>
-          <ul class="link-list sheet-contact">
-            <li>{basics.location}</li>
-            {basics.email && <li><a href={`mailto:${basics.email}`}>{basics.email}</a></li>}
-          </ul>
-          <ul class="link-list sheet-profiles" aria-label="Profiles">
-            {profiles.map(({ href, label }) => <li><a href={href} rel="me">{label}</a></li>)}
-          </ul>
-        </div>
-      </div>
-    </section>
     <div class="container cv-download-end">
       <a href={pdf} download>Download as PDF</a>
+      <a href="#main">Back to top</a>
     </div>
   </main>
 
@@ -285,6 +312,7 @@ const sections = [
 
 <style>
   .cv-print-head,
+  .cv-print-interests,
   .cv > .cv-print-profile {
     display: none;
   }
@@ -310,8 +338,17 @@ const sections = [
     gap: var(--space-xs);
   }
 
-  .cv-actions a {
+  .cv-pdf {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
     min-height: 44px;
+    font: 400 0.9375rem var(--font-draft);
+    color: inherit;
+  }
+
+  .cv-pdf:hover {
+    color: var(--accent);
   }
 
   .cv-updated {
@@ -371,11 +408,11 @@ const sections = [
     margin-top: var(--space-xs);
   }
 
-  .cv-screen-contact {
-    margin-top: var(--space-m);
-  }
-
   .cv-download-end {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-xs);
     padding-bottom: var(--space-m);
   }
 
@@ -387,20 +424,76 @@ const sections = [
   }
 
   .cv-portrait {
-    width: 5rem;
+    width: clamp(3rem, 7vw, 4.5rem);
     height: auto;
-    margin-bottom: var(--space-s);
+  }
+
+  .cv > .cv-profile {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-s);
+    align-items: start;
+    padding-block: 0 var(--space-s);
+  }
+
+  .cv-profile summary {
+    min-height: 44px;
+    padding-block: 0.65rem;
+    color: var(--accent);
+    cursor: pointer;
+    font: 400 0.9375rem/1.5 var(--font-draft);
+  }
+
+  .cv-context {
+    margin-block-start: var(--space-xs);
+  }
+
+  .cv-contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-m);
+    padding: 0;
+    list-style: none;
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+  }
+
+  .cv-contact li {
+    line-height: 1.5;
+  }
+
+  .cv-contact a,
+  .cv-evidence {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    line-height: 1.5;
+  }
+
+  .cv-evidence {
+    font-size: 0.9375rem;
   }
 
   .cv-interests,
-  .cv-profile .cv-aligned {
+  .cv-print-interests {
     margin-top: var(--space-m);
+  }
+
+  .cv-interests {
+    padding-inline-start: 1.15em;
+  }
+
+  .cv-interests li + li {
+    margin-top: var(--space-2xs);
   }
 
   @media screen {
     .cv {
-      --cv-rail: 13rem;
-      --measure: 68ch;
+      --cv-rail: 11rem;
+      --measure: 65ch;
+      font-size: clamp(1.125rem, 1.08rem + 0.2vw, 1.25rem);
+      line-height: 1.55;
     }
 
     .cv > .container {
@@ -408,12 +501,20 @@ const sections = [
     }
 
     .cv-header {
+      padding-block: var(--space-l) var(--space-s);
       display: grid;
       gap: var(--space-s) var(--space-l);
     }
 
-    .cv > section {
-      padding-block: var(--space-l);
+    .cv > section:not(.cv-profile) {
+      padding-block: var(--space-s) var(--space-m);
+    }
+
+    .cv-entry__detail,
+    .cv-project-summary {
+      margin-top: var(--space-xs);
+      color: inherit;
+      font-size: inherit;
     }
 
     .cv > section > h2 {
@@ -427,7 +528,7 @@ const sections = [
 
     .cv-entry {
       grid-template-columns: minmax(0, 1fr);
-      padding-block: var(--space-m);
+      padding-block: var(--space-s);
     }
 
     .cv-entry + .cv-entry {
@@ -489,6 +590,7 @@ const sections = [
     }
 
     .cv-print-head,
+    .cv-print-interests,
     .cv > .cv-print-profile {
       display: block;
     }
@@ -497,6 +599,8 @@ const sections = [
     .cv-actions a,
     .cv-index,
     .cv-download-end,
+    .cv-evidence,
+    .cv-interests,
     .cv > .cv-profile {
       display: none;
     }

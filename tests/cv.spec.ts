@@ -32,7 +32,7 @@ test("renders every CV section the export carries, and no empty ones", async ({ 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Simon van Lierde");
 
   // The schema requires these sections.
-  for (const heading of ["Profile", "Experience", "Education"]) {
+  for (const heading of ["Experience", "Education"]) {
     await expect(page.getByRole("heading", { level: 2, name: heading })).toBeVisible();
   }
 
@@ -64,7 +64,7 @@ test("the page is dated from the export, machine-readably", async ({ page }) => 
 });
 
 test("contact details render only what the export publishes", async ({ page }) => {
-  const contact = page.getByRole("main").locator(".sheet-contact:visible");
+  const contact = page.getByRole("list", { name: "Contact", exact: true });
   await expect(contact).toContainText(cv.basics.location);
 
   // Without an exported address, the page must carry no mailto at all.
@@ -79,13 +79,14 @@ test("experience entries carry a role, an organisation, and a formatted period",
   await expect(current.locator(".cv-entry__org")).toContainText(job.organization);
 });
 
-// A talk links its slides only once the export carries a DOI; no DOI, no link.
-test("each talk lists its event and links slides only when it has a DOI", async ({ page }) => {
+test("each talk lists its event and keeps any exported DOI", async ({ page }) => {
   for (const talk of cv.talks ?? []) {
     const entry = page.locator(".cv-entry").filter({ hasText: talk.event });
     await expect(entry).toHaveCount(1);
     const hrefs = await entry.getByRole("link").evaluateAll((els) => els.map((el) => el.getAttribute("href")));
-    expect(hrefs).toEqual(talk.doi ? [`https://doi.org/${talk.doi}`] : []);
+    expect(hrefs.filter((href) => href?.startsWith("https://doi.org/"))).toEqual(
+      talk.doi ? [`https://doi.org/${talk.doi}`] : [],
+    );
   }
 });
 
@@ -203,6 +204,7 @@ for (const theme of ["light", "dark"] as const) {
     const heading = page.getByRole("heading", { name: "Education", exact: true });
     await expect(heading).toBeFocused();
     expect(await heading.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThan(50);
+    await page.getByText("Full profile", { exact: true }).click();
     const { violations } = await new AxeBuilder({ page })
       .include("main")
       .withTags(["wcag22aa", "wcag21aa", "wcag2aa", "wcag2a"])
@@ -210,3 +212,20 @@ for (const theme of ["light", "dark"] as const) {
     expect(violations).toEqual([]);
   });
 }
+
+test("the top profile opens by keyboard and the contribution link reaches its evidence", async ({ page }) => {
+  const profile = page.getByRole("region", { name: "Profile", exact: true });
+  const summary = profile.getByText("Full profile", { exact: true });
+  await expect(profile.getByText(cv.profile, { exact: true })).toBeHidden();
+  await summary.focus();
+  await page.keyboard.press("Enter");
+  await expect(profile.getByText(cv.profile, { exact: true })).toBeVisible();
+  expect(await summary.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");
+  await expect(page.getByRole("link", { name: "Upstream fixes and releases" })).toHaveAttribute(
+    "href",
+    "/archive/#upstream-heading",
+  );
+  for (const interest of cv.interests ?? []) {
+    await expect(page.getByRole("listitem").filter({ hasText: interest })).toBeVisible();
+  }
+});
