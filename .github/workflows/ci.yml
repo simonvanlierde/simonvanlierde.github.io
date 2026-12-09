@@ -33,11 +33,26 @@ jobs:
         uses: pnpm/setup@a0881977cd8ea73b1ed212236c99ca10dcc80cf4 # v3
         with:
           runtime: node@26
-          cache: true
+          cache: false
           install: false
+
+      - id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - id: pnpm-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'package.json', 'pnpm-workspace.yaml') }}
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && steps.pnpm-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: ${{ steps.pnpm-cache.outputs.cache-primary-key }}
 
       - name: Check dependency licenses
         shell: bash
@@ -46,6 +61,7 @@ jobs:
       - name: Set up locked metadata tools
         uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
+          save-cache: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
           version: "0.13.6"
           python-version: "3.13"
           enable-cache: true
@@ -145,10 +161,21 @@ jobs:
         uses: pnpm/setup@a0881977cd8ea73b1ed212236c99ca10dcc80cf4 # v3
         with:
           runtime: node@26
-          cache: true
+          cache: false
           install: false
 
       # wrangler comes from the lockfile, so its dependencies are pinned and Renovate updates them.
+      - id: pnpm-store
+        if: steps.gate.outputs.run == 'true'
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - id: pnpm-cache
+        if: steps.gate.outputs.run == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'package.json', 'pnpm-workspace.yaml') }}
+
       - if: steps.gate.outputs.run == 'true'
         name: Install dependencies
         run: pnpm install --frozen-lockfile
