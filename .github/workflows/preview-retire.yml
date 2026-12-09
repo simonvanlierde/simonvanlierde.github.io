@@ -55,7 +55,9 @@ jobs:
 
       - id: pnpm-store
         if: steps.gate.outputs.run == 'true'
-        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+        run: |
+          store=$(pnpm store path --silent)
+          echo "path=$store" >> "$GITHUB_OUTPUT"
 
       - id: pnpm-cache
         if: steps.gate.outputs.run == 'true'
