@@ -30,8 +30,19 @@ jobs:
         uses: pnpm/setup@a0881977cd8ea73b1ed212236c99ca10dcc80cf4 # v3
         with:
           runtime: node@26
-          cache: true
+          cache: false
           install: false
+
+      - id: pnpm-store
+        run: |
+          store=$(pnpm store path --silent)
+          echo "path=$store" >> "$GITHUB_OUTPUT"
+
+      - id: pnpm-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'package.json', 'pnpm-workspace.yaml') }}
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
