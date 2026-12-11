@@ -67,7 +67,9 @@ jobs:
           version: "0.13.6"
           python-version: "3.13"
           enable-cache: true
-          cache-dependency-glob: scripts/metadata.py.lock
+          cache-dependency-glob: |
+            scripts/metadata.py.lock
+            .github/workflows/ci.yml
 
       - name: Check the site citation
         run: pnpm gen:citation && git diff --exit-code -- CITATION.cff
