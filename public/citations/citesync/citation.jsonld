@@ -2,10 +2,10 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "citesync",
-  "description": "citesync generates and checks citation metadata across CITATION.cff, CodeMeta, Zenodo and package files. Run the command line or pre-commit hook to keep repository metadata in sync, or lint individual files without a source or configuration. Use the browser playground or HTTP API to check metadata, preview repository changes and export citations. citesync can look up citations from a DOI, arXiv ID, GitHub repository or OpenAlex work, and checks dataset metadata separately from software metadata.",
-  "version": "0.10.0",
+  "description": "citesync generates and checks citation metadata across CITATION.cff, CodeMeta, Zenodo and package files. Run the command line or pre-commit hook to keep repository metadata in sync, or lint individual files without a source or configuration. Use the browser playground or HTTP API to check metadata, preview repository changes and export citations. citesync can look up citations from a DOI, arXiv ID, GitHub repository or OpenAlex work.",
+  "version": "0.11.0",
   "codeRepository": "https://github.com/simonvanlierde/citesync",
-  "datePublished": "2026-12-03",
+  "datePublished": "2026-12-09",
   "identifier": "https://doi.org/10.5281/zenodo.23779706",
   "license": "https://spdx.org/licenses/Apache-2.0",
   "keywords": [
@@ -15,7 +15,7 @@
     "zenodo",
     "software-metadata",
     "pre-commit",
-    "python"
+    "rust"
   ],
   "author": [
     {

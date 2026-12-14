@@ -1,12 +1,12 @@
 {
-  "as_of": "2026-12-07",
-  "fetched_at": "2026-12-07",
+  "as_of": "2026-12-14",
+  "fetched_at": "2026-12-14",
   "prs": [
     {
       "repo": "ASSERT-KTH/awesome-open-science-software",
       "number": 28,
       "base": "gh-pages",
-      "default_branch": "gh-pages"
+      "default_branch": "main"
     },
     {
       "repo": "Boavizta/boaviztapi",
@@ -165,6 +165,12 @@
       "default_branch": "main"
     },
     {
+      "repo": "IndEcol/country_converter",
+      "number": 177,
+      "base": "master",
+      "default_branch": "master"
+    },
+    {
       "repo": "IndEcol/pymrio",
       "number": 179,
       "base": "master",
@@ -179,6 +185,12 @@
     {
       "repo": "IndEcol/pymrio",
       "number": 181,
+      "base": "master",
+      "default_branch": "master"
+    },
+    {
+      "repo": "IndEcol/pymrio",
+      "number": 184,
       "base": "master",
       "default_branch": "master"
     },
@@ -451,6 +463,12 @@
       "number": 5364,
       "base": "main",
       "default_branch": "main"
+    },
+    {
+      "repo": "tailscale/hujson",
+      "number": 60,
+      "base": "master",
+      "default_branch": "master"
     },
     {
       "repo": "typst/packages",
