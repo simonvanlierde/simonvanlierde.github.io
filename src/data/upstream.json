@@ -1,6 +1,6 @@
 {
-  "as_of": "2026-12-14",
-  "fetched_at": "2026-12-14",
+  "as_of": "2026-12-21",
+  "fetched_at": "2026-12-21",
   "prs": [
     {
       "repo": "ASSERT-KTH/awesome-open-science-software",
@@ -83,6 +83,18 @@
     {
       "repo": "brightway-lca/bw_processing",
       "number": 115,
+      "base": "main",
+      "default_branch": "main"
+    },
+    {
+      "repo": "brightway-lca/bw_simapro_csv",
+      "number": 49,
+      "base": "main",
+      "default_branch": "main"
+    },
+    {
+      "repo": "brightway-lca/bw_simapro_csv",
+      "number": 50,
       "base": "main",
       "default_branch": "main"
     },

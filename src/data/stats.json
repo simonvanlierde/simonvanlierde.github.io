@@ -1,6 +1,6 @@
 {
-  "as_of": "2026-12-14",
-  "fetched_at": "2026-12-14",
+  "as_of": "2026-12-21",
+  "fetched_at": "2026-12-21",
   "series": [
     {
       "period": "2025-06",
@@ -168,17 +168,17 @@
       "period": "2026-12",
       "label": "Dec 2026",
       "teardowns": 1,
-      "parts": 18,
+      "parts": 40,
       "mass_kg": 1.72,
-      "images": 88,
-      "users": 0
+      "images": 109,
+      "users": 1
     }
   ],
   "totals": {
     "teardowns": 94,
-    "parts": 1797,
+    "parts": 1819,
     "mass_kg": 48.85,
-    "images": 4542,
+    "images": 4563,
     "users": 34
   }
 }
