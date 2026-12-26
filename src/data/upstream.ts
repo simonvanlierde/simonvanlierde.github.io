@@ -42,7 +42,7 @@ export const upstream: UpstreamProject[] = [
   {
     name: "pymrio",
     repo: "IndEcol/pymrio",
-    what: "[made extension calculations about 4× faster on EXIOBASE-sized tables] with the same results, later cut calc_extensions on EXIOBASE 3.11.2 from 8.8 s to 4.6 s by speeding up the traded accounts, fixed three small bugs, and got the development test job passing again",
+    what: "[made extension calculations about 4× faster on EXIOBASE-sized tables] with the same results, later cut the same step on EXIOBASE 3.11.2 from 8.8 s to 4.6 s by speeding up the traded accounts and sharing one matrix across extensions, fixed three small bugs, and got the development test job passing again",
     prs: [179, 180, 181, 184],
   },
   {
