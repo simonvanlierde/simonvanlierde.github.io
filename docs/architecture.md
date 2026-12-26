@@ -43,13 +43,15 @@ flowchart LR
 
 ## Data refresh
 
-`src/data/stats.json` is committed because GitHub Pages serves a static build. The weekly `refresh-data.yml` workflow runs `scripts/fetch-stats.mjs`. The script checks that the public R9lab `/stats` response still has the fields the chart reads. The script stamps `fetched_at` on every successful run, so the workflow commits weekly and then deploys; `as_of` still dates the counts.
+`src/data/stats.json` is committed because GitHub Pages serves a static build. The weekly `refresh-data.yml` workflow runs `scripts/fetch-stats.mjs`. The script reads the public R9lab `/stats` totals and the monthly series since January 2025, and checks that they still have the fields the chart reads. The script stamps `fetched_at` on every successful run, so the workflow commits weekly and then deploys; `as_of` still dates the counts.
 
 If the API is unavailable, blocked, or returns an unexpected shape, the script exits successfully without touching the snapshot. That keeps the last known-good build online, instead of quietly rendering zeros. It prints a `::warning::` line, which shows as an annotation on the workflow run.
 
-The same workflow then runs `scripts/fetch-evidence.mjs` (`pnpm fetch:evidence`). It writes `src/data/upstream.json`: my merged pull requests in other people's repos, from one GitHub GraphQL search with the workflow's token, with the branch each went into and the repo's default branch. It keeps the same `as_of` and `fetched_at` dates as `stats.json`, and keeps the file as it is when the search fails. Locally, run it with `GITHUB_TOKEN` set.
+It does the same when the figures look wrong: a total that is zero or below half the previous snapshot, or a series that does not add up to the totals (mass may differ by rounding). The API caches the two responses separately for hours, so a new record can be in one and not yet in the other; the next weekly run finds them equal again. If a total really did halve, remove `stats.json` before running `pnpm fetch:stats`, so there is nothing to compare with.
 
-It also runs `scripts/fetch-cards.mjs` (`pnpm fetch:cards`). For each card marked `featured: true` with a demo, it cuts a 4:3 close-up from the demo page's `og:image` and writes it to `src/assets/cards/` as a 480x360 PNG. The card's `image_focus` (centre and zoom) picks the part to cut; without one it takes the middle. The script records the file, the image's URL and the fetch date in `src/data/cardImages.json`. The featured card shows the close-up beside its text and leads the work list; a featured card whose demo has no `og:image` is a plain text row. A failed fetch keeps that card's last close-up. Published project fragments follow a card between the index and archive when its featured status changes.
+The same workflow then runs `scripts/fetch-evidence.mjs` (`pnpm fetch:evidence`). It writes `src/data/upstream.json`: my merged pull requests in other people's repos, from one GitHub GraphQL search (paged, at most 1000 results) with the workflow's token, with the branch each went into and the repo's default branch. It keeps the same `as_of` and `fetched_at` dates as `stats.json`, and keeps the file as it is when the search fails. Locally, run it with `GITHUB_TOKEN` set.
+
+It also runs `scripts/fetch-cards.mjs` (`pnpm fetch:cards`). For each card marked `featured: true` with a demo, it cuts a 4:3 close-up from the demo page's `og:image` and writes it to `src/assets/cards/` as a 480x360 PNG. The card's `image_focus` (centre and zoom) picks the part to cut; without one it takes the middle. The script records the file, the image's URL and the fetch date in `src/data/cardImages.json`. The featured card shows the close-up beside its text and leads the work list; a featured card whose demo has no `og:image` is a plain text row. A failed fetch, or a page that has lost its `og:image`, keeps that card's last close-up with a warning. Published project fragments follow a card between the index and archive when its featured status changes.
 
 When no part of a social card reads well that small, make the close-up by hand: a 480x360 PNG of the live app (a 240x180 CSS-pixel screenshot at 2x), saved as `src/assets/cards/<id>.png`, with `"manual": true` on its entry in `cardImages.json`. The script keeps such an entry and never fetches it. credit-matrix's heatmap is one.
 
@@ -99,5 +101,7 @@ Each helper call stages its outputs before the fetcher publishes them with the a
 snapshot. Failed exports or ledger writes retain the preceding snapshot, exports and
 source records. Stats series and totals are one accepted pair. A local publication
 failure restores the preceding files. Source records are canonical JSONL logs; the UI
-index is derived from their latest records. The site citation is generated and checked
+index is derived from their latest records. Its `changed` flag compares the bodies'
+hashes, except for the R9lab responses, which carry their own generation time: there it
+says whether the figures in `stats.json` changed. The site citation is generated and checked
 before CI builds, with committed outputs used for ordinary offline builds.
