@@ -35,6 +35,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TITLE: Homepage or profile README is behind the repos
+        shell: bash # adds pipefail, so a failed issue search stops here instead of opening a second issue
         run: |-
           report=$(scripts/check-drift.sh)
           issue=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title \
