@@ -11,13 +11,13 @@
     ],
     "DOI": "10.5281/zenodo.23461260",
     "URL": "https://github.com/simonvanlierde/ramascene-explorer",
-    "version": "0.8.0",
+    "version": "0.9.1",
     "issued": {
       "date-parts": [
         [
           2026,
-          11,
-          15
+          12,
+          1
         ]
       ]
     }

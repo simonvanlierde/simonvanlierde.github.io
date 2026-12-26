@@ -1,6 +1,6 @@
 {
-  "as_of": "2026-10-26",
-  "fetched_at": "2026-11-23",
+  "as_of": "2026-12-21",
+  "fetched_at": "2026-12-21",
   "series": [
     {
       "period": "2025-06",
@@ -154,13 +154,31 @@
       "mass_kg": 2.63,
       "images": 5,
       "users": 0
+    },
+    {
+      "period": "2026-11",
+      "label": "Nov 2026",
+      "teardowns": 0,
+      "parts": 0,
+      "mass_kg": 0,
+      "images": 0,
+      "users": 0
+    },
+    {
+      "period": "2026-12",
+      "label": "Dec 2026",
+      "teardowns": 1,
+      "parts": 40,
+      "mass_kg": 1.72,
+      "images": 109,
+      "users": 1
     }
   ],
   "totals": {
-    "teardowns": 93,
-    "parts": 1779,
-    "mass_kg": 47.13,
-    "images": 4454,
+    "teardowns": 94,
+    "parts": 1819,
+    "mass_kg": 48.85,
+    "images": 4563,
     "users": 34
   }
 }

@@ -1,0 +1,25 @@
+# Run with prek: pnpm install runs `prek install` (the prepare script), or run `pnpm exec prek run -a`.
+# Revs are commit SHAs, since tags are mutable; Renovate moves each SHA and its `# frozen:` tag together.
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
+repos:
+  # Every file has a copyright and license, from REUSE.toml or its own header.
+  - repo: https://github.com/fsfe/reuse-tool
+    rev: a1bb792acda6fd0724936b4ebbdbc8eceb9c0459 # frozen: v6.2.0
+    hooks:
+      - id: reuse
+  - repo: local
+    hooks:
+      - id: biome
+        name: biome check
+        entry: pnpm exec biome check --write --no-errors-on-unmatched
+        language: system
+        files: \.(js|jsx|ts|tsx|mjs|cjs|json|jsonc|astro|css)$
+      # Before a push, not each commit: astro check takes longer than a lint.
+      - id: typecheck
+        name: astro check
+        entry: pnpm typecheck
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

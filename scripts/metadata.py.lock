@@ -4,26 +4,22 @@ requires-python = ">=3.13"
 
 [manifest]
 requirements = [
-    { name = "citesync", url = "https://github.com/simonvanlierde/citesync/archive/e201f309ce72779618e965ea41507452a03da155.tar.gz" },
-    { name = "sourceledger", url = "https://github.com/simonvanlierde/sourceledger/archive/2cb7cd31e61f39f490de64046395fd3cd171e49c.tar.gz" },
+    { name = "citesync", specifier = "==0.6.0" },
+    { name = "sourceledger", specifier = "==0.6.0" },
 ]
 
 [[package]]
 name = "citesync"
-version = "0.5.0"
-source = { url = "https://github.com/simonvanlierde/citesync/archive/e201f309ce72779618e965ea41507452a03da155.tar.gz" }
+version = "0.6.0"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "packaging" },
     { name = "ruamel-yaml" },
     { name = "tomlkit" },
 ]
-sdist = { hash = "sha256:ea0f13150d65e17df3a430ca34c787695bb4e54d97d1d481d28172ba7cabd519" }
-
-[package.metadata]
-requires-dist = [
-    { name = "packaging", specifier = ">=26.3" },
-    { name = "ruamel-yaml", specifier = ">=0.19" },
-    { name = "tomlkit", specifier = ">=0.15.2" },
+sdist = { url = "https://files.pythonhosted.org/packages/fe/b7/0dcdfc79d424a589fea632bfe0e5548972dad6412cfd89fdd2eb282f127e/citesync-0.6.0.tar.gz", hash = "sha256:f95efa9aacb0a871dd71d40f82a84b52e573c5538bc4ac60a1c7e00ff77c1894", size = 154487, upload-time = "2026-11-16T02:46:56.04Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/8d/2b/4ea7cadbea0926585f8008e07a9f0fa27496108fa53c482873ec4024bdeb/citesync-0.6.0-py3-none-any.whl", hash = "sha256:176dfd5ba4214e5df2be74e028f6aafd7bc86aed7437882e233dce727e65a5b7", size = 160483, upload-time = "2026-11-16T02:46:54.625Z" },
 ]
 
 [[package]]
@@ -46,18 +42,12 @@ wheels = [
 
 [[package]]
 name = "sourceledger"
-version = "0.5.1"
-source = { url = "https://github.com/simonvanlierde/sourceledger/archive/2cb7cd31e61f39f490de64046395fd3cd171e49c.tar.gz" }
-sdist = { hash = "sha256:01bf1df457c21257dbaae13d4fed8d9a0125bdf1ac6cf36edcd4ff1b799ad567" }
-
-[package.metadata]
-requires-dist = [
-    { name = "mlcroissant", marker = "extra == 'release'", specifier = ">=1.1.1" },
-    { name = "openpyxl", marker = "extra == 'xlsx'", specifier = ">=3.1" },
-    { name = "pyarrow", marker = "extra == 'parquet'", specifier = ">=23" },
-    { name = "roc-validator", marker = "extra == 'release'", specifier = ">=0.13.1" },
+version = "0.6.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/3f/9c/7067c45d4698bb10919874befdae2fb7c7ce254bce109e76f3b7d374712d/sourceledger-0.6.0.tar.gz", hash = "sha256:a884359a23559fbfb1da19f79b244758d23f03fc63934689b25cf1c1b97c9960", size = 65147, upload-time = "2026-11-15T22:50:00.238Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/51/75/f91df713c07704d51e37097378b0784acbc2559875e440fb1980be913412/sourceledger-0.6.0-py3-none-any.whl", hash = "sha256:2c8046b13a842d80dae8bbf4c8a32e4c9c1893625c51fdfe7c5eb6958b8cd4f9", size = 70112, upload-time = "2026-11-15T22:49:58.894Z" },
 ]
-provides-extras = ["xlsx", "parquet", "release"]
 
 [[package]]
 name = "tomlkit"

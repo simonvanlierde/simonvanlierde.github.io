@@ -3,9 +3,10 @@ import { parse } from "yaml";
 // Do not hand-edit it.
 import raw from "./cv-public.yaml?raw";
 import { CvSchema } from "./cvSchema.ts";
+import { stampPrCount } from "./upstream.ts";
 
 /** The single source of CV data. Both `/` and `/cv/` render from this object. */
-export const cv = CvSchema.parse(parse(raw));
+export const cv = CvSchema.parse(parse(stampPrCount(raw)));
 
 /** Where the exported PDF lands in `public/`. */
 export const cvPdf = "/files/simon-van-lierde-cv.pdf";
