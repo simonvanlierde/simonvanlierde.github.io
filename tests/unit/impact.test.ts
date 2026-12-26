@@ -72,6 +72,36 @@ test("rejects a start_time that is not an RFC 3339 date-time with an offset", ()
     assert.ok(latestRecords(record(start_time))["page-view"], start_time);
 });
 
+test("rejects a functional_unit or method.model that is present but not text", () => {
+  const problems = (functional_unit: unknown, model: unknown) => {
+    const warnings: string[] = [];
+    const line = JSON.stringify({
+      schema_version: "0",
+      run: { name: "x", kind: "page-view", start_time: "2026-11-23T06:00:00Z", functional_unit },
+      measures: {
+        co2: {
+          value: 1,
+          unit: "g{CO2-eq}",
+          method: { kind: "modelled", tool: "t", version: "1", model },
+          uncertainty: { low: 1, high: 2, interval: "min-max" },
+        },
+      },
+    });
+    const latest = latestRecords(line, (problem: string) => warnings.push(problem));
+    assert.equal(Object.keys(latest).length, warnings.length ? 0 : 1);
+    return warnings;
+  };
+  for (const value of [1, null, "", " ", ["one page view"], {}]) {
+    assert.deepEqual(problems(value, "swd v4"), ["line 1: run.functional_unit must be text"], JSON.stringify(value));
+    assert.deepEqual(
+      problems("one page view", value),
+      ["line 1: co2 method.model must be text"],
+      JSON.stringify(value),
+    );
+  }
+  assert.deepEqual(problems(undefined, undefined), []);
+});
+
 test("shows a CO₂e range with its method and date, never a bare point value", () => {
   const records = latestRecords(fixture);
   assert.deepEqual(projectImpact("https://github.com/example/site", records), [

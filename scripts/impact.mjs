@@ -16,13 +16,14 @@ function isDateTime(value) {
   );
 }
 
-/** Why a measure breaks the schema's required fields, or undefined when it holds. */
+/** Why a measure breaks the schema in a field the site reads, or undefined when it holds. */
 function measureProblem(slug, measure) {
   if (!isObject(measure)) return `${slug} is not an object`;
   if (!isNumber(measure.value) || !isText(measure.unit)) return `${slug} needs a numeric value and a unit`;
   const { method, uncertainty } = measure;
   if (!isObject(method) || !methodKinds.has(method.kind) || !isText(method.tool) || !isText(method.version))
     return `${slug} needs a method with kind, tool and version`;
+  if (method.model !== undefined && !isText(method.model)) return `${slug} method.model must be text`;
   if (!isObject(uncertainty)) return `${slug} has no uncertainty`;
   const { low, high, interval, distribution, unknown } = uncertainty;
   if (low !== undefined || high !== undefined) {
@@ -34,13 +35,14 @@ function measureProblem(slug, measure) {
   }
 }
 
-/** Why a record breaks the schema's required fields, or undefined when it holds. */
+/** Why a record breaks the schema in a field the site reads, or undefined when it holds. */
 export function recordProblem(record) {
   if (!isObject(record)) return "not a JSON object";
   if (record.schema_version !== "0") return `unsupported schema_version ${JSON.stringify(record.schema_version)}`;
   const { run, measures } = record;
   if (!isObject(run) || !isText(run.kind) || !isText(run.name) || !isDateTime(run.start_time))
     return "run needs a name, a kind and an RFC 3339 start_time";
+  if (run.functional_unit !== undefined && !isText(run.functional_unit)) return "run.functional_unit must be text";
   if (!isObject(measures) || Object.keys(measures).length === 0) return "no measures";
   for (const [slug, measure] of Object.entries(measures)) {
     const problem = measureProblem(slug, measure);
@@ -51,7 +53,7 @@ export function recordProblem(record) {
 /**
  * The latest valid record per run.kind, by start_time (a tie goes to the later line).
  * Each invalid line is passed to `warn` and skipped. A kept record holds only schema_version,
- * run.kind, run.name, run.start_time, run.functional_unit and the measures.
+ * run.kind, run.name, run.start_time, run.functional_unit and the measures as logged.
  * @param {string} text
  * @param {(problem: string) => void} [warn]
  * @returns {Record<string, import("../src/data/projectSchema.ts").RunRecord>}
@@ -74,7 +76,7 @@ export function latestRecords(text, warn = () => undefined) {
     }
     const kept = latest[record.run.kind];
     if (kept && Date.parse(record.run.start_time) < Date.parse(kept.run.start_time)) continue;
-    // Only the fields the site reads, so other fields a repository logs are not committed here.
+    // Other record and run fields a repository logs are not committed here; measures are kept whole.
     const { kind, name, start_time, functional_unit } = record.run;
     latest[kind] = {
       schema_version: record.schema_version,
