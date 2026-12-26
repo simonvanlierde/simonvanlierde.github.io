@@ -1,31 +1,34 @@
 name: Retire preview
 
-# Wrangler cannot delete a preview alias, so a PR that closes or turns draft
-# gets its alias pointed at a short "preview closed" page instead. Run it by
-# hand with a list of PR numbers to retire older previews.
+# Deletes the preview Worker of a PR that closes or turns draft, and sweeps daily
+# for any that were missed. docs/architecture.md has the rest.
 on:
   pull_request:
     types: [closed, converted_to_draft]
+  schedule:
+    - cron: "17 4 * * *"
   workflow_dispatch:
     inputs:
       prs:
-        description: PR numbers to retire, separated by spaces
-        required: true
+        description: PR numbers to retire, separated by spaces. Leave empty to run the daily sweep.
+        required: false
 
 permissions:
   contents: read
 
+# Shares ci.yml's preview group, so a retire waits for a deploy in flight.
 concurrency:
   group: preview-${{ github.event.pull_request.number || github.run_id }}
-  # Cancels an in-flight preview upload, and a retire never waits as pending, where a newer pending preview could replace it.
-  cancel-in-progress: true
 
 jobs:
   retire:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !endsWith(github.event.pull_request.user.login, '[bot]'))
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     environment: preview
+    permissions:
+      contents: read
+      pull-requests: read # the sweep reads each PR's state
     steps:
       - name: Check credentials
         id: gate
@@ -39,10 +42,12 @@ jobs:
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # The default branch's script: a closed PR may have no merge ref left.
       - if: steps.gate.outputs.run == 'true'
         name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
 
       - if: steps.gate.outputs.run == 'true'
@@ -58,18 +63,12 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - if: steps.gate.outputs.run == 'true'
-        name: Point each alias at the closed page
+        name: Delete the preview Workers
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SLUG: simonvanlierde-site
           PRS: ${{ github.event.pull_request.number || inputs.prs }}
-        run: |
-          mkdir retired
-          printf '/*\n  X-Robots-Tag: noindex\n' > retired/_headers
-          echo '<!doctype html><title>Preview closed</title><p>This pull request preview is closed. See <a href="https://simonvanlierde.com/">simonvanlierde.com</a>.</p>' > retired/index.html
-          cp retired/index.html retired/404.html
-          for pr in $PRS; do
-            case "$pr" in *[!0-9]*|'') echo "::error::Not a PR number: $pr"; exit 1 ;; esac
-            pnpm exec wrangler versions upload --assets retired --preview-alias "pr-$pr" --message "PR $pr closed"
-            echo "Retired pr-$pr" >> "$GITHUB_STEP_SUMMARY"
-          done
+        run: .github/scripts/preview-retire.sh
