@@ -5,3 +5,9 @@ allowBuilds:
   sharp: true
   # wrangler only uploads previews; the local Workers runtime it would set up is never run.
   workerd: false
+overrides:
+  # svgo and node-html-parser use css-select 6 and 5, which cap both packages below their security fixes. css-select
+  # 5 and 6 work with domutils 4, which has no isTag, only because both parents pass their own adapter. Drop both
+  # overrides once svgo and vite-prerender-plugin's node-html-parser use css-select 7 or later.
+  css-what: ^8.1.0
+  domutils: ^4.1.0
