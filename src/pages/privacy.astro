@@ -23,6 +23,11 @@ const { email } = cv.basics;
             <p class="request-label">Your browser</p>
             <p>Search runs here. No search service receives what you type.</p>
             <p>Theme changes and the choice to turn off the <kbd>/</kbd> shortcut stay here too.</p>
+            <p>The last project you opened from the map stays in this tab, until you close it at the latest.</p>
+            <p>
+              The work index is the exception: it puts what you type in the page address. The next request from that page,
+              such as a reload or a link to another page here, sends it to GitHub Pages and Cloudflare.
+            </p>
           </div>
           <ul class="request-branches" role="list">
             <li>
@@ -57,7 +62,7 @@ const { email } = cv.basics;
           <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages</a>{" "}
           hosts the site and logs IP addresses for security.{" "}
           <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> delivers the site and
-          processes requests, which may include your IP address. I see request totals, not individual logs.
+          processes every request, including your IP address. I see request totals, not individual logs.
         </p>
       </section>
 

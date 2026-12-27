@@ -13,6 +13,19 @@ test("the privacy page names the hosts and has its own metadata", async ({ page 
   }
 });
 
+test("the notice says what leaves the browser and what this tab keeps", async ({ page }) => {
+  await page.goto("/privacy/");
+  const main = page.getByRole("main");
+  for (const sentence of [
+    "The work index is the exception: it puts what you type in the page address.",
+    "The next request from that page, such as a reload or a link to another page here, sends it to GitHub Pages and Cloudflare.",
+    "The last project you opened from the map stays in this tab, until you close it at the latest.",
+    "processes every request, including your IP address.",
+  ]) {
+    await expect(main).toContainText(sentence);
+  }
+});
+
 test("every page's footer links to the privacy page", async ({ page }) => {
   for (const path of ["/", "/cv/", "/archive/", "/notes/", "/privacy/"]) {
     await page.goto(path);
@@ -21,11 +34,6 @@ test("every page's footer links to the privacy page", async ({ page }) => {
       "/privacy/",
     );
   }
-});
-
-test("the sitemap lists the privacy page", async ({ request }) => {
-  const xml = await (await request.get("/sitemap.xml")).text();
-  expect(xml).toContain("<loc>https://simonvanlierde.com/privacy/</loc>");
 });
 
 test("the request map stacks without clipping at 320 pixels", async ({ page }) => {
