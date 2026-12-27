@@ -85,11 +85,12 @@ const description =
       <p>Try a shorter search or clear a filter.</p>
     </div>
 
+    {/* The {" "} between flex items and header cells draw nothing: they keep the words apart in the search index. */}
     <table class="index-table" role="table" aria-label="Projects, libraries and datasets">
       <thead class="visually-hidden" role="rowgroup">
         <tr role="row">
-          <th role="columnheader" scope="col">Item</th>
-          <th role="columnheader" scope="col">Connections</th>
+          <th role="columnheader" scope="col">Item</th>{" "}
+          <th role="columnheader" scope="col">Connections</th>{" "}
         </tr>
       </thead>
       {groups.map((group) => (
@@ -109,7 +110,7 @@ const description =
               return <li>
                 <span>{label}</span>{" "}
                 <a href={destination(peer)}>{peer.name}</a>
-                {edge.proof && <a class="index-proof" href={edge.proof} aria-label={`Evidence for ${node.name}: ${label} ${peer.name}`}>Evidence</a>}
+                {edge.proof && <a class="index-proof" data-pagefind-ignore href={edge.proof} aria-label={`Evidence for ${node.name}: ${label} ${peer.name}`}>Evidence</a>}
               </li>;
             });
             return (
@@ -117,13 +118,13 @@ const description =
                 data-search={[node.name, node.id, group.label, project?.line, project?.artefact].filter(Boolean).join(" ").toLowerCase()}>
                 <th role="rowheader" scope="row">
                   <div class="index-item">
-                    <a class="index-name" id={project && !project.featured && node.id !== "r9lab" ? `project-${node.id}` : undefined} href={project ? destination(node) : node.url}>{node.name}</a>
+                    <a class="index-name" id={project && !project.featured && node.id !== "r9lab" ? `project-${node.id}` : undefined} href={project ? destination(node) : node.url}>{node.name}</a>{" "}
                     <span class="index-type">{typeNames[node.type]}</span>
                     <span class="index-item-stage"> · {group.label}</span>
                   </div>
                   {project && <p class="index-line">{project.line ?? project.artefact}</p>}
                   {node.quantities?.map((q) => (
-                    <span class="index-quantity"><a href={q.source}>{q.value.toLocaleString("en-GB")} {q.unit}</a><time datetime={q.as_of}>{q.as_of}</time></span>
+                    <span class="index-quantity"><a href={q.source}>{q.value.toLocaleString("en-GB")} {q.unit}</a>{" "}<time datetime={q.as_of}>{q.as_of}</time>{" "}</span>
                   ))}
                   {project && <details class="index-details">
                     <summary>Project details<span class="visually-hidden"> for {node.name}</span></summary>
@@ -139,8 +140,8 @@ const description =
                     <summary>Merged changes<span class="visually-hidden"> for {node.name}</span></summary>
                     {prGroups(library).map(({ base, prs }) => (
                       <p class="index-links">
-                        {base && <span>Merged into {base}</span>}
-                        {prs.map((n) => <a href={`${node.url}/pull/${n}`} aria-label={`Pull request ${n} in ${node.name}`}>#{n}</a>)}
+                        {base && <span>Merged into {base}</span>}{" "}
+                        {prs.map((n) => <><a href={`${node.url}/pull/${n}`} aria-label={`Pull request ${n} in ${node.name}`}>#{n}</a>{" "}</>)}
                       </p>
                     ))}
                   </details>}

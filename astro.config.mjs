@@ -3,6 +3,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -40,8 +41,13 @@ const siteSearch = {
         if (added.errors.length || !added.page_count) {
           throw new Error(added.errors.join("\n") || "Pagefind found no pages");
         }
-        const written = await index.writeFiles({ outputPath: join(path, "pagefind") });
+        const outputPath = join(path, "pagefind");
+        const written = await index.writeFiles({ outputPath });
         if (written.errors.length) throw new Error(written.errors.join("\n"));
+        // siteSearch.ts draws its own dialog, so Pagefind's ready-made UI and highlighter would ship unused.
+        for (const file of await readdir(outputPath)) {
+          if (/-(ui|highlight)\.(js|css)$/.test(file)) await rm(join(outputPath, file));
+        }
         logger.info(`Indexed ${added.page_count} pages with Pagefind`);
       } finally {
         await close();

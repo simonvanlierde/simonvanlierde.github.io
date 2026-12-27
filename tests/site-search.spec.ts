@@ -100,3 +100,29 @@ test("the single-key shortcut can be turned off across pages", async ({ page }) 
   await trigger.click();
   await expect(search.getByRole("searchbox")).toBeFocused();
 });
+
+test("a slash typed with Shift, as on German and Nordic keyboards, opens search", async ({ page }) => {
+  await page.goto("/cv/");
+  await page.locator("body").dispatchEvent("keydown", { key: "/", code: "Digit7", shiftKey: true });
+  await expect(page.getByRole("dialog", { name: "Search the site" })).toBeVisible();
+});
+
+for (const library of ["pymrio", "bw2io"]) {
+  test(`${library} finds the map and the work index, with their cells kept apart`, async ({ page }) => {
+    await page.goto("/cv/");
+    const content = await page.evaluate(async (query) => {
+      const path = "/pagefind/pagefind.js";
+      const { results } = await (await import(path)).search(query);
+      const entries: { url: string; content: string }[] = await Promise.all(
+        results.map((hit: { data(): Promise<unknown> }) => hit.data()),
+      );
+      return Object.fromEntries(entries.map((entry) => [entry.url, entry.content]));
+    }, library);
+    expect(content["/"]).toContain("Project Stage Work type");
+    expect(content["/archive/"]).toContain("Item Connections");
+    // Two PR numbers, a name and its type, a count and its date, a name and its proof link, two download links.
+    expect(content["/archive/"]).not.toMatch(
+      /#\d+#\d|\S(Project|Library|Dataset) ·|[a-z]\d{4}-\d\d-\d\d|\d{4}-\d\d-\d\d\w|\SEvidence|APABibTeX/,
+    );
+  });
+}

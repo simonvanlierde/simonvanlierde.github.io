@@ -26,18 +26,19 @@ const licenses = (node?.license ? [node.license].flat() : []).map((href) => ({ h
 const date = node?.datePublished;
 const released = date && (date.length >= 10 ? formatIsoDate(date.slice(0, 10)) : formatDate(date));
 ---
+{/* The {" "} between flex items draw nothing: they keep the words apart in the search index. */}
 {node && <p class="project-metadata draft">
-  {node.version && <span>v{node.version}</span>}
-  {released && <span>Released <time datetime={date}>{released}</time></span>}
-  {node.identifier && <a href={node.identifier} aria-label={`DOI for ${name}`}>DOI</a>}
-  {licenses.map(({ href, label }) => <a href={href} aria-label={`${label} licence for ${name}`}>{label}</a>)}
+  {node.version && <span>v{node.version}</span>}{" "}
+  {released && <span>Released <time datetime={date}>{released}</time></span>}{" "}
+  {node.identifier && <a href={node.identifier} aria-label={`DOI for ${name}`}>DOI</a>}{" "}
+  {licenses.map(({ href, label }) => <><a href={href} aria-label={`${label} licence for ${name}`}>{label}</a>{" "}</>)}
 </p>}
 
 {citation && apa && <details class="project-citation">
   <summary>Cite this software<span class="visually-hidden"> ({name})</span></summary>
   <p class="citation-text">{apa}</p>
   <p class="citation-downloads draft">
-    {formats.map(([key, label]) => <a href={citation.downloads[key]} download aria-label={`Download ${label} citation for ${name}`}>{label}</a>)}
+    {formats.map(([key, label]) => <><a href={citation.downloads[key]} download aria-label={`Download ${label} citation for ${name}`}>{label}</a>{" "}</>)}
   </p>
   {metadata?.sourceId && <SourceRecord sourceId={metadata.sourceId} label={`${name} CodeMeta`} />}
 </details>}

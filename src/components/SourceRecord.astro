@@ -9,10 +9,11 @@ const { sourceId, label } = Astro.props;
 const record = sourceRecord(sourceId);
 ---
 
+{/* The {" "} between flex items draw nothing: they keep the words apart in the search index. */}
 {record && <p class="source-record draft" data-source-id={sourceId} data-sha256={record.sha256}>
-  <a href={record.url}>{label}</a>
-  {record.retrieved_at && <span>Retrieved <time datetime={record.retrieved_at}>{record.retrieved_at.slice(0, 10)}</time></span>}
-  <a href={record.record} download aria-label={`Source record for ${label}`}>Source record</a>
+  <a href={record.url}>{label}</a>{" "}
+  {record.retrieved_at && <span>Retrieved <time datetime={record.retrieved_at}>{record.retrieved_at.slice(0, 10)}</time></span>}{" "}
+  <a href={record.record} download aria-label={`Source record for ${label}`}>Source record</a>{" "}
   {record.changed && <span>Changed since the last download</span>}
 </p>}
 

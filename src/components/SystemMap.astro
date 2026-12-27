@@ -48,7 +48,7 @@ const personal = `Personal apps, not on the map · ${model.input.personal}`;
       <div class="kkey" id="kkey" style={`--ck:${geoC.dock.top - 124}px`} aria-label="Key to the work types" set:html={kindKey(model)} />
     </div>
     <div class="srch js-only">
-      <input id="q" type="search" placeholder="Find on this map" aria-label="Search stages, projects, libraries and datasets" autocomplete="off" spellcheck="false" />
+      <input id="q" type="search" placeholder="Find on this map" aria-label="Find on this map: stages, projects, libraries and datasets" autocomplete="off" spellcheck="false" />
 
     </div>
     {figs.map((f) => (
@@ -95,7 +95,7 @@ const personal = `Personal apps, not on the map · ${model.input.personal}`;
     <h1 class="sentence" id="psent">{sentence}</h1>
     <details class="js-only" id="map-find">
       <summary>Find on this map</summary>
-      <input id="pq" type="search" placeholder="Find on this map" aria-label="Search stages, projects, libraries and datasets" autocomplete="off" />
+      <input id="pq" type="search" placeholder="Find on this map" aria-label="Find on this map: stages, projects, libraries and datasets" autocomplete="off" />
       <div class="empty" id="pempty" role="status" hidden></div>
     </details>
     <div id="pctrl" class="js-only" set:html={controls(model, pin, true)} />

@@ -208,6 +208,7 @@ test.describe("desktop", () => {
 
   test("search: a miss quotes the query, and Escape clears it", async ({ page }) => {
     await page.goto("/");
+    await expect(page.locator("#q")).toHaveAccessibleName(/^Find on this map/);
     await page.locator("#q").focus();
     await page.keyboard.type("zzqx");
     await expect(page.locator("#dockbody")).toContainText("matches “zzqx”");
@@ -439,6 +440,8 @@ test.describe("phone", () => {
         .map((e) => e.className || e.tagName),
     );
     expect(tiny).toEqual([]);
+    await page.locator("#map-find summary").click();
+    await expect(page.locator("#pq")).toHaveAccessibleName(/^Find on this map/);
   });
 
   test("a station opens its libraries, the card is a sheet, close and Back work", async ({ page }) => {

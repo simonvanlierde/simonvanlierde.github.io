@@ -189,7 +189,6 @@ if (dialog?.showModal) {
       event.ctrlKey ||
       event.metaKey ||
       event.altKey ||
-      event.shiftKey ||
       dialog.open ||
       document.querySelector("dialog[open]") ||
       (event.target instanceof HTMLElement &&
