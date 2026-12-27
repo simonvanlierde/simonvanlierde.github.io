@@ -63,6 +63,8 @@ Then `scripts/fetch-impact.mjs` (`pnpm fetch:impact`) reads `impact.jsonl` from 
 
 The ranking, grouping and wording of "Merged upstream" stay hand-kept in `src/data/upstream.ts`, which lists each project's PR numbers. The page names the branch when a PR went into one that is not the repo's default (lca_algebraic's `dev`, for example), since that work is not on the default branch yet.
 
+The workflow has two jobs. `refresh` fetches the data, builds the site as a check and uploads the data files. It runs package code, so its token can only read. `commit` can push and start a deploy, so it installs nothing: `.github/scripts/refresh-commit.sh` copies only the listed data files into a fresh checkout, then commits and pushes them.
+
 ## Checks
 
 Pull requests and pushes to `main` run `pnpm check`, a production Astro build, and Playwright tests. Accessibility is checked twice (what that covers is in [accessibility.md](accessibility.md)):
