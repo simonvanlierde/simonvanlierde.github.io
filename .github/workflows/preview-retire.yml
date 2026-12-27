@@ -51,17 +51,6 @@ jobs:
           persist-credentials: false
 
       - if: steps.gate.outputs.run == 'true'
-        name: Set up pnpm and Node.js
-        uses: pnpm/setup@a0881977cd8ea73b1ed212236c99ca10dcc80cf4 # v3
-        with:
-          runtime: node@26
-          install: false
-
-      - if: steps.gate.outputs.run == 'true'
-        name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - if: steps.gate.outputs.run == 'true'
         name: Delete the preview Workers
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
