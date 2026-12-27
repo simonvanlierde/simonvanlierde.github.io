@@ -7,10 +7,10 @@ import { dirname, join, resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import playwright from "@playwright/test/package.json" with { type: "json" };
 import sharp from "sharp";
 
-// Keep in step with the @playwright/test version in package.json.
-export const IMAGE = "mcr.microsoft.com/playwright:v1.64.1-noble";
+export const IMAGE = `mcr.microsoft.com/playwright:v${playwright.version}-noble`;
 export const MAX_BYTES = 200 * 1024;
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, "../..");

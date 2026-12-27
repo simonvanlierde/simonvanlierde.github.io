@@ -1,6 +1,6 @@
 # Who holds the copyright on each file and under which license, per the REUSE spec
-# (https://reuse.software). The texts are in LICENSES/; `reuse lint` in the pre-commit hook
-# checks every file.
+# (https://reuse.software). The texts are in LICENSES/; `reuse lint` in the pre-commit
+# hook and CI checks every file.
 version = 1
 
 [[annotations]]
