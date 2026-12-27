@@ -65,6 +65,7 @@ test("the six showcase entries and also-merged line account for every curated re
       "brightway-lca/brightway2-io",
       "brightway-lca/bw_processing",
       "brightway-lca/matrix_utils",
+      "brightway-lca/bw_simapro_csv",
       "brightway-lca/stats_arrays",
       "brightway-lca/bw_timex",
     ],
