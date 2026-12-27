@@ -23,7 +23,7 @@ test("the post page, the notes index and the landing page link to each other", a
   );
   await expect(
     page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Notes", exact: true }),
-  ).toHaveAttribute("aria-current", "page");
+  ).toHaveAttribute("aria-current", "location");
 
   await page.getByRole("link", { name: "All notes" }).click();
   await expect(page).toHaveURL(/\/notes\/$/);

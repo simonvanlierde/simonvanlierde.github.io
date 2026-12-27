@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import CspScript from "../components/CspScript.astro";
 import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
 import SystemMap from "../components/SystemMap.astro";
 import { cv, intro, positioning } from "../data/cv.ts";
 import { homeJsonLd } from "../data/schemaOrg.ts";
@@ -20,6 +21,7 @@ const darkFirst = `document.documentElement.classList.add("js");\nif (!document.
 <Base title={`${cv.basics.name} | Research software engineer for industrial ecology`} description={intro} preload={["/fonts/hanken-grotesk-var-latin.woff2"]} jsonLd={homeJsonLd(projects.filter((p) => p.data.featured))}>
   {/* The figure is dark until a reader picks paper; the stored choice wins. Both run before first paint. */}
   <CspScript code={darkFirst} />
+  <SiteHeader current="index" />
   <SystemMap model={model} geo={geo} geoC={geoC} sentence={positioning} />
   <SiteFooter />
 </Base>

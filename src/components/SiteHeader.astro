@@ -3,16 +3,37 @@ interface Props {
   current?: "index" | "cv" | "archive" | "notes";
 }
 const { current } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const active = {
+  "/": current === "index" || path.startsWith("/projects/") || path === "/projects",
+  "/archive/": current === "archive",
+  "/cv/": current === "cv",
+  "/notes/": current === "notes",
+  "/contact/": path === "/contact",
+};
+const links = [
+  ["/", "Work"],
+  ["/archive/", "Index"],
+  ["/cv/", "CV"],
+  ["/notes/", "Notes"],
+  ["/contact/", "Contact"],
+] as const;
 ---
 
-<header class="site-header">
+<header class:list={["site-header", path === "/" && "site-header--map"]} data-pagefind-ignore="all">
   <div class="container site-header__inner">
     <a class="site-header__name" href="/">Simon van Lierde</a>
     <nav aria-label="Primary">
-      <a href="/" aria-current={current === "index" || current === "archive" ? "page" : undefined}>Work</a>
-      <a href="/cv/" aria-current={current === "cv" ? "page" : undefined}>CV</a>
-      <a href="/notes/" aria-current={current === "notes" ? "page" : undefined}>Notes</a>
-      <a href="/contact/">Contact</a>
+      {links.map(([href, label]) => (
+        <a href={href} aria-current={active[href] ? (href.replace(/\/$/, "") || "/") === path ? "page" : "location" : undefined}>{label}</a>
+      ))}
     </nav>
+    <a class="site-header__search" href="/notes/" data-site-search-open>
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" />
+      </svg>
+      Search<span class="visually-hidden"> the site</span>
+      <kbd aria-hidden="true">/</kbd>
+    </a>
   </div>
 </header>

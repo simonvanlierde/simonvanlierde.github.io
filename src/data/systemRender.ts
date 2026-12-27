@@ -223,8 +223,9 @@ export function controls(m: Model, pin: string | null, phone = false) {
 }
 /** The same data as tables: projects, libraries, datasets. */
 export function twin(m: Model) {
+  // The spaces between cells keep the words apart in the search index. A table does not draw them.
   const t = (cap: string, head: string[], rows: string[][]) =>
-    `<table><caption>${cap}</caption><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`)).join("")}</tr>`).join("")}</tbody></table>`;
+    `<table><caption>${cap}</caption> <thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join(" ")}</tr></thead> <tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`)).join("")}</tr>`).join("")}</tbody></table>`;
   const names = (es: Edge[], f: (e: Edge) => string) => es.map(f).join(", ") || "–";
   const a = (href: string, text: string) => `<a href="${esc(href)}">${esc(text)}</a>`;
   const pr = m.input.projects.map((p) => {

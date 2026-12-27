@@ -1,0 +1,46 @@
+---
+import { readVocabulary } from "../data/vocabulary.ts";
+
+const stages = readVocabulary().concepts.filter((concept) => concept.scheme === "stage" && !concept.deprecated);
+---
+
+<dialog id="site-search" aria-labelledby="site-search-title" data-pagefind-ignore="all">
+  <div class="site-search__head">
+    <h2 id="site-search-title">Search the site</h2>
+    <button type="button" class="site-search__close" aria-label="Close search">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+    </button>
+  </div>
+  <div class="site-search__input">
+    <label class="visually-hidden" for="site-search-query">Search query</label>
+    <input id="site-search-query" type="search" placeholder="Projects, notes, or a topic" autocomplete="off" />
+    <button type="button" class="site-search__clear" hidden>Clear</button>
+  </div>
+  <div class="site-search__filters">
+    <label><span id="site-search-type-label">Search in</span>
+      <select id="site-search-type" aria-labelledby="site-search-type-label">
+        <option value="">Entire site</option>
+        <option value="Project">Projects</option>
+        <option value="Note">Notes</option>
+        <option value="Page">Other pages</option>
+      </select>
+    </label>
+    <label hidden><span id="site-search-stage-label">Stage</span>
+      <select id="site-search-stage" aria-labelledby="site-search-stage-label">
+        <option value="">All stages</option>
+        {stages.map((stage) => <option value={stage.id}>{stage.prefLabel}</option>)}
+      </select>
+    </label>
+  </div>
+  <p class="site-search__status" role="status">Search project pages, notes, the CV and the rest of the site.</p>
+  <ol class="site-search__results" aria-label="Search results"></ol>
+  <button type="button" class="site-search__more" hidden>Show more results</button>
+  <div class="site-search__foot">
+    <p class="site-search__browse">Browse <a href="/archive/">the work index</a> or <a href="/notes/">all notes</a>.</p>
+    <label class="site-search__shortcut"><input type="checkbox" checked /> Open search with <kbd>/</kbd></label>
+  </div>
+</dialog>
+
+<script>
+  import "../scripts/siteSearch.ts";
+</script>

@@ -5,8 +5,9 @@ const sha: string = import.meta.env.SITE_SHA;
 const repo = "https://github.com/simonvanlierde/simonvanlierde.github.io";
 ---
 
-<footer class="container site-footer">
+<footer class="container site-footer" data-pagefind-ignore="all">
   <nav aria-label="Footer">
+    <a href="/vocab/">Vocabulary</a>
     <a href="/privacy/">Privacy</a>
     <a href="/notes/rss.xml">RSS feed</a>
     <a href={repo}>Source</a>

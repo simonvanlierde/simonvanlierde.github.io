@@ -493,7 +493,7 @@ test("archive route, nav and cross references reach real project rows", async ({
   expect((await request.get("/archive/")).status()).toBe(200);
   await page.goto("/archive/");
   await expect(
-    page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Work", exact: true }),
+    page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Index", exact: true }),
   ).toHaveAttribute("aria-current", "page");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://simonvanlierde.com/archive/");
   for (const path of ["/", "/archive/"]) {
