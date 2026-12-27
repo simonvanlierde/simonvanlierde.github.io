@@ -52,7 +52,7 @@ jobs:
           cache-dependency-glob: scripts/metadata.py.lock
 
       - name: Check license files
-        run: uvx reuse@6.2.0 lint
+        run: uvx --exclude-newer "7 days" reuse@6.2.0 lint
 
       - name: Check the site citation
         run: pnpm gen:citation && git diff --exit-code -- CITATION.cff
