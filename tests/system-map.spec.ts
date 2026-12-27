@@ -224,10 +224,12 @@ test.describe("desktop", () => {
     expect(keys.length).toBeGreaterThan(40);
     const bad: string[] = [];
     for (const key of keys) {
-      const box = await node(page, key as string)
+      const target = node(page, key as string)
         .locator(".hit")
-        .first()
-        .boundingBox();
+        .first();
+      // The figure can be taller than the screen, and elementFromPoint sees only what is on it.
+      await target.scrollIntoViewIfNeeded();
+      const box = await target.boundingBox();
       if (!box) continue;
       const cx = box.x + box.width / 2;
       const cy = box.y + box.height / 2;
