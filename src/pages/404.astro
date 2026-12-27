@@ -1,9 +1,19 @@
 ---
+import { getCollection } from "astro:content";
+import CspScript from "../components/CspScript.astro";
 import SiteFooter from "../components/SiteFooter.astro";
-// GitHub Pages serves this for any unmatched path. It keeps the site chrome
-// so a wrong URL does not look like a broken host.
 import SiteHeader from "../components/SiteHeader.astro";
 import Base from "../layouts/Base.astro";
+import recoverProject from "../scripts/notFound.js?raw";
+
+const projects = (await getCollection("projects")).map(({ id, data }) => [id, data.title]);
+const routes = [
+  { href: "/archive/", label: "Work index", hint: "Browse projects, libraries and datasets." },
+  { href: "", label: "", hint: "Possible match for this old project link." },
+  { href: "/notes/", label: "Browse notes", hint: "Find a write-up by title or topic." },
+  { href: "/", label: "System map", hint: "Explore how the projects connect." },
+  { href: "/cv/", label: "CV", hint: "Read about my experience and publications." },
+];
 ---
 
 <Base
@@ -13,47 +23,149 @@ import Base from "../layouts/Base.astro";
 >
   <SiteHeader />
 
-  <main id="main" tabindex="-1" class="container notfound">
-    <h1>That page does not exist</h1>
-    <p class="prose">
-      I couldn't find that page. The link may be out of date, or the address may have a typo.
-    </p>
-    <p class="notfound__row">
-      <a class="stamp" href="/">Back to the projects</a>
-      <a href="/cv/">CV</a>
-      <a href="/archive/">Project archive</a>
-      <a href="/notes/">Notes</a>
-    </p>
+  <main id="main" tabindex="-1" class="container notfound" data-projects={JSON.stringify(projects)}>
+    <header class="recovery-intro">
+      <svg class="orphan" width="56" height="30" viewBox="0 0 56 30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M2 15h28" stroke-dasharray="4 4" />
+        <path class="orphan-signal" d="M26 15h4" />
+        <circle cx="43" cy="15" r="7" />
+      </svg>
+      <h1>Page not found</h1>
+      <p>The link may be out of date, or the address may have a typo.</p>
+    </header>
+
+    <nav class="recovery-routes" aria-label="Ways to get back">
+      <ul>
+        {routes.map(({ href, label, hint }) => (
+          <li class:list={{ "recovery-primary": href === "/archive/" }} hidden={!href} data-project-recovery={!href ? "" : undefined}>
+            <a href={href || undefined}>
+              <span>
+                <span class="recovery-label">{label}</span>
+                <span class="recovery-hint">{hint}</span>
+              </span>
+              <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M3 8h9m-4-4 4 4-4 4" />
+              </svg>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   </main>
 
+  <CspScript code={recoverProject} />
   <SiteFooter />
 </Base>
 
 <style>
   .notfound {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    max-width: 48rem;
     min-height: 60svh;
     padding-block: var(--space-xl);
   }
 
-  .notfound p {
-    margin-top: var(--space-m);
+  .recovery-intro {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "mark title" ". lead";
+    gap: var(--space-xs) var(--space-m);
+  }
+
+  .orphan {
+    grid-area: mark;
+    align-self: center;
+    color: var(--accent);
+  }
+
+  .orphan-signal {
+    opacity: 0;
+    stroke: var(--text);
+    stroke-width: 2;
+  }
+
+  .notfound:has(.recovery-primary a:is(:hover, :focus-visible)) .orphan-signal {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .notfound:has(.recovery-primary a:is(:hover, :focus-visible)) .orphan-signal {
+      animation: trace-dash var(--dur-fast) var(--ease-out);
+    }
+  }
+
+  @keyframes trace-dash {
+    from {
+      transform: translateX(-24px);
+    }
+  }
+
+  h1 {
+    grid-area: title;
+  }
+
+  .recovery-intro p {
+    grid-area: lead;
+    max-width: 68ch;
+    font-size: var(--step-2);
+  }
+
+  .recovery-routes {
+    margin-block-start: var(--space-l);
+    margin-inline-start: calc(56px + var(--space-m));
+    border-block: 1px solid var(--border);
+  }
+
+  .recovery-routes ul {
+    list-style: none;
+  }
+
+  .recovery-routes li:not([hidden]) ~ li:not([hidden]) {
+    border-block-start: 1px solid var(--border);
+  }
+
+  .recovery-routes a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--space-m);
+    min-height: 44px;
+    padding: var(--space-s) var(--space-xs);
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    .recovery-routes a:hover {
+      background: var(--surface);
+      color: var(--accent-strong);
+    }
+  }
+
+  .recovery-routes a:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .recovery-label {
+    display: block;
+    font: 800 var(--step-0)/1.25 var(--font-draft);
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+
+  .recovery-hint {
+    display: block;
+    margin-block-start: var(--space-2xs);
     color: var(--text-muted);
   }
 
-  .notfound__row {
-    margin-top: var(--space-l);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-m) var(--space-l);
-  }
+  @media (max-width: 36rem) {
+    .recovery-intro {
+      grid-template-areas: "mark title" "lead lead";
+      column-gap: var(--space-s);
+    }
 
-  /* 44px target without moving the text. */
-  .notfound__row a:not(.stamp) {
-    padding-block: 0.65rem;
-    margin-block: -0.65rem;
+    .recovery-routes {
+      margin-inline-start: 0;
+    }
   }
 </style>

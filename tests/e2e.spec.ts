@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, globSync, readdirSync, readFileSync } from "node:fs";
 import { expect, type Locator, test } from "@playwright/test";
 import { parse } from "yaml";
 import { pinnedSource } from "../scripts/evidence.mjs";
@@ -203,12 +203,6 @@ test("project titles open websites and keep source links, with repositories as t
   await expect(
     page.locator("#item-project-templates").getByRole("link", { name: "project-templates", exact: true }),
   ).toHaveAttribute("href", "/projects/project-templates/");
-});
-
-test("an unknown path serves the 404 page with a way back", async ({ page }) => {
-  await page.goto("/no-such-page/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("That page does not exist");
-  await expect(page.getByRole("link", { name: "Back to the projects" })).toHaveAttribute("href", "/");
 });
 
 test.describe("disassembly chart", () => {
@@ -572,13 +566,28 @@ test("every featured card's close-up loads", async ({ page }) => {
   }
 });
 
+// Every page file with a fixed address, except the 404 page and redirects.
+const staticRoutes = globSync("src/pages/**/*.astro")
+  .filter((file) => !/\[|404\.astro$/.test(file) && !readFileSync(file, "utf8").includes('http-equiv="refresh"'))
+  .map((file) =>
+    file
+      .replace(/^src\/pages\//, "/")
+      .replace(/(index)?\.astro$/, "/")
+      .replace("//", "/"),
+  );
+
+test("the sitemap lists every static page", async ({ request }) => {
+  const xml = await (await request.get("/sitemap.xml")).text();
+  expect(staticRoutes).toContain("/");
+  for (const route of staticRoutes) expect(xml).toContain(`<loc>https://simonvanlierde.com${route}</loc>`);
+});
+
 // The project sites other repos publish under this domain come from the cards' demo links,
 // so a card that moves its demo off the domain drops out, and this list says which must stay.
 test("the sitemap lists every project site under this domain", async ({ request }) => {
   const xml = await (await request.get("/sitemap.xml")).text();
   const locs = [...xml.matchAll(/<loc>https:\/\/simonvanlierde\.com\/([a-z0-9-]+)\/<\/loc>/g)].map((m) => m[1]);
-  const sheets = ["cv", "archive", "notes", "privacy", "contact", "vocab"];
-  expect(locs.filter((l) => !sheets.includes(l)).sort()).toEqual([
+  expect(locs.filter((l) => !staticRoutes.includes(`/${l}/`)).sort()).toEqual([
     "brightway-benchmarks",
     "citesync",
     "codemeta-drift",

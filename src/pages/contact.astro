@@ -1,26 +1,177 @@
 ---
+import { Image } from "astro:assets";
+import portrait from "../assets/portrait.jpg";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import { cv, profiles } from "../data/cv.ts";
 import Base from "../layouts/Base.astro";
+
+const { email, name } = cv.basics;
+const profileNotes: Record<string, { detail: string; icon: string }> = {
+  GitHub: { detail: "Repositories", icon: "m6 3-4 5 4 5m4-10 4 5-4 5" },
+  ORCID: { detail: "Research record", icon: "M2 3h12v10H2zM5 6h2m-2 4h6m-2-4h2" },
+  LinkedIn: { detail: "Professional profile", icon: "M2 5h12v8H2zM6 5V3h4v2M2 8h12m-7 0v1h2V8" },
+  "Leiden profile": { detail: "University profile", icon: "M2 6l6-3 6 3M3 7h10M4 8v4m4-4v4m4-4v4M2 13h12" },
+};
 ---
 <Base title="Contact | Simon van Lierde" description="Get in touch about industrial ecology, open tools and data, or working together.">
   <SiteHeader />
   <main id="main" tabindex="-1" class="container contact-page">
-    <h1>Contact</h1>
     <div id="contact">
-      <p>For questions about the tools, data, or working together:</p>
-      {cv.basics.email && <a class="contact-email" href={`mailto:${cv.basics.email}`}>{cv.basics.email}</a>}
-      <p>For a bug in a tool, open an issue on its repository.</p>
-      <ul class="link-list" aria-label="Profiles">{profiles.map((p) => <li><a href={p.href}>{p.label}</a></li>)}</ul>
-      <img src="/portrait.jpg" width="128" height="128" alt={`Portrait of ${cv.basics.name}`} />
+      <header class="contact-address">
+        <div>
+          <h1>Contact</h1>
+          <p>For questions about my tools or data, or to discuss working together, email me.</p>
+        </div>
+        {email && <address><a class="contact-email" href={`mailto:${email}`}>{email}</a></address>}
+        <Image src={portrait} width={128} densities={[1, 2]} alt={`Portrait of ${name}`} />
+      </header>
+
+      <div class="contact-directory">
+        <section aria-labelledby="contact-bugs">
+          <h2 id="contact-bugs">Reporting a bug?</h2>
+          <p>Find the tool in the <a href="/archive/">work index</a>. On the project page, open <strong>Source</strong>, then choose <strong>Issues</strong> on GitHub.</p>
+        </section>
+
+        <section aria-labelledby="contact-profiles">
+          <h2 id="contact-profiles">Profiles</h2>
+          <ul>
+            {profiles.map(({ label, href }) => (
+              <li>
+                <a href={href}>
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d={profileNotes[label].icon} />
+                  </svg>
+                  <span>{label}</span>
+                </a>
+                <span>{profileNotes[label].detail}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </div>
   </main>
   <SiteFooter />
 </Base>
+
 <style>
-  .contact-page { max-width: 760px; min-height: calc(100svh - 176px); padding-block: 40px; }
-  h1 { font: italic 44px/1.1 var(--font-sans); margin-bottom: 32px; }
-  .contact-email { display: inline-flex; align-items: center; min-height: 44px; }
-  img { display: block; margin-top: 32px; }
+  @font-face {
+    font-family: "Newsreader";
+    src: url("/fonts/newsreader-latin-700.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+  }
+
+  .contact-page {
+    max-width: 60rem;
+    padding-block: var(--space-xl) var(--space-l);
+  }
+
+  .contact-address {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-xs) var(--space-m);
+    padding-block-end: var(--space-l);
+    border-block-end: 1px solid var(--border);
+  }
+
+  .contact-address h1 {
+    margin-block-end: var(--space-s);
+  }
+
+  .contact-address p {
+    max-width: 68ch;
+  }
+
+  .contact-address img {
+    grid-area: 1 / 2 / span 2;
+    width: clamp(3.75rem, 11vw, 8rem);
+    height: auto;
+  }
+
+  address {
+    font-style: normal;
+  }
+
+  .contact-email {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    font: 800 clamp(1.05rem, 4vw, 2.4rem) / 1.2 var(--font-draft);
+    letter-spacing: -0.02em;
+  }
+
+  .contact-directory {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    column-gap: var(--space-xl);
+    row-gap: var(--space-l);
+    padding-block-start: var(--space-l);
+  }
+
+  .contact-directory h2 {
+    font-size: var(--step-2);
+    margin-block-end: var(--space-xs);
+  }
+
+  .contact-directory ul {
+    list-style: none;
+  }
+
+  .contact-directory li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    border-block-start: 1px solid var(--border);
+  }
+
+  .contact-directory li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    gap: var(--space-xs);
+    font-family: var(--font-draft);
+    text-decoration: none;
+  }
+
+  .contact-directory li a svg {
+    flex: none;
+  }
+
+  .contact-directory li a span {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .contact-directory li > span {
+    color: var(--text-muted);
+    text-align: end;
+  }
+
+  @media (max-width: 42rem) {
+    .contact-page {
+      padding-block-start: var(--space-l);
+    }
+
+    .contact-address {
+      column-gap: var(--space-s);
+    }
+
+    .contact-address img {
+      grid-row: 1;
+    }
+
+    address {
+      grid-column: 1 / -1;
+    }
+
+    .contact-directory {
+      grid-template-columns: 1fr;
+    }
+  }
 </style>

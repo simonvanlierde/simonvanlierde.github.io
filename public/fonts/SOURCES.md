@@ -14,6 +14,11 @@ Each family’s complete licence is beside its font files.
 
 Total: 118,208 bytes. All five fonts are static instances.
 
+Contact also uses a static upright Newsreader 700 Latin subset (optical size 16,
+23,796 bytes), [served by Google Fonts](https://fonts.gstatic.com/s/newsreader/v26/cY9qfjOCX1hbuyalUrK49dLac06G1ZGsZBtoBCzBDXXD9JVF438wn4jwC-ZF.woff2)
+and hosted here as `newsreader-latin-700.woff2`. SHA-256:
+`8b5c3b65cbda1d79ed371d23df3ef1fe194e590558965cf9942042441480ec61`.
+
 ## Upstream files
 
 Paths below are relative to `ofl/` at commit
