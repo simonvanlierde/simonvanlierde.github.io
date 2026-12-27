@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!dist", "!.astro", "!public", "!pnpm-lock.yaml"]
+    "includes": ["**", "!dist", "!.astro", "!public", "!pnpm-lock.yaml", "!src/data/vocabulary.gen.ts"]
   },
   "formatter": {
     "enabled": true,
@@ -36,6 +36,9 @@
       "quoteStyle": "double"
     }
   },
+  "css": {
+    "parser": { "tailwindDirectives": true }
+  },
   "overrides": [
     {
       "includes": ["**"],
@@ -59,6 +62,16 @@
             // animation and text-wrap on top as enhancements; the rule's Baseline tiers fit neither.
             "useBaseline": "off"
           }
+        }
+      }
+    },
+    {
+      "includes": ["src/styles/system.css"],
+      "linter": {
+        "rules": {
+          "style": { "noDescendingSpecificity": "off" },
+          "complexity": { "noImportantStyles": "off" },
+          "suspicious": { "noDuplicateSelectors": "off" }
         }
       }
     },

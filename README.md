@@ -6,10 +6,13 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Personal website for Simon van Lierde, research software engineer and PhD candidate at CML, Leiden
-University. It has four sheets: selected work, a CV, a project archive and technical notes (with an RSS feed at `/notes/rss.xml`), plus a privacy page. I build it with Astro and deploy
+University. It has selected work, a CV, a work index and technical notes (with an RSS feed at `/notes/rss.xml`), plus a privacy page. I build it with Astro and deploy
 it to GitHub Pages at [simonvanlierde.com](https://simonvanlierde.com).
 
-The site is drawn as one ISO technical drawing set, with a chart of R9lab's disassembly data that refreshes weekly.
+The homepage is an interactive metabolism of the work: its data sources, dependencies and downstream
+users. Selecting an item opens its card under the figure, or in a sheet on phones; "Read the story" opens the project page.
+The same project content is available without JavaScript at `/projects/<id>/`. R9lab's disassembly data
+refreshes weekly.
 
 ## Local development
 
@@ -19,7 +22,7 @@ This project needs Node 26 and [pnpm](https://pnpm.io). `pnpm check` also needs
 ```sh
 pnpm install      # install dependencies
 pnpm dev          # start the dev server at http://localhost:4321
-pnpm build        # type-check (astro check) and build to dist/
+pnpm build        # type-check Astro and Svelte, then build the site and Pagefind index
 pnpm gen:og       # regenerate public/og.png (the social-card image)
 pnpm fetch:cards  # cut a close-up from each featured card's demo og:image into src/assets/cards/
 pnpm fetch:codemeta # refresh project metadata, citation downloads and source records
@@ -31,7 +34,8 @@ pnpm gen:card     # a poster social card (name, line, address, an app icon via `
                   # the visual is one element captured at 3x and cropped tight, or the app icon: a whole screen is unreadable in the panel
 pnpm check        # lint + typecheck + unit tests
 pnpm exec playwright install chromium # once, and after a Playwright update: the browser for test:e2e
-pnpm test:e2e     # playwright: axe a11y + behaviour, against the built site (pnpm build first)
+pnpm test:e2e     # playwright in Chromium: axe a11y + behaviour, against the built site (pnpm build first)
+pnpm test:e2e:browsers # the same suite in Firefox, WebKit and an iPhone-sized WebKit (WebKit needs its system libraries)
 ```
 
 Every pull request and push to `main` runs `pnpm check` and `pnpm test:e2e`.
@@ -40,13 +44,16 @@ Every pull request and push to `main` runs `pnpm check` and `pnpm test:e2e`.
 
 - [docs/architecture.md](docs/architecture.md): how the site is built, where the CV and chart data
   come from, the checks, and the deploy
-- [DESIGN.md](DESIGN.md): the design system
+- [DESIGN.md](DESIGN.md): the previous drawing-set system, to be replaced after the redesign review
 - [docs/accessibility.md](docs/accessibility.md): the accessibility statement and what the checks cover
 
 ## Licence and credits
 
-MIT, see [LICENSE](LICENSE); [REUSE.toml](REUSE.toml) gives each file's license. Display and
-data lettering use a vendored [osifont](https://github.com/hikikomori82/osifont) subset
+MIT, see [LICENSE](LICENSE); [REUSE.toml](REUSE.toml) gives each file's license.
+The work index adapts the MIT-licensed [shadcn-svelte Nova components](https://github.com/huntabyte/shadcn-svelte/tree/7da90a37d6d55912dac175b6eac988e6830f0136/docs/static/registry/styles/nova).
+The self-hosted fonts are Schibsted Grotesk, Newsreader and a subset of IBM Plex Mono,
+under SIL OFL 1.1; [font sources and subset settings](public/fonts/SOURCES.md) record their provenance.
+The social-card generator still uses [osifont](https://github.com/hikikomori82/osifont)
 (ISO 3098, LGPL+FE), see [public/fonts/osifont-LICENSE.txt](public/fonts/osifont-LICENSE.txt).
 The technical notes in `src/content/notes/` are CC-BY-4.0. The Code of Conduct is the Contributor Covenant (CC-BY-SA-4.0). My portrait (also in the social card) and the CV PDF
 are all rights reserved.

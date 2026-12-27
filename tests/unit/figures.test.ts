@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { archiveDated, indexDated, participants } from "../../src/data/figures.ts";
-import { figureParts, figureText } from "../../src/data/projectSchema.ts";
+import { figureParts, figureText, storyHtml } from "../../src/data/projectSchema.ts";
 import { sourceRecord } from "../../src/data/provenance.ts";
 
 const rooms = { value: "200", source: "https://example.org/capacity", as_of: "2026-10-21" };
@@ -33,6 +33,22 @@ test("the index is dated by its newest input, a card figure included", () => {
   assert.equal(indexDated("2026-10-29", "2026-10-26", [card("2026-11-01"), card("2026-10-01")]), "2026-11-01");
   assert.equal(indexDated(undefined, "2026-10-26", [{ data: {} }]), "2026-10-26");
   assert.equal(indexDated(undefined, "2000-01-01", []), participants.as_of);
+});
+
+test("story placeholders become figure spans, and code braces pass through", () => {
+  const html = "<p>holds {rooms} rooms, <code>{a:1}</code></p>";
+  assert.equal(
+    storyHtml(html, { rooms }),
+    '<p>holds <span data-source="https://example.org/capacity" data-as-of="2026-10-21">200</span> rooms, <code>{a:1}</code></p>',
+  );
+  assert.equal(storyHtml("<p>no numbers</p>"), "<p>no numbers</p>");
+  const quoted = '<p><code>{rooms}</code> <a title="{rooms}">x</a></p><pre class="x"><span>{rooms}</span></pre>';
+  assert.equal(storyHtml(quoted), quoted);
+  // An empty story still fails on figures it was given.
+  assert.throws(() => storyHtml("", { rooms }), /rooms/);
+  assert.throws(() => storyHtml("<p>{room}</p>", { rooms }), /\{room\}/);
+  assert.throws(() => storyHtml("<p>200</p>", { rooms }), /rooms/);
+  assert.throws(() => storyHtml("<p>{constructor}</p>"), /\{constructor\}/);
 });
 
 test("the archive is dated by its newest input: the CV, a card figure or a metadata download", () => {

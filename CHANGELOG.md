@@ -9,6 +9,7 @@ is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Site search on every page, opened from the header or with `/`, with filters for the type of page and the research stage.
 - Cards for ie-agent-harness, r9lab-vocabulary, sensebank and vuurtoren.
 - A project shows its modelled or measured CO₂e as a low to high range with the method, when its repository publishes run records.
 - Downloadable project citations in APA, BibTeX, CSL-JSON and JSON-LD, plus the site's own citation file.
@@ -17,6 +18,7 @@ is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The shared header, footer and type use a field-atlas palette. The theme follows the system until a choice is saved.
 - brightway-benchmarks is a featured project with a close-up of its demo, and leads the work list after R9lab.
 
 ### Fixed

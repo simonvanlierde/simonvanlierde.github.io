@@ -1,5 +1,6 @@
 const btn = document.querySelector(".theme-toggle");
-const meta = document.querySelector('meta[name="theme-color"]');
+const metas = document.querySelectorAll('meta[name="theme-color"]');
+const systemTheme = matchMedia("(prefers-color-scheme: dark)");
 
 // Blocked storage stops the toggle remembering the theme, not applying it.
 const remember = (v) => {
@@ -10,8 +11,10 @@ const remember = (v) => {
   }
 };
 
-// Dark unless the visitor picked light; global.css sets the same default.
-const isDark = () => document.documentElement.dataset.theme !== "light";
+const isDark = () => {
+  const saved = document.documentElement.dataset.theme;
+  return saved ? saved === "dark" : systemTheme.matches;
+};
 
 // Computed styles serialise --bg as oklch(), which theme-color parsers
 // may not accept. A 1px canvas converts it to plain sRGB.
@@ -27,7 +30,10 @@ const toRgb = (color) => {
 // btn is optional: some pages have no toggle.
 const sync = () => {
   const dark = isDark();
-  meta.content = toRgb(getComputedStyle(document.body).backgroundColor);
+  const color = toRgb(getComputedStyle(document.body).backgroundColor);
+  metas.forEach((meta) => {
+    meta.content = color;
+  });
   btn?.setAttribute("aria-pressed", String(dark));
 };
 
@@ -36,6 +42,8 @@ btn?.addEventListener("click", () => {
   document.documentElement.dataset.theme = next;
   remember(next);
   sync();
+  document.dispatchEvent(new Event("site-theme-change"));
 });
 
 sync();
+systemTheme.addEventListener("change", sync);

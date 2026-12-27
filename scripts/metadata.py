@@ -88,10 +88,7 @@ def generate(request: dict) -> dict:
                     relative = f"public/citations/{card_id}/{name}"
                     files[relative] = export(folder, "codemeta.json", fmt)
                     downloads[key] = relative.removeprefix("public")
-                result["citation"] = {
-                    "apa": files[f"public/citations/{card_id}/citation.apa.txt"].strip(),
-                    "downloads": downloads,
-                }
+                result["citation"] = {"downloads": downloads}
             relative_log = f"public/provenance/{sid}.jsonl"
             old_log = root / relative_log
             log = folder / "fetches.jsonl"

@@ -1,0 +1,16 @@
+[
+  {
+    "id": "r9lab",
+    "type": "software",
+    "title": "R9lab: an open research platform for product disassembly data",
+    "author": [
+      {
+        "family": "van Lierde",
+        "given": "Simon"
+      }
+    ],
+    "DOI": "10.5281/zenodo.16637742",
+    "URL": "https://github.com/CMLPlatform/r9lab",
+    "version": "0.5.0"
+  }
+]

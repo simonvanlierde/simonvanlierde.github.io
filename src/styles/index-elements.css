@@ -1,0 +1,16 @@
+/* The index's registry components use utilities, without Tailwind's global reset. */
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@source "../components/ui/work-index";
+@layer utilities {
+  /* biome-ignore lint/suspicious/noUnknownAtRules: expanded by Tailwind before serving CSS. */
+  @tailwind utilities source(none);
+}
+
+@theme inline {
+  --color-panel: var(--sm-panel);
+  --color-foreground: var(--sm-ink);
+  --color-muted-foreground: var(--sm-dim);
+  --color-input: var(--sm-line);
+  --color-ring: var(--sm-focus);
+}

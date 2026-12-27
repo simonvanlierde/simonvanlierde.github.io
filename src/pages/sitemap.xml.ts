@@ -16,7 +16,6 @@ const latestNote = notes
 const exported = cv.exported ? isoDay(cv.exported) : undefined;
 const projects = await getCollection("projects");
 const featured = projects.filter((p) => p.data.featured);
-const archived = projects.filter((p) => !p.data.featured);
 // A card whose demo lives under this domain is one of those project sites.
 const subsites = projects
   .map((p) => p.data.demo)
@@ -26,9 +25,13 @@ const subsites = projects
 const pages: { path: string; lastmod?: string }[] = [
   { path: "/", lastmod: indexDated(exported, stats.as_of, featured) },
   { path: "/cv/", lastmod: exported },
-  { path: "/archive/", lastmod: archiveDated(exported, archived) },
+  { path: "/archive/", lastmod: archiveDated(exported, projects) },
   { path: "/notes/", lastmod: latestNote },
   { path: "/privacy/" },
+  { path: "/contact/" },
+  { path: "/vocab/" },
+  { path: "/duinlab/" },
+  ...projects.map((project) => ({ path: `/projects/${project.id}/` })),
   ...notes.map((note) => ({ path: `/notes/${note.id}/`, lastmod: note.data.date })),
   ...subsites.map((path) => ({ path })),
 ];

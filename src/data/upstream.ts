@@ -30,7 +30,7 @@ export const upstream: UpstreamProject[] = [
   {
     name: "lca_algebraic",
     repo: "oie-mines-paristech/lca_algebraic",
-    what: "fixed truncated-normal and lognormal sampling, method lookup and a cache that went stale across time zones; sped up parameter expansion, and [cut the Sobol analysis step from 3.13 s to 0.16 s in a 20-parameter benchmark] when second-order indices are not needed",
+    what: "fixed truncated-normal and lognormal sampling, method lookup and a cache that went stale across time zones; sped up parameter expansion, and [cut the Sobol sensitivity analysis step from 3.13 s to 0.16 s in a 20-parameter benchmark] when second-order indices are not needed",
     prs: [106, 107, 108, 109, 110],
   },
   {
@@ -78,13 +78,13 @@ export const upstream: UpstreamProject[] = [
   {
     name: "Activity Browser",
     repo: "LCA-ActivityBrowser/activity-browser",
-    what: "[kept parameter amounts editable], loaded scenario files with empty keys, kept a Monte Carlo seed of 0, kept impacts of activities with an empty field when aggregating contributions, and checked the online project templates once per session",
+    what: "[kept parameter amounts editable], loaded scenario files with empty keys, counted a Monte Carlo seed of 0 as a seed, kept the impacts of activities with an empty field when aggregating contributions, and checked the online project templates once per session",
     prs: [1743, 1744, 1754, 1766],
   },
   {
     name: "SALib",
     repo: "SALib/SALib",
-    what: "let ProblemSpec take samples and results as plain lists, kept a random seed of 0, added tests for the sampling and analysis command-line tools, and made the analyze CLI validate inputs like ProblemSpec, use the analysis defaults and read radial resamples, and stopped the delta analysis adding the bootstrap sampling bias to its estimate in raw mode, and made ProblemSpec reject a problem whose parameters all share one group, and computed the Sobol bootstrap intervals from resample counts, which takes a second-order analysis of 10 factors with N = 4,096 from 1.42 s to 25.7 ms",
+    what: "let ProblemSpec take samples and results as plain lists, honoured a random seed of 0, drew the delta subset without replacement, added tests for the sampling and analysis command-line tools, and made the analyze CLI validate inputs like ProblemSpec, use the analysis defaults and read radial resamples, and stopped the delta analysis adding the bootstrap sampling bias to its estimate in raw mode, and made ProblemSpec reject a problem whose parameters all share one group, and computed the Sobol bootstrap intervals from resample counts, which takes a second-order analysis of 10 factors with N = 4,096 from 1.42 s to 25.7 ms",
     prs: [700, 706, 710, 713, 714, 715, 718, 722],
   },
   {
@@ -102,13 +102,13 @@ export const upstream: UpstreamProject[] = [
   {
     name: "Brightway (bw2io)",
     repo: "brightway-lca/brightway2-io",
-    what: "fixed project backups that read the wrong directory for a full-hash project and restores that came back empty",
+    what: "fixed backup and restore for full-hash projects, where a backup could be taken from the wrong directory and a restore could come back empty",
     prs: [352],
   },
   {
     name: "Brightway (bw_processing)",
     repo: "brightway-lca/bw_processing",
-    what: "made building a datapackage's resource groups linear in the number of resources, and required an fsspec release the package works with",
+    what: "made grouping a datapackage's resources linear in their number, where it took quadratic time with many small groups, and required an fsspec version the library works with",
     prs: [113, 115],
   },
   {

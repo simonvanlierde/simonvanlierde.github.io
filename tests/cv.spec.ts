@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { parse } from "yaml";
-import { formatPeriod, isoDay } from "../src/components/cvPeriod.ts";
+import { formatPeriod } from "../src/components/cvPeriod.ts";
 import { listablePublications, PublicationSchema } from "../src/data/publications.ts";
+import { talkProgrammes } from "../src/data/talkProgrammes.ts";
 import { mergedPrCount } from "../src/data/upstream.ts";
 
 // Read the export instead of hard-coding it, so the tests check the page against
@@ -31,7 +33,7 @@ test("renders every CV section the export carries, and no empty ones", async ({ 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Simon van Lierde");
 
   // The schema requires these sections.
-  for (const heading of ["Profile", "Experience", "Education"]) {
+  for (const heading of ["Experience", "Education"]) {
     await expect(page.getByRole("heading", { level: 2, name: heading })).toBeVisible();
   }
 
@@ -63,7 +65,7 @@ test("the page is dated from the export, machine-readably", async ({ page }) => 
 });
 
 test("contact details render only what the export publishes", async ({ page }) => {
-  const contact = page.locator(".sheet-contact");
+  const contact = page.getByRole("list", { name: "Contact", exact: true });
   await expect(contact).toContainText(cv.basics.location);
 
   // Without an exported address, the page must carry no mailto at all.
@@ -78,14 +80,27 @@ test("experience entries carry a role, an organisation, and a formatted period",
   await expect(current.locator(".cv-entry__org")).toContainText(job.organization);
 });
 
-// A talk links its slides only once the export carries a DOI; no DOI, no link.
-test("each talk lists its event and links slides only when it has a DOI", async ({ page }) => {
+test("each talk lists its event and keeps any exported DOI", async ({ page }) => {
   for (const talk of cv.talks ?? []) {
     const entry = page.locator(".cv-entry").filter({ hasText: talk.event });
     await expect(entry).toHaveCount(1);
     const hrefs = await entry.getByRole("link").evaluateAll((els) => els.map((el) => el.getAttribute("href")));
-    expect(hrefs).toEqual(talk.doi ? [`https://doi.org/${talk.doi}`] : []);
+    expect(hrefs.filter((href) => href?.startsWith("https://doi.org/"))).toEqual(
+      talk.doi ? [`https://doi.org/${talk.doi}`] : [],
+    );
   }
+});
+
+// The links match text in the exported CV, so a reworded export would drop them silently.
+test("every programme link still matches the exported CV", async ({ page }) => {
+  for (const [event, { href }] of Object.entries(talkProgrammes)) {
+    const entry = page.locator(".cv-entry").filter({ hasText: event });
+    await expect(entry.getByRole("link", { name: `for ${event}` })).toHaveAttribute("href", href);
+  }
+  await expect(page.getByRole("link", { name: "Utrecht HPC Spring School programme" })).toHaveAttribute(
+    "href",
+    "https://utrechtuniversity.github.io/hpc-spring-school/2026.html",
+  );
 });
 
 // A missing PDF export would ship a download button that 404s.
@@ -102,14 +117,14 @@ test("the homepage links to the CV, and the CV links back", async ({ page }) => 
   // Reduced motion disables the cross-document view transition. Headless Chromium
   // suspends rendering during it, so the second click times out. A harness quirk only.
   await page.emulateMedia({ reducedMotion: "reduce" });
+  // The home page keeps its links behind a Menu button below 1120px.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
 
-  await page.getByRole("link", { name: "Home" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await page.getByRole("link", { name: "Simon van Lierde", exact: true }).click();
+  await expect(page).toHaveURL(/\/(#.*)?$/);
 
-  await page
-    .getByRole("navigation")
-    .getByRole("link", { name: /Sheet 2/ })
-    .click();
+  await page.getByRole("navigation").getByRole("link", { name: "CV", exact: true }).click();
   await expect(page).toHaveURL(/\/cv\/$/);
 });
 
@@ -132,7 +147,8 @@ for (const path of ["/", "/cv/"]) {
         .sort(),
     );
 
-    // Publications are the only dated works: articles carry a headline, software a name.
+    // Every dated node's date is on its page: here only the CV's publications are dated (articles carry a
+    // headline, software a name). The archive's dated project nodes are checked in e2e.spec.ts.
     const dated = nodes.filter((n) => "datePublished" in n);
     const works = dated.map((n) => n.headline ?? n.name);
     // Every listed work is by the owner, so each names the person node as an author.
@@ -161,26 +177,68 @@ test("the homepage does not restate the CV timeline", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 2, name: /Experience|Education/ })).toHaveCount(0);
 });
 
-test("the CV sheet stamps when its data was exported, and marks itself current", async ({ page }) => {
-  const block = page.getByRole("region", { name: "Document title block" });
-  await expect(block.getByText("Curriculum vitae", { exact: true })).toBeVisible();
-  await expect(block.getByText("2 OF 4", { exact: true })).toBeVisible();
-  await expect(block.getByRole("link", { name: "2 OF 4, go to sheet 1, index" })).toHaveAttribute("href", "/");
-
-  // A generated sheet is dated, not attributed.
-  await expect(block.getByText("Dated", { exact: true })).toBeVisible();
-  const stamp = block.locator("time");
-  const day = isoDay(cv.exported);
-  await expect(stamp).toHaveAttribute("datetime", day);
-  // The stamp is UTC; a local-zone build must not shift the day.
-  await expect(stamp).toHaveText(new RegExp(`^${Number(day.slice(8))} `));
-
+test("the CV is marked current in the primary navigation", async ({ page }) => {
   const nav = page.getByRole("navigation", { name: "Primary" });
-  await expect(nav.getByRole("link", { name: "Sheet 2: CV" })).toHaveAttribute("aria-current", "page");
-  await expect(nav.getByRole("link", { name: "Sheet 1: Index" })).not.toHaveAttribute("aria-current", "page");
+  await expect(nav.getByRole("link", { name: "CV", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(nav.getByRole("link", { name: "Work", exact: true })).not.toHaveAttribute("aria-current", "page");
 });
 
 test("the CV states the merged pull request count the upstream list holds", async ({ page }) => {
   await page.goto("/cv/");
   await expect(page.getByText(`(${mergedPrCount} merged pull requests in all)`)).toBeVisible();
+});
+
+test("experience and the PDF are in the first phone viewport without JavaScript", async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  await page.goto("/cv/");
+  await expect(page.getByRole("link", { name: "Download as PDF" }).first()).toBeInViewport();
+  await expect(page.getByRole("heading", { name: cv.experience[0].role, exact: false })).toBeInViewport();
+  await page.close();
+});
+
+test("print keeps the CV header and profile without screen controls", async ({ page }) => {
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("heading", { name: cv.basics.name, level: 1 })).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "Profile", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download as PDF" })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "CV sections" })).toHaveCount(0);
+});
+
+for (const theme of ["light", "dark"] as const) {
+  test(`CV section jump keeps keyboard focus visible in ${theme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+    await page.reload();
+    const jump = page.getByRole("navigation", { name: "CV sections" }).getByRole("link", { name: "Education" });
+    await jump.focus();
+    await expect(jump).toBeFocused();
+    expect(await jump.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#education-heading$/);
+    const heading = page.getByRole("heading", { name: "Education", exact: true });
+    await expect(heading).toBeFocused();
+    expect(await heading.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThan(50);
+    await page.getByText("Full profile", { exact: true }).click();
+    const { violations } = await new AxeBuilder({ page })
+      .include("main")
+      .withTags(["wcag22aa", "wcag21aa", "wcag2aa", "wcag2a"])
+      .analyze();
+    expect(violations).toEqual([]);
+  });
+}
+
+test("the top profile opens by keyboard and the contribution link reaches its evidence", async ({ page }) => {
+  const profile = page.getByRole("region", { name: "Profile", exact: true });
+  const summary = profile.getByText("Full profile", { exact: true });
+  await expect(profile.getByText(cv.profile, { exact: true })).toBeHidden();
+  await summary.focus();
+  await page.keyboard.press("Enter");
+  await expect(profile.getByText(cv.profile, { exact: true })).toBeVisible();
+  expect(await summary.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");
+  await expect(page.getByRole("link", { name: "Upstream fixes and releases" })).toHaveAttribute(
+    "href",
+    "/archive/#upstream-heading",
+  );
+  for (const interest of cv.interests ?? []) {
+    await expect(page.getByRole("listitem").filter({ hasText: interest })).toBeVisible();
+  }
 });

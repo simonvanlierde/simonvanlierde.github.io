@@ -7,7 +7,46 @@ const upstreamQuery = "author:simonvanlierde is:pr is:merged -user:simonvanlierd
 
 const upstreamGraphql = `query($q: String!, $after: String) {
   search(query: $q, type: ISSUE, first: 100, after: $after) { issueCount pageInfo { hasNextPage endCursor }
-  nodes { ... on PullRequest { number baseRefName repository { nameWithOwner defaultBranchRef { name } } } } } }`;
+  nodes { ... on PullRequest { number title url baseRefName mergedAt repository { nameWithOwner defaultBranchRef { name } } } } } }`;
+
+/**
+ * One GraphQL query for a page of releases of each repo (`owner/name`), aliased r0, r1, ...; `after` maps a repo to
+ * the cursor of its next page. Drafts and pre-releases come back flagged and are left out by foldReleases.
+ */
+export const releasesGraphql = (repos, after = {}) =>
+  `query { ${repos
+    .map((repo, i) => {
+      const [owner, name] = repo.split("/");
+      const cursor = after[repo] ? `, after: ${JSON.stringify(after[repo])}` : "";
+      return `r${i}: repository(owner: ${JSON.stringify(owner)}, name: ${JSON.stringify(name)}) { releases(first: 100${cursor}, orderBy: {field: CREATED_AT, direction: DESC}) { nodes { tagName publishedAt isDraft isPrerelease } pageInfo { hasNextPage endCursor } } }`;
+    })
+    .join("\n")} }`;
+
+/**
+ * Adds one releasesGraphql response to `acc` ({ repo: { tag, published, count } }): the count of published releases
+ * (no drafts, no pre-releases) and the latest of them. Returns the cursors of the repos that have another page.
+ */
+export function foldReleases(acc, body, repos) {
+  if (!body?.data) throw new Error("release query returned no data");
+  const more = {};
+  repos.forEach((repo, i) => {
+    const page = body.data[`r${i}`]?.releases;
+    if (!page) return;
+    for (const r of page.nodes) {
+      if (r.isDraft || r.isPrerelease) continue;
+      if (!r.tagName || !r.publishedAt) throw new Error(`release record of ${repo} is missing a field`);
+      const cur = acc[repo] ?? { tag: r.tagName, published: r.publishedAt.slice(0, 10), count: 0 };
+      if (r.publishedAt.slice(0, 10) > cur.published)
+        Object.assign(cur, { tag: r.tagName, published: r.publishedAt.slice(0, 10) });
+      acc[repo] = { ...cur, count: cur.count + 1 };
+    }
+    if (page.pageInfo?.hasNextPage) more[repo] = page.pageInfo.endCursor;
+  });
+  return more;
+}
+
+/** The accumulated releases, sorted by repo, as stored in upstream.json. */
+export const sortedReleases = (acc) => Object.fromEntries(Object.entries(acc).sort(([a], [b]) => a.localeCompare(b)));
 
 /** Every page of the search as one response body. `post` sends a GraphQL request and returns the parsed body. */
 export async function searchUpstream(post) {
@@ -32,13 +71,16 @@ export function parseUpstream(body) {
   }
   return search.nodes
     .map((pr) => {
-      if (!pr?.repository?.nameWithOwner || !pr.number || !pr.baseRefName) {
+      if (!pr?.repository?.nameWithOwner || !pr.number || !pr.title || !pr.url || !pr.baseRefName || !pr.mergedAt) {
         throw new Error(`pull request ${pr?.repository?.nameWithOwner ?? "?"}#${pr?.number ?? "?"} is missing a field`);
       }
       return {
         repo: pr.repository.nameWithOwner,
         number: pr.number,
+        title: pr.title,
+        url: pr.url,
         base: pr.baseRefName,
+        merged_at: pr.mergedAt.slice(0, 10),
         default_branch: pr.repository.defaultBranchRef?.name ?? pr.baseRefName,
       };
     })
@@ -107,5 +149,43 @@ export function staleEntries(file, entries, today) {
     .map(([id, e]) => `- \`${id}\` was last fetched on ${e.fetched_at ?? "no date"}`);
   return lines.length
     ? `### Stale entries in ${file}\n\n${lines.join("\n")}\n\nCheck the refresh-data workflow.\n\n`
+    : "";
+}
+
+export const maxFigureAgeDays = 30;
+
+/** The `figures` and `story_figures` of one project file as [key, source, as_of] rows, read line by line: the drift check runs without dependencies. */
+export function figuresOf(markdown) {
+  const rows = [];
+  let inFigures = false;
+  for (const line of markdown.split("\n")) {
+    if (/^\S/.test(line)) inFigures = line === "figures:" || line === "story_figures:";
+    else if (inFigures && /^ {2}\S/.test(line)) rows.push([line.trim().replace(/:$/, "")]);
+    else if (inFigures && rows.length) {
+      const field = line.match(/^ {4}(source|as_of): "?([^"\s]+)"?/);
+      if (field) rows.at(-1)[field[1] === "source" ? 1 : 2] = field[2];
+    }
+  }
+  return rows;
+}
+
+// A pull request, issue, release tag or commit cannot change, so a figure read from one never goes stale.
+export const pinnedSource = /\/(pull|issues|commit|releases\/tag)\/|\/(blob|tree)\/[0-9a-f]{40}\//;
+
+/**
+ * The drift issue's section for typed figures: each one whose source page can change and whose `as_of` is more than
+ * maxFigureAgeDays old. `projects` maps a project id to its file's text.
+ */
+export function staleFigures(projects, today) {
+  const lines = Object.entries(projects).flatMap(([id, markdown]) =>
+    figuresOf(markdown)
+      .filter(
+        ([, source = "", asOf]) =>
+          !pinnedSource.test(source) && !((Date.parse(today) - Date.parse(asOf)) / 86_400_000 <= maxFigureAgeDays),
+      )
+      .map(([key, source, asOf]) => `- \`${id}\` \`${key}\` is from ${asOf ?? "no date"}: ${source}`),
+  );
+  return lines.length
+    ? `### Figures to reread (older than ${maxFigureAgeDays} days)\n\n${lines.join("\n")}\n\nReread each source, then update \`value\` and \`as_of\` in \`src/content/projects/\`.\n\n`
     : "";
 }

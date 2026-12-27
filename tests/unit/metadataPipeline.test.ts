@@ -76,8 +76,6 @@ test("pinned tools generate citations and byte-accurate records; failures retain
     const index = JSON.parse(await readFile(join(folder, "src/data/codemeta.json"), "utf8"));
     assert.equal(index["https://github.com/example/missing"], undefined);
     await assert.rejects(readdir(join(folder, "public/citations/missing")));
-    assert.match(index[repo].citation.apa, /Example, A\. \(2026\)/);
-    assert.match(index[repo].citation.apa, /Example software/);
     assert.deepEqual(index[repo].author, [{ givenName: "Alex", familyName: "Example" }]);
     const first = JSON.parse(await readFile(join(folder, "src/data/provenance.json"), "utf8"))["codemeta-example"];
     assert.equal(first.sha256, digest(body));
@@ -94,6 +92,9 @@ test("pinned tools generate citations and byte-accurate records; failures retain
       assert.match(String(path), /^\/citations\/example\/citation\.[a-z.]+$/);
       exports[format] = await readFile(join(folder, "public", String(path)), "utf8");
     }
+    assert.match(exports.apa, /Example, A\. \(2026\)/);
+    assert.match(exports.apa, /Example software/);
+    assert.equal(index[repo].citation.apa, undefined);
     assert.match(exports.bibtex, /@software/);
     assert.equal(JSON.parse(exports.cslJson)[0].type, "software");
     assert.equal(JSON.parse(exports.jsonld)["@context"], "https://schema.org");
@@ -289,4 +290,20 @@ test("publication formats generated snapshots before writing and preserves expor
     run("node", ["--input-type=module", "--eval", invalid], { env: { ...process.env, METADATA_ROOT: folder } }),
   );
   assert.deepEqual(await tree(folder), accepted);
+});
+
+test("each committed provenance record is the last line of its public log", async () => {
+  const records = JSON.parse(await readFile("src/data/provenance.json", "utf8"));
+  for (const [id, entry] of Object.entries(records) as [
+    string,
+    { record: string; sha256: string; retrieved_at: string },
+  ][]) {
+    const lines = (await readFile(`public${entry.record}`, "utf8")).trim().split("\n");
+    const last = JSON.parse(lines.at(-1) ?? "{}");
+    assert.deepEqual(
+      { sha256: entry.sha256, retrieved_at: entry.retrieved_at },
+      { sha256: last.sha256, retrieved_at: last.retrieved_at },
+      id,
+    );
+  }
 });

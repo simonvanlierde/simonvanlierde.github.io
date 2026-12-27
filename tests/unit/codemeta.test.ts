@@ -8,7 +8,7 @@ import process from "node:process";
 import { test } from "node:test";
 import { promisify } from "node:util";
 import { parseCodemeta } from "../../scripts/codemeta.mjs";
-import { projectMetadata, projectNodes } from "../../src/data/projectSchema.ts";
+import { projectNodes } from "../../src/data/projectSchema.ts";
 
 for (const key of ["type", "@type"]) {
   for (const type of ["Role", "https://schema.org/Role", "http://schema.org/Role", ["Role", "Thing"]]) {
@@ -67,19 +67,6 @@ test("CodeMeta 2.0 list contexts and PropertyValue identifiers need no context f
   });
 });
 
-test("project nodes use committed metadata without changing handwritten titles and tags", () => {
-  const repo = "https://github.com/simonvanlierde/credit-matrix";
-  const data = { title: "Handwritten title", description: "A tool", repo, tags: ["Python", "Research"], links: [] };
-  const [node] = projectNodes([{ id: "credit-matrix", data }]);
-  assert.ok("codeRepository" in node);
-  assert.equal(node.name, data.title);
-  assert.equal(node.version, projectMetadata(repo)?.version);
-  assert.equal(node.identifier, "https://doi.org/10.5281/zenodo.21213659");
-  assert.equal(node.license, "https://spdx.org/licenses/MIT");
-  assert.deepEqual(node.programmingLanguage, ["Python"]);
-  assert.deepEqual(node.keywords, ["Research"]);
-});
-
 test("refresh updates successes and keeps each failed repository's last good metadata", async () => {
   const root = resolve(import.meta.dirname, "../..");
   const dir = await mkdtemp(join(tmpdir(), "codemeta-refresh-"));
@@ -131,7 +118,8 @@ test("refresh updates successes and keeps each failed repository's last good met
     const next = JSON.parse(await readFile(join(dir, "src/data/codemeta.json"), "utf8"));
     const { citation, sourceId, ...success } = next[repo("success")];
     assert.equal(sourceId, "codemeta-success", stdout);
-    assert.match(citation.apa, /Alex River/);
+    assert.deepEqual(Object.keys(citation), ["downloads"]);
+    assert.match(await readFile(join(dir, "public/citations/success/citation.apa.txt"), "utf8"), /Alex River/);
     assert.deepEqual(success, {
       name: "Example",
       author: [{ name: "Alex River" }],
@@ -185,6 +173,15 @@ test("Astro rejects a manual DOI supplied by CodeMeta but accepts a different DO
       "src/data/projectSchema.ts",
       "src/data/codemeta.json",
       "src/data/impact.json",
+      "src/data/upstream.ts",
+      "src/data/upstream.json",
+      "src/data/externals.ts",
+      "src/data/stack.ts",
+      "src/data/vocabulary.gen.ts",
+      "src/data/figures.ts",
+      "src/data/provenance.ts",
+      "src/data/provenance.json",
+      "src/data/stats.json",
     ])
       await cp(join(root, path), join(dir, path));
     await writeFile(
@@ -193,7 +190,7 @@ test("Astro rejects a manual DOI supplied by CodeMeta but accepts a different DO
     );
     const cardPath = join(dir, "src/content/projects/example.md");
     const card = (doi: string) =>
-      `---\ntitle: Example\ndescription: Example\nkind: Tool\nrepo: https://github.com/simonvanlierde/credit-matrix\nlinks:\n  - label: Paper\n    url: ${doi}\n---\n`;
+      `---\ntitle: Example\ndescription: Example\nartefact: Tool\nstage: describe-and-link\nkind: tool\nrepo: https://github.com/simonvanlierde/credit-matrix\nlinks:\n  - label: Paper\n    url: ${doi}\n---\n`;
     const build = () =>
       promisify(execFile)(process.execPath, [join(root, "node_modules/astro/bin/astro.mjs"), "build", "--root", dir], {
         cwd: dir,
@@ -253,24 +250,27 @@ test("rejects malformed bibliographic fields rather than overwriting the cache",
 });
 
 test("keeps the thesis dataset licence and DOI separate from the software licence", () => {
-  const nodes = projectNodes([
-    {
-      id: "msc-thesis-ie",
-      data: {
-        title: "Example thesis",
-        description: "Example model",
-        repo: "https://github.com/simonvanlierde/msc-thesis-ie",
-        tags: [],
-        links: [
-          {
-            label: "Zenodo dataset",
-            url: "https://doi.org/10.5281/zenodo.8344580",
-            license: "https://spdx.org/licenses/CC-BY-4.0.html",
-          },
-        ],
+  const nodes = projectNodes(
+    [
+      {
+        id: "msc-thesis-ie",
+        data: {
+          title: "Example thesis",
+          description: "Example model",
+          repo: "https://github.com/simonvanlierde/msc-thesis-ie",
+          tags: [],
+          links: [
+            {
+              label: "Zenodo dataset",
+              url: "https://doi.org/10.5281/zenodo.8344580",
+              license: "https://spdx.org/licenses/CC-BY-4.0.html",
+            },
+          ],
+        },
       },
-    },
-  ]);
+    ],
+    true,
+  ) as Record<string, unknown>[];
   assert.equal(nodes[0].license, "https://spdx.org/licenses/GPL-3.0-or-later");
   assert.equal(nodes[1].license, "https://spdx.org/licenses/CC-BY-4.0.html");
   assert.equal(nodes[1].url, "https://doi.org/10.5281/zenodo.8344580");

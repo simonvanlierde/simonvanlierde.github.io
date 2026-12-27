@@ -1,12 +1,10 @@
-import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { existsSync, globSync, readdirSync, readFileSync } from "node:fs";
+import { expect, type Locator, test } from "@playwright/test";
 import { parse } from "yaml";
-import { isoDay } from "../src/components/cvPeriod.ts";
+import { pinnedSource } from "../scripts/evidence.mjs";
 
 // Read the export instead of restating it (see tests/cv.spec.ts).
 const cv = parse(readFileSync("src/data/cv-public.yaml", "utf8"));
-const stats = JSON.parse(readFileSync("src/data/stats.json", "utf8"));
-const codemeta = JSON.parse(readFileSync("src/data/codemeta.json", "utf8"));
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -15,10 +13,10 @@ test.beforeEach(async ({ page }) => {
 test("renders the page shell: title, main landmark, single h1", async ({ page }) => {
   await expect(page).toHaveTitle(/Simon van Lierde/);
   await expect(page.getByRole("main")).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Simon van Lierde");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("industrial ecology");
 });
 
-// The sheet frame and the exploded view reach outside their boxes at small widths.
+// Check the complete page at narrow and wide viewport sizes.
 for (const width of [320, 390, 900, 1200]) {
   test(`no page scrolls sideways at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
@@ -33,8 +31,9 @@ for (const width of [320, 390, 900, 1200]) {
   });
 }
 
-test("the title block's contact links point at the right destinations", async ({ page }) => {
-  const footer = page.getByRole("contentinfo");
+test("the contact section links to the published profiles", async ({ page }) => {
+  await page.goto("/contact/");
+  const footer = page.locator("#contact");
   const expected: Record<string, string> = {
     GitHub: cv.basics.links.github,
     LinkedIn: cv.basics.links.linkedin,
@@ -51,83 +50,31 @@ test("skip link is the first tab stop and lands before the h1", async ({ page })
   const skip = page.getByRole("link", { name: "Skip to content" });
   await expect(skip).toBeFocused();
   await expect(skip).toHaveAttribute("href", "#main");
-  // The h1 and the primary stamp are content, so they sit inside the skip target.
+  // The page heading belongs to the skip target.
   await expect(page.locator("#main").getByRole("heading", { level: 1 })).toHaveCount(1);
 });
 
-test("the sheet starts dark, even on a light system, and the toggle's light choice persists", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/");
-  const html = page.locator("html");
-  const toggle = page.getByRole("button", { name: "Dark mode" });
-  const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  const dark = await bg();
-
-  await toggle.click();
-  await expect(html).toHaveAttribute("data-theme", "light");
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
-  expect(await bg()).not.toBe(dark);
-
-  await page.reload();
-  await expect(html).toHaveAttribute("data-theme", "light");
+test("the homepage table twin links every project on the map", async ({ page }) => {
+  await page.locator("#twin summary").first().click();
+  await page.locator("#twin").getByRole("link", { name: "jsonvet", exact: true }).click();
+  await expect(page).toHaveURL(/\/projects\/jsonvet\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("jsonvet");
 });
 
-test("the index leads with the selected research projects and sends the rest to the archive", async ({ page }) => {
-  expect(await page.locator(".bom > article").evaluateAll((rows) => rows.map((row) => row.id))).toEqual([
-    "relab",
-    "project-brightway-benchmarks",
-    "project-ramascene-explorer",
-    "project-jsonvet",
-    "project-cv-ie-taxonomy",
-    "project-credit-matrix",
-  ]);
-  await expect(page.locator("#project-bikespot")).toHaveCount(0);
-  await page.getByRole("link", { name: "Project archive", exact: true }).click();
-  await expect(page).toHaveURL(/\/archive\/$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Project archive");
-  await expect(page.locator("#project-bikespot")).toBeVisible();
-});
-
-test("published archive links follow promoted projects to the index", async ({ page }) => {
-  await page.goto("/archive/#project-brightway-benchmarks");
-  await expect(page).toHaveURL(new URL("/#project-brightway-benchmarks", page.url()).href);
-  await expect(page.locator("#project-brightway-benchmarks")).toBeInViewport();
-});
-
-// The ranking is Simon's (2026-11-09): how widely the field uses each library.
 const showcase = ["Brightway", "Activity Browser", "premise", "pymrio", "lca_algebraic", "flodym"];
 const upstreamAnchor = (name: string) => `upstream-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 
-test("the index gives each upstream library one line that links to its archive entry", async ({ page }) => {
-  const lines = page.locator("#upstream-heading ~ ul").first().locator("> li");
-  await expect(lines).toHaveCount(showcase.length);
-  for (const [i, name] of showcase.entries()) {
-    const line = lines.nth(i);
-    await expect(line.getByRole("link")).toHaveCount(1);
-    await expect(line.locator("p")).toHaveCount(1);
-    const link = line.getByRole("link", { name, exact: true });
-    await expect(link).toHaveAttribute("href", `/archive/#${upstreamAnchor(name)}`);
-    expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
-  }
-  await expect(page.getByRole("link", { name: "All upstream contributions and pull requests" })).toHaveAttribute(
-    "href",
-    "/archive/#upstream-heading",
-  );
+test("upstream contributions remain available in the archive", async ({ page }) => {
   await page.goto("/archive/");
   for (const name of showcase) await expect(page.locator(`#${upstreamAnchor(name)} h3`)).toHaveText(name);
 });
 
-test("published project fragments follow projects into the archive", async ({ page }) => {
-  await page.goto("/#project-sourceledger");
-  await expect(page).toHaveURL(/\/archive\/#project-sourceledger$/);
-  await expect(page.locator("#project-sourceledger")).toBeInViewport();
-  await page.goto("/");
-  await page.evaluate(() => {
-    location.hash = "project-bikespot";
-  });
-  await expect(page).toHaveURL(/\/archive\/#project-bikespot$/);
+test("shared map URLs open the selected project directly", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#p=sourceledger");
+  await expect(page.locator("#dockbody h2")).toHaveText("sourceledger");
+  await page.getByRole("link", { name: "Read the story" }).click();
+  await expect(page).toHaveURL(/\/projects\/sourceledger\/$/);
 });
 
 test("the archive retains software metadata and the thesis dataset in structured data", async ({ page }) => {
@@ -136,22 +83,103 @@ test("the archive retains software metadata and the thesis dataset in structured
     .locator('script[type="application/ld+json"]')
     .evaluate((el) => JSON.parse(el.textContent ?? "{}")["@graph"]);
   const code = graph.find((node: Record<string, unknown>) => node.name === "sourceledger");
-  // The weekly refresh rewrites codemeta.json, so expect what it holds now.
-  const meta = codemeta["https://github.com/simonvanlierde/sourceledger"];
-  expect(code).toMatchObject({ "@type": "SoftwareSourceCode", version: meta.version, identifier: meta.doi });
+  // The weekly refresh rewrites citesync's node, so expect what it holds now.
+  const { version, identifier } = JSON.parse(readFileSync("public/citations/sourceledger/citation.jsonld", "utf8"));
+  // Only the fields the file holds: toMatchObject passes an undefined expectation on any value.
+  expect(code).toMatchObject({
+    "@type": "SoftwareSourceCode",
+    ...(version ? { version } : {}),
+    ...(identifier ? { identifier } : {}),
+  });
   expect(graph.find((node: Record<string, unknown>) => node["@type"] === "Dataset")).toMatchObject({
     license: "https://spdx.org/licenses/CC-BY-4.0.html",
     url: "https://doi.org/10.5281/zenodo.8344580",
   });
 });
 
+// A leak in structured data has no visible symptom (see tests/cv.spec.ts): each project node's version,
+// release date, DOI and licence must be in that project's metadata line on the same page, and each
+// Dataset node's link and licence among that project's links.
+const projectIds = readdirSync("src/content/projects").map((file) => file.replace(/\.md$/, ""));
+for (const path of ["/archive/", ...projectIds.map((id) => `/projects/${id}/`)]) {
+  test(`every project fact in the structured data on ${path} is shown there`, async ({ page }) => {
+    await page.goto(path);
+    const graph: Record<string, unknown>[] = await page
+      .locator('script[type="application/ld+json"]')
+      .evaluate((el) => JSON.parse(el.textContent ?? "{}")["@graph"]);
+    const projects = graph.filter((node) => String(node["@id"]).includes("/#project-"));
+    // A project page carries its own node, under the @id that / and /archive/ use for it.
+    if (path !== "/archive/")
+      expect(projects.map((node) => node["@id"])).toEqual([
+        `https://simonvanlierde.com/#project-${path.split("/")[2]}`,
+      ]);
+    for (const node of projects) {
+      const id = String(node["@id"]).split("#project-")[1];
+      const line = page.locator(`:is(#item-${id}, [data-project-story="${id}"]) .project-metadata`);
+      if (node.version) await expect(line).toContainText(`v${node.version}`);
+      if (node.datePublished) await expect(line.locator(`time[datetime="${node.datePublished}"]`)).toHaveCount(1);
+      for (const href of [node.identifier ?? [], node.license ?? []].flat() as string[])
+        await expect(line.locator(`a[href="${href}"]`)).toHaveCount(1);
+    }
+    for (const node of graph.filter((node) => String(node["@id"]).includes("/#dataset-"))) {
+      const id = String(node["@id"]).split("#dataset-")[1];
+      const links = page.locator(`:is(#item-${id}, [data-project-story="${id}"])`);
+      expect(node.license).toBeTruthy();
+      for (const href of [node.url, node.license] as string[])
+        await expect(links.locator(`a[href="${href}"]`)).toHaveCount(1);
+    }
+  });
+}
+
+// So the checks above cannot pass by having nothing to check.
+test("the archive and credit-matrix's page carry a dated project node", async ({ page }) => {
+  const graphOn = async (path: string): Promise<Record<string, unknown>[]> => {
+    await page.goto(path);
+    return JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}")["@graph"];
+  };
+  expect((await graphOn("/archive/")).some((node) => node.datePublished)).toBe(true);
+  // The weekly refresh rewrites citesync's node; without a release date there is nothing to look for.
+  const file = "public/citations/credit-matrix/citation.jsonld";
+  const date = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")).datePublished : undefined;
+  if (!date) return;
+  const graph = await graphOn("/projects/credit-matrix/");
+  const node = graph.find((n) => n["@id"] === "https://simonvanlierde.com/#project-credit-matrix");
+  expect(node?.datePublished).toBe(date);
+});
+
 test("upstream archive destinations stay below the sticky navigation", async ({ page }) => {
-  await page.getByRole("link", { name: "lca_algebraic", exact: true }).click();
+  await page.goto("/archive/#upstream-lca-algebraic");
   const heading = page.locator("#upstream-lca-algebraic h3");
   await expect(heading).toBeInViewport();
   const top = (await heading.boundingBox())?.y ?? 0;
   const nav = await page.getByRole("navigation", { name: "Primary" }).boundingBox();
   expect(top).toBeGreaterThanOrEqual((nav?.y ?? 0) + (nav?.height ?? 0));
+});
+
+test("a project page shows the card's Markdown body as its story, and no story section without one", async ({
+  page,
+}) => {
+  for (const file of readdirSync("src/content/projects")) {
+    const body = readFileSync(`src/content/projects/${file}`, "utf8").split(/^---$/m).slice(2).join("---").trim();
+    await page.goto(`/projects/${file.replace(/\.md$/, "")}/`);
+    const main = page.getByRole("main");
+    await expect(main.getByRole("heading", { level: 2, name: "The longer story", exact: true })).toHaveCount(
+      body ? 1 : 0,
+    );
+    // The opening words, up to any inline code or quote: backticks drop and quotes curl when rendered.
+    const opening = body ? [expect.stringContaining(body.split(/[`'"]/)[0].slice(0, 40))] : [];
+    expect(await main.locator(".story-body").allTextContents()).toEqual(opening);
+  }
+});
+
+test("a project page sets the description and the story on one measure", async ({ page }) => {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/projects/jsonvet/");
+    const description = await page.locator(".story-description").boundingBox();
+    const story = await page.locator(".story-body").boundingBox();
+    expect(story?.width).toBeCloseTo(description?.width ?? 0, 0);
+  }
 });
 
 test("project titles open websites and keep source links, with repositories as the fallback", async ({ page }) => {
@@ -162,231 +190,31 @@ test("project titles open websites and keep source links, with repositories as t
     ["bikespot", "https://bikespot.duinlab.nl"],
     ["io-notebook", "https://simonvanlierde.com/io-notebook/"],
   ]) {
-    await page.goto(["jsonvet", "brightway-benchmarks"].includes(id) ? "/" : "/archive/");
-    const row = page.locator(`#project-${id}`);
-    await expect(row.getByRole("link", { name: id, exact: true })).toHaveAttribute("href", website);
-    await expect(row.getByRole("link", { name: `Source for ${id}`, exact: true })).toHaveAttribute(
+    await page.goto(`/projects/${id}/`);
+    const row = page.locator(`[data-project-story="${id}"]`);
+    const title = await page.getByRole("heading", { level: 1 }).textContent();
+    await expect(row.getByRole("link", { name: `Open ${title}`, exact: true })).toHaveAttribute("href", website);
+    await expect(row.getByRole("link", { name: "Source", exact: true })).toHaveAttribute(
       "href",
       `https://github.com/simonvanlierde/${id}`,
     );
   }
   await page.goto("/archive/");
   await expect(
-    page.locator("#project-project-templates").getByRole("link", { name: "project-templates", exact: true }),
-  ).toHaveAttribute("href", "https://github.com/simonvanlierde/project-templates");
-});
-
-for (const path of ["/", "/cv/"]) {
-  test(`the monogram hides while the name is in view (${path})`, async ({ page }) => {
-    await page.goto(path);
-    const mark = page.locator(".sheet-nav__mark");
-    await expect(mark).toBeHidden();
-    await page.evaluate(() => window.scrollTo(0, 600));
-    await expect(mark).toBeVisible();
-  });
-}
-
-test("the 404 has no name heading, so its monogram always shows", async ({ page }) => {
-  await page.goto("/no-such-page/");
-  await expect(page.locator(".sheet-nav__mark")).toBeVisible();
-});
-
-test("under reduced motion the monogram always shows", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await expect(page.locator(".sheet-nav__mark")).toBeVisible();
-});
-
-test("the monogram scrolls the index back up, and leads home from the CV", async ({ page }) => {
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await page.getByRole("link", { name: "SVL, back to top" }).click();
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-  expect(new URL(page.url()).pathname).toBe("/");
-
-  await page.goto("/cv/");
-  // Hidden at the top of the sheet, so not in the accessibility tree: check the element.
-  const mark = page.locator(".sheet-nav__mark");
-  await expect(mark).toHaveAttribute("href", "/");
-  await expect(mark).toHaveAttribute("aria-label", "SVL, home");
-});
-
-test("the hero has exactly one stamp, and it is the CV", async ({ page }) => {
-  // The header allows one stamp, and it goes to the CV. An exported address sits
-  // beside it as a plain link.
-  const primary = page.locator("header .stamp");
-  await expect(primary).toHaveCount(1);
-  await expect(primary).toHaveAttribute("href", "/cv/");
-  const emails = await page
-    .locator("header a[href^='mailto:']")
-    .evaluateAll((els) => els.map((el) => ({ href: el.getAttribute("href"), text: el.textContent?.trim() })));
-  expect(emails).toEqual(cv.basics.email ? [{ href: `mailto:${cv.basics.email}`, text: cv.basics.email }] : []);
-});
-
-test("the exploded view becomes one compact, touch-sized system on mobile", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-
-  await expect(page.getByText("Open any numbered part.")).toBeVisible();
-  await expect(page.locator(".exploded__svg--desktop")).toBeHidden();
-  const mobile = page.locator(".exploded__svg--mobile");
-  await expect(mobile).toBeVisible();
-
-  const links = mobile.locator("a.mobile-part");
-  await expect(links).toHaveCount(6);
-  for (let i = 0; i < 6; i += 1) {
-    const box = await links.nth(i).boundingBox();
-    expect(box?.width).toBeGreaterThanOrEqual(44);
-    expect(box?.height).toBeGreaterThanOrEqual(44);
-  }
-
-  await page.setViewportSize({ width: 900, height: 800 });
-  await expect(page.locator(".exploded__svg--desktop")).toBeVisible();
-  await expect(mobile).toBeHidden();
-});
-
-// Each balloon's href is hand-written in the SVG, so copy-paste slips are likely.
-// This list is the independent check.
-const PART_DESTINATIONS = [
-  ["Camera rig", "https://github.com/CMLPlatform/r9cam"],
-  ["Capture app", "https://github.com/CMLPlatform/r9lab/tree/main/app"],
-  ["Web app", "https://app.r9lab.io"],
-  ["API", "https://docs.r9lab.io/api-reference/"],
-  ["Database", "https://docs.r9lab.io/architecture/datamodel/"],
-  ["Docs", "https://docs.r9lab.io"],
-];
-
-for (const [variant, width] of [
-  ["desktop", 900],
-  ["mobile", 390],
-] as const) {
-  test(`every numbered part on the ${variant} plate opens its own destination`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 844 });
-    const links = page.locator(`.exploded__svg--${variant} a`);
-    await expect(links).toHaveCount(PART_DESTINATIONS.length);
-    // No two parts share a destination.
-    expect(new Set(PART_DESTINATIONS.map(([, href]) => href)).size).toBe(PART_DESTINATIONS.length);
-
-    for (const [i, [name, href]] of PART_DESTINATIONS.entries()) {
-      await expect(links.nth(i)).toHaveAttribute("href", href);
-      // The label names the part, so a swapped balloon fails here.
-      await expect(links.nth(i)).toHaveAttribute("aria-label", new RegExp(`^${i + 1} ${name}:`));
-    }
-  });
-}
-
-test("a keyboard user can focus each part of the figure", async ({ page }) => {
-  const first = page.locator(".exploded__svg--desktop a").first();
-  await first.focus();
-  await expect(first).toBeFocused();
-  // Sighted keyboard users find the part by its focus ring.
-  await expect(first).toHaveCSS("outline-style", "solid");
-});
-
-// The settle class lives for two frames only, so watch every class change from before parsing.
-for (const reducedMotion of ["reduce", "no-preference"] as const) {
-  test(`the drawing assembles only when motion is allowed (${reducedMotion})`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion });
-    await page.addInitScript(() => {
-      new MutationObserver((records) => {
-        for (const r of records) {
-          if ((r.target as Element).classList?.contains("is-assembled")) Object.assign(window, { assembled: true });
-        }
-      }).observe(document, { subtree: true, attributes: true, attributeFilter: ["class"] });
-    });
-    await page.goto("/");
-    await page.waitForLoadState("load");
-    // Reduced motion must skip the settle animation, not shorten it.
-    expect(await page.evaluate(() => "assembled" in window)).toBe(reducedMotion === "no-preference");
-  });
-}
-
-test("the title block states what the sheet is, and when it was drawn", async ({ page }) => {
-  const block = page.getByRole("region", { name: "Document title block" });
-  await expect(block.getByText("Simon van Lierde", { exact: true })).toBeVisible();
-  await expect(block.getByText("Index of work", { exact: true })).toBeVisible();
-  await expect(block.getByText("1 OF 4", { exact: true })).toBeVisible();
-
-  // The sheet is dated by its newest input: the export, the stats or any figure on it, in UTC.
-  await expect(block.getByText("Dated", { exact: true })).toBeVisible();
-  const figureDates = await page
-    .locator("[data-as-of]")
-    .evaluateAll((els) => els.map((el) => el.getAttribute("data-as-of") ?? ""));
-  const latest = [isoDay(cv.exported), stats.as_of, ...figureDates].sort().at(-1) ?? "";
-  await expect(block.locator("time")).toHaveAttribute("datetime", latest);
-
-  const rev = block.getByRole("link", { name: /^Site revision / });
-  await expect(rev).toHaveAttribute(
-    "href",
-    /^https:\/\/github\.com\/simonvanlierde\/simonvanlierde\.github\.io\/commit\/[0-9a-f]{40}$/,
-  );
-  await expect(rev).toHaveText(/^[0-9a-f]{7}$/);
-  // The sheet number turns the page.
-  await block.getByRole("link", { name: "1 OF 4, go to sheet 2, CV" }).click();
-  await expect(page).toHaveURL(/\/cv\/$/);
-});
-
-test("a sheet with nothing generated is attributed rather than dated", async ({ page }) => {
-  // The 404 has no export behind it, so it falls back to "Drawn by".
-  await page.goto("/no-such-page/");
-  const block = page.getByRole("region", { name: "Document title block" });
-  await expect(block.getByText("Drawn by", { exact: true })).toBeVisible();
-  await expect(block.getByText("SVL", { exact: true })).toBeVisible();
-  await expect(block.locator("time")).toHaveCount(0);
-  await expect(block.getByText("NOT IN SET", { exact: true })).toBeVisible();
-});
-
-test("the open sheet is marked current in the nav", async ({ page }) => {
-  const nav = page.getByRole("navigation", { name: "Primary" });
-  await expect(nav.getByRole("link", { name: "Sheet 1: Index" })).toHaveAttribute("aria-current", "page");
-  await expect(nav.getByRole("link", { name: "Sheet 2: CV" })).not.toHaveAttribute("aria-current", "page");
-});
-
-test("five sheets keep the nav on one line at 390px, with full accessible names", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  const nav = page.getByRole("navigation", { name: "Primary" });
-  // A stand-in fifth sheet, built like the others, for when the set grows.
-  await nav
-    .locator(".sheet-nav__link")
-    .last()
-    .evaluate((last) => {
-      const fifth = last.cloneNode(true) as HTMLElement;
-      fifth.removeAttribute("aria-current");
-      fifth.innerHTML = last.innerHTML.replace("Sheet 4: ", "Sheet 5: ").replace("Notes", "Fifth");
-      last.after(fifth);
-    });
-  const names = ["Sheet 1: Index", "Sheet 2: CV", "Sheet 3: Archive", "Sheet 4: Notes", "Sheet 5: Fifth"];
-  for (const name of names) await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
-  const tops = await nav
-    .locator(".sheet-nav__mark, .sheet-nav__link, .theme-toggle")
-    .evaluateAll((items) =>
-      items.map((item) => item.getBoundingClientRect().top + item.getBoundingClientRect().height / 2),
-    );
-  expect(tops).toHaveLength(names.length + 2);
-  for (const top of tops) expect(Math.abs(top - tops[0])).toBeLessThan(2);
-});
-
-test("the title block ends with a clear collaboration path", async ({ page }) => {
-  const footer = page.getByRole("contentinfo");
-  await expect(footer.getByText("Contact Simon")).toBeVisible();
-  const hrefs = await footer.getByRole("link").evaluateAll((els) => els.map((el) => el.getAttribute("href")));
-  expect(hrefs.filter((h) => h?.startsWith("mailto:"))).toEqual(cv.basics.email ? [`mailto:${cv.basics.email}`] : []);
-});
-
-test("an unknown path serves the 404 page with a way back", async ({ page }) => {
-  await page.goto("/no-such-page/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("That page does not exist");
-  await expect(page.getByRole("link", { name: "Sheet 1: index of work" })).toHaveAttribute("href", "/");
+    page.locator("#item-project-templates").getByRole("link", { name: "project-templates", exact: true }),
+  ).toHaveAttribute("href", "/projects/project-templates/");
 });
 
 test.describe("disassembly chart", () => {
-  // The chart hydrates on scroll (client:visible). Astro drops `ssr` once it has
-  // hydrated, so wait for that before interacting.
+  // Astro drops `ssr` once the chart has hydrated.
   test.beforeEach(async ({ page }) => {
-    await page.locator("astro-island").scrollIntoViewIfNeeded();
-    await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
+    await page.goto("/projects/r9lab/");
+    await page.locator(".r9lab__chart astro-island").scrollIntoViewIfNeeded();
+    await expect(page.locator(".r9lab__chart astro-island[ssr]")).toHaveCount(0);
   });
 
-  test("the visually-hidden data table mirrors the plotted series", async ({ page }) => {
-    // The hidden table is the accessible fallback, so it must match the plotted months.
+  test("the monthly data table mirrors the plotted series", async ({ page }) => {
+    await page.getByText("Monthly data", { exact: true }).click();
     const rows = page.locator("table tbody tr");
     const columns = page.locator("rect.chart__hit");
     const rowCount = await rows.count();
@@ -417,7 +245,7 @@ test.describe("disassembly chart", () => {
   });
 
   test("arrow keys walk the tooltip, which never blocks the pointer", async ({ page }) => {
-    // Sighted keyboard users read exact values here; the hidden table serves screen readers.
+    // Keyboard users can inspect the plot or open its data table.
     const chart = page.locator('svg[role="img"]');
     await chart.focus();
     const tip = page.locator(".chart__tip-title");
@@ -497,34 +325,134 @@ test.describe("disassembly chart", () => {
 // Digit-bearing names the regions contain, not counts. Drop an entry once the
 // name leaves the page.
 const names = [
-  "Vue 3",
+  "Svelte 5",
   "JSON5",
   "check-json5",
   "JATS4R",
   "AI4IE",
   "SHA-256",
   "R9lab",
+  "version 2.0",
+  "version 3.0.0",
   "bw2calc 3.0.0",
   "CPC 2.1",
   "CO2e",
   // A Dutch tax category, not a figure.
   "Box 3",
   "3.1.0",
+  "Version 0.2.0",
+  "Apple M1",
+  "Six Second Scribbles",
+  "Sterkens et al., 2023",
   // The sentence lists the three itself.
   "written three times: in bash, Python and Rust",
   "All three",
+  "do those three",
 ];
 
-// Number words count as numbers too. "one" is left out on purpose: every use is idiom.
-const NUMBER_WORD = "(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|hundreds?|thousands?|million)";
+const WORD_VALUES: Record<string, number> = {
+  ...{ two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 },
+  ...{ eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17 },
+  ...{ eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60 },
+  ...{ seventy: 70, eighty: 80, ninety: 90, dozen: 12, hundred: 100, hundreds: 100, thousand: 1000 },
+  ...{ thousands: 1000, million: 1e6, half: 0.5, twice: 2, double: 2, thrice: 3, "one and a half": 1.5 },
+};
 
-for (const route of ["/", "/archive/"]) {
-  test(`every number in notes and project descriptions on ${route} has a source and a date`, async ({ page }) => {
+// Number words count as numbers too. "one" is left out on purpose: every use is idiom.
+const NUMBER_WORD = `(?:one and a half|${Object.keys(WORD_VALUES)
+  .filter((word) => word !== "one and a half")
+  .join("|")})`;
+const NUMBER = new RegExp(`\\d[\\d,.]*%?|\\b${NUMBER_WORD}\\b`, "gi");
+
+// Projects whose Markdown body (the story) is written.
+const storyIds = projectIds.filter(
+  (id) => readFileSync(`src/content/projects/${id}.md`, "utf8").split(/^---$/m).slice(2).join("---").trim() !== "",
+);
+
+// A region's text without dates, quoted code and the names above.
+const plainText = (locator: Locator) =>
+  locator
+    .evaluateAll((els) =>
+      els.map((el) => {
+        const copy = el.cloneNode(true) as Element;
+        for (const n of copy.querySelectorAll("time[datetime], code")) n.remove();
+        return copy.textContent ?? "";
+      }),
+    )
+    .then((texts) => names.reduce((text, name) => text.replaceAll(name, ""), texts.join("\n")));
+
+/** A number as written, with its value and its decimals, so 2.61 counts as a repeat of 2.6 and 3.7 of 3.69. */
+function numberOf(match: string) {
+  // A number that ends a sentence or a list item keeps its full stop or comma in the match.
+  const text = match.replace(/[.,]$/, "");
+  const word = WORD_VALUES[text.toLowerCase()];
+  if (word !== undefined) return { text, value: word, decimals: 0 };
+  const digits = text.replace(/[,%]/g, "");
+  return { text, value: Number(digits), decimals: digits.split(".")[1]?.length ?? 0 };
+}
+
+// Equal once the finer of the two is rounded to the coarser one's decimals.
+const sameNumber = (a: ReturnType<typeof numberOf>, b: ReturnType<typeof numberOf>) =>
+  a.decimals >= b.decimals
+    ? Number(a.value.toFixed(b.decimals)) === b.value
+    : Number(b.value.toFixed(a.decimals)) === a.value;
+
+// Story numbers that equal a number above but state another fact.
+const distinctFacts: Record<string, string[]> = {
+  // The median's window of six cycles, beside the description's six cycles of history.
+  tide: ["six"],
+  // SuperLU's time for one score, which rounds to the description's first-report slowdown of 5.
+  "brightway-benchmarks": ["4.98"],
+};
+
+test("a project page gives each number once: the story repeats none from its description or totals", async ({
+  page,
+}) => {
+  const repeats: Record<string, string[]> = {};
+  for (const id of storyIds) {
+    await page.goto(`/projects/${id}/`);
+    const story = page.locator(".story-body");
+    await expect(story).toBeVisible();
+    const region = page.locator(`[data-project-story="${id}"]`);
+    // R9lab's page has totals where the others have the description; without either the check is empty.
+    await expect(region.locator(".story-description, .story-totals"), id).toHaveCount(1);
+    // The description, and any figure outside the story such as R9lab's totals.
+    const aboveText = [
+      await plainText(region.locator(".story-description")),
+      ...(await region
+        .locator("[data-source]")
+        .evaluateAll((els) => els.filter((el) => !el.closest(".story-body")).map((el) => el.textContent ?? ""))),
+    ].join("\n");
+    const above = (aboveText.match(NUMBER) ?? []).map(numberOf);
+    const card = parse(readFileSync(`src/content/projects/${id}.md`, "utf8").split(/^---$/m)[1]);
+    // A card with description figures must show at least one number above its story.
+    expect(above.length, id).toBeGreaterThanOrEqual(Math.min(1, Object.keys(card.figures ?? {}).length));
+    repeats[id] = ((await plainText(story)).match(NUMBER) ?? [])
+      .map(numberOf)
+      .filter((n) => !distinctFacts[id]?.includes(n.text))
+      .filter((n) => above.some((a) => sameNumber(n, a)))
+      .map((n) => n.text);
+  }
+  expect(Object.fromEntries(Object.entries(repeats).filter(([, found]) => found.length))).toEqual({});
+});
+
+const numberRegions: Record<string, string[]> = {
+  "/projects/jsonvet/": [".story-description", ".story-body"],
+  ...Object.fromEntries(storyIds.filter((id) => id !== "jsonvet").map((id) => [`/projects/${id}/`, [".story-body"]])),
+  "/archive/": [".bom-row__desc"],
+};
+
+for (const [route, selectors] of Object.entries(numberRegions)) {
+  test(`every number in notes, project descriptions and stories on ${route} has a source and a date`, async ({
+    page,
+  }) => {
     await page.goto(route);
-    const selectors = route === "/" ? [".notes__list", ".bom-row__desc"] : [".bom-row__desc"];
-    for (const sel of selectors) await expect(page.locator(sel).first()).toBeVisible();
+    for (const sel of selectors) {
+      if (route === "/archive/") await page.locator(".index-details > summary").first().click();
+      await expect(page.locator(sel).first()).toBeVisible();
+    }
     const regions = page.locator(selectors.join(", "));
-    await expect(page.locator(".notes__list [data-source]")).toHaveCount(route === "/" ? 4 : 0);
+    await expect(page.locator(".notes__list [data-source]")).toHaveCount(0);
 
     for (const figure of await regions.locator("[data-source]").all()) {
       await expect(figure).toHaveText(new RegExp(`^\\s*(?:\\d[\\d.,\\s]*%?|${NUMBER_WORD})\\s*$`, "i"));
@@ -537,14 +465,21 @@ for (const route of ["/", "/archive/"]) {
       await regions.evaluateAll((els) =>
         els.map((el) => {
           const copy = el.cloneNode(true) as Element;
-          for (const n of copy.querySelectorAll("[data-source], time[datetime]")) n.remove();
+          // Quoted code such as `{a:1,a:2}` is not a figure.
+          for (const n of copy.querySelectorAll("[data-source], time[datetime], code")) n.remove();
           return copy.textContent ?? "";
         }),
       )
     ).join("\n");
 
+    // A story figure's source cannot move under it: a commit, a pull request, an issue or a tag.
+    const storySources = await regions
+      .locator("[data-source]")
+      .evaluateAll((els) => els.filter((el) => el.closest(".story-body")).map((el) => el.getAttribute("data-source")));
+    expect(storySources.filter((source) => !pinnedSource.test(source ?? ""))).toEqual([]);
+
     const bare = names.reduce((text, name) => text.replaceAll(name, ""), rest);
-    expect(bare.match(new RegExp(`\\d[\\d,.]*|\\b${NUMBER_WORD}\\b`, "gi")) ?? []).toEqual([]);
+    expect(bare.match(NUMBER) ?? []).toEqual([]);
   });
 }
 
@@ -552,26 +487,24 @@ test("archive route, nav and cross references reach real project rows", async ({
   expect((await request.get("/archive/")).status()).toBe(200);
   await page.goto("/archive/");
   await expect(
-    page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Sheet 3: Archive" }),
+    page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Index", exact: true }),
   ).toHaveAttribute("aria-current", "page");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://simonvanlierde.com/archive/");
-  await expect(
-    page.getByRole("region", { name: "Document title block" }).getByText("3 OF 4", { exact: true }),
-  ).toBeVisible();
   for (const path of ["/", "/archive/"]) {
     await page.goto(path);
     const links = await page.locator("a.ref").evaluateAll((els) => els.map((el) => el.getAttribute("href") ?? ""));
     for (const href of new Set(links)) {
       const url = new URL(href, page.url());
       await page.goto(url.pathname);
-      await expect(page.locator(url.hash)).toHaveCount(1);
+      await expect(url.hash ? page.locator(url.hash) : page.getByRole("heading", { level: 1 })).toBeVisible();
     }
   }
 });
 
 test("featured projects show cached release metadata with named links", async ({ page }) => {
   for (const id of ["jsonvet", "credit-matrix", "ramascene-explorer"]) {
-    const row = page.locator(`#project-${id}`);
+    await page.goto(`/projects/${id}/`);
+    const row = page.locator(`[data-project-story="${id}"]`);
     await expect(row.locator(".project-metadata")).toBeVisible();
     await expect(row.getByRole("link", { name: `DOI for ${id}`, exact: true })).toHaveAttribute(
       "href",
@@ -587,18 +520,11 @@ for (const width of [320, 390]) {
       await page.evaluate((value) => {
         document.documentElement.dataset.theme = value;
       }, theme);
-      const archive = page.getByRole("link", { name: "Sheet 3: Archive", exact: true });
-      const target = await archive.evaluate((el) => {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        const box = range.getBoundingClientRect();
-        return { x: box.right - 1, y: box.top + box.height / 2 };
-      });
-      await page.mouse.click(target.x, target.y);
+      await page.goto("/archive/");
       await expect(page).toHaveURL(/\/archive\/$/);
       await page.goto("/");
     }
-    await page.getByRole("link", { name: "Brightway", exact: true }).click();
+    await page.goto("/archive/#upstream-brightway");
     await expect(page).toHaveURL(/\/archive\/#upstream-brightway$/);
     await expect
       .poll(() =>
@@ -607,7 +533,7 @@ for (const width of [320, 390]) {
           .evaluate(
             (el) =>
               el.getBoundingClientRect().top -
-              (document.querySelector(".sheet-nav")?.getBoundingClientRect().bottom ?? 0),
+              (document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0),
           ),
       )
       .toBeGreaterThanOrEqual(0);
@@ -631,8 +557,8 @@ for (const path of ["/", "/cv/", "/archive/", "/notes/", "/notes/hub-and-spoke-o
 }
 
 test("every featured card's close-up loads", async ({ page }) => {
-  await page.goto("/");
-  const shots = page.locator(".bom-row__shot img");
+  await page.goto("/projects/jsonvet/");
+  const shots = page.locator(".story-preview img");
   expect(await shots.count()).toBeGreaterThan(0);
   for (const img of await shots.all()) {
     await img.scrollIntoViewIfNeeded();
@@ -640,13 +566,28 @@ test("every featured card's close-up loads", async ({ page }) => {
   }
 });
 
+// Every page file with a fixed address, except the 404 page and redirects.
+const staticRoutes = globSync("src/pages/**/*.astro")
+  .filter((file) => !/\[|404\.astro$/.test(file) && !readFileSync(file, "utf8").includes('http-equiv="refresh"'))
+  .map((file) =>
+    file
+      .replace(/^src\/pages\//, "/")
+      .replace(/(index)?\.astro$/, "/")
+      .replace("//", "/"),
+  );
+
+test("the sitemap lists every static page", async ({ request }) => {
+  const xml = await (await request.get("/sitemap.xml")).text();
+  expect(staticRoutes).toContain("/");
+  for (const route of staticRoutes) expect(xml).toContain(`<loc>https://simonvanlierde.com${route}</loc>`);
+});
+
 // The project sites other repos publish under this domain come from the cards' demo links,
 // so a card that moves its demo off the domain drops out, and this list says which must stay.
 test("the sitemap lists every project site under this domain", async ({ request }) => {
   const xml = await (await request.get("/sitemap.xml")).text();
   const locs = [...xml.matchAll(/<loc>https:\/\/simonvanlierde\.com\/([a-z0-9-]+)\/<\/loc>/g)].map((m) => m[1]);
-  const sheets = ["cv", "archive", "notes", "privacy"];
-  expect(locs.filter((l) => !sheets.includes(l)).sort()).toEqual([
+  expect(locs.filter((l) => !staticRoutes.includes(`/${l}/`)).sort()).toEqual([
     "brightway-benchmarks",
     "citesync",
     "codemeta-drift",
@@ -658,4 +599,15 @@ test("the sitemap lists every project site under this domain", async ({ request 
     "sourceledger",
     "vuurtoren",
   ]);
+});
+
+test("published project fragments open the project page", async ({ page }) => {
+  for (const [from, to] of [
+    ["/archive/#project-brightway-benchmarks", "/projects/brightway-benchmarks/"],
+    ["/#project-brightway-benchmarks", "/projects/brightway-benchmarks/"],
+    ["/#relab", "/projects/r9lab/"],
+  ]) {
+    await page.goto(from);
+    await expect(page).toHaveURL(new RegExp(`${to}$`));
+  }
 });

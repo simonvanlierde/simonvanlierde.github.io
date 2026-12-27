@@ -22,7 +22,7 @@ const anchor = (name: string) => `upstream-${name.toLowerCase().replace(/[^a-z0-
           {prGroups(project).map((part, i) => <>
             {i > 0 && "; "}
             {part.prs.map((n, j) => <>{j > 0 && ", "}<a href={`https://github.com/${project.repo}/pull/${n}`}>#{n}</a></>)}
-            {part.base && ` merged into the ${part.base} branch`}
+            {part.base && ` merged into the ${part.base} branch, which is not the default branch`}
           </>)}
         </p>
       ))}

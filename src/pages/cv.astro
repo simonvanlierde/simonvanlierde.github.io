@@ -1,11 +1,14 @@
 ---
-import { formatDate, formatIsoDate, formatPeriod, isoDay } from "../components/cvPeriod.ts";
+import { Image } from "astro:assets";
+import portrait from "../assets/portrait.jpg";
+import { formatDate, formatIsoDate, formatPeriod } from "../components/cvPeriod.ts";
 import SheetHead from "../components/SheetHead.astro";
-import SheetNav from "../components/SheetNav.astro";
-import TitleBlock from "../components/TitleBlock.astro";
-import { cv, cvPdf as pdf } from "../data/cv.ts";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import { cv, intro, cvPdf as pdf, profiles, sheetLead } from "../data/cv.ts";
 import { listablePublications } from "../data/publications.ts";
 import { cvJsonLd } from "../data/schemaOrg.ts";
+import { talkProgrammes } from "../data/talkProgrammes.ts";
 import Base from "../layouts/Base.astro";
 
 const {
@@ -25,11 +28,9 @@ const {
 const publications = listablePublications(cv.publications);
 
 const exportedLabel = exported ? formatIsoDate(exported) : null;
+const [profileLead, ...profileContext] = intro.split(/(?<=\.)\s+/);
 
-// Letters follow the rendered sections, so hidden sections leave no gaps.
-// Each section heading shows the same letter as the zone index.
 const sections = [
-  { id: "profile-heading", label: "Profile", show: true },
   { id: "experience-heading", label: "Experience", show: true },
   { id: "publications-heading", label: "Publications", show: publications.length > 0 },
   { id: "education-heading", label: "Education", show: true },
@@ -37,10 +38,7 @@ const sections = [
   { id: "skills-heading", label: "Skills", show: skills.length > 0 },
   { id: "development-heading", label: "Talks and training", show: talks.length + development.length > 0 },
   { id: "interests-heading", label: "Interests", show: interests.length > 0 },
-]
-  .filter((s) => s.show)
-  .map((s, i) => ({ ...s, ref: String.fromCharCode(65 + i) }));
-const ref = (id: string) => sections.find((s) => s.id === id)?.ref;
+].filter((section) => section.show);
 ---
 
 <Base
@@ -48,22 +46,21 @@ const ref = (id: string) => sections.find((s) => s.id === id)?.ref;
   description={`Curriculum vitae of ${basics.name}: ${basics.headline}.`}
   jsonLd={cvJsonLd}
 >
-  <SheetNav current="cv" />
+  <SiteHeader current="cv" />
 
-  {/* Skip target: the skip link passes only the sheet nav. */}
-  <header class="container cv-header" id="main">
-    {/* Same split as the index's hero: the title zone and the stamp on the
-        left, the section register where the index has its figure. */}
-    <div class="cv-header__grid">
-      <div class="cv-header__intro">
-        {/* The name, not "Curriculum vitae": a print or screenshot has to say whose. */}
-        <SheetHead />
-
-        <a class="stamp sheet-stamp" href={pdf} download>
+  <main id="main" tabindex="-1" class="cv">
+    <header class="container cv-header">
+      <div class="cv-identity">
+        <h1>{basics.name}</h1>
+        <p>{sheetLead.join(" · ")}</p>
+      </div>
+      <div class="cv-print-head"><SheetHead /></div>
+      <div class="cv-actions">
+        <a class="cv-pdf" href={pdf} download>
           <svg
             viewBox="0 0 24 24"
-            width="18"
-            height="18"
+            width="16"
+            height="16"
             fill="none"
             stroke="currentColor"
             stroke-width="2"
@@ -77,44 +74,50 @@ const ref = (id: string) => sections.find((s) => s.id === id)?.ref;
           </svg>
           Download as PDF
         </a>
-
-        {
-          exportedLabel && (
-            <p class="cv-updated">
-              Last updated <time datetime={exported}>{exportedLabel}</time>
-            </p>
-          )
-        }
+        {exportedLabel && (
+          <p class="cv-updated">Last updated <time datetime={exported}>{exportedLabel}</time></p>
+        )}
       </div>
+    </header>
 
-      <nav class="cv-index" aria-label="Sections">
-        <p class="cv-index__instruction">Go to any lettered section.</p>
-        <ol class="cv-index__list">
-          {
-            sections.map((sec) => (
-              <li>
-                <a href={`#${sec.id}`}>
-                  <span class="datum" aria-hidden="true">
-                    {sec.ref}
-                  </span>
-                  {sec.label}
-                </a>
-              </li>
-            ))
-          }
-        </ol>
-      </nav>
-    </div>
-  </header>
+    <section class="container cv-profile" aria-label="Profile">
+      <Image
+        class="cv-portrait"
+        src={portrait}
+        width={128}
+        densities={[1, 2]}
+        alt={`Portrait of ${basics.name}`}
+      />
+      <div>
+        <p class="prose">{profileLead}</p>
+        <ul class="cv-contact" aria-label="Contact" role="list">
+          <li>{basics.location}</li>
+          {basics.email && <li><a href={`mailto:${basics.email}`}>{basics.email}</a></li>}
+        </ul>
+        <details id="profile-heading">
+          <summary>Full profile</summary>
+          <p class="prose">{profile}</p>
+          {profileContext.length > 0 && <p class="prose cv-context">{profileContext.join(" ")}</p>}
+          <ul class="cv-contact" aria-label="Profiles" role="list">
+            {profiles.map(({ href, label }) => <li><a href={href} rel="me">{label}</a></li>)}
+          </ul>
+        </details>
+      </div>
+    </section>
 
-  <main>
-    <section class="container" aria-labelledby="profile-heading">
-      <h2 id="profile-heading"><span class="datum" aria-hidden="true">{ref("profile-heading")}</span>Profile</h2>
-      <p class="prose cv-profile cv-aligned">{profile}</p>
+    <nav class="container cv-index" aria-label="CV sections">
+      <ul role="list">
+        {sections.map((section) => <li><a href={`#${section.id}`}>{section.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <section class="container cv-print-profile" aria-labelledby="print-profile-heading">
+      <h2 id="print-profile-heading">Profile</h2>
+      <p class="prose cv-aligned">{profile}</p>
     </section>
 
     <section class="container" aria-labelledby="experience-heading">
-      <h2 id="experience-heading"><span class="datum" aria-hidden="true">{ref("experience-heading")}</span>Experience</h2>
+      <h2 id="experience-heading" tabindex="-1">Experience</h2>
       <ol class="cv-entries cv-experience">
         {
           experience.map((job) => (
@@ -146,7 +149,7 @@ const ref = (id: string) => sections.find((s) => s.id === id)?.ref;
       /* After Experience: an academic reader looks here first. */
       publications.length > 0 && (
         <section class="container" aria-labelledby="publications-heading">
-          <h2 id="publications-heading"><span class="datum" aria-hidden="true">{ref("publications-heading")}</span>Publications</h2>
+          <h2 id="publications-heading" tabindex="-1">Publications</h2>
           <div class="cv-entries">
             {publications.map((pub) => (
               <article class="cv-entry">
@@ -170,7 +173,7 @@ const ref = (id: string) => sections.find((s) => s.id === id)?.ref;
     }
 
     <section class="container" aria-labelledby="education-heading">
-      <h2 id="education-heading"><span class="datum" aria-hidden="true">{ref("education-heading")}</span>Education</h2>
+      <h2 id="education-heading" tabindex="-1">Education</h2>
       <div class="cv-entries">
         {
           education.map((school) => (
@@ -193,7 +196,7 @@ const ref = (id: string) => sections.find((s) => s.id === id)?.ref;
     {
       projects.length > 0 && (
         <section class="container" aria-labelledby="projects-heading">
-          <h2 id="projects-heading"><span class="datum" aria-hidden="true">{ref("projects-heading")}</span>Projects</h2>
+          <h2 id="projects-heading" tabindex="-1">Projects</h2>
           <div class="cv-entries">
             {projects.map((project) => (
               <article class="cv-entry cv-entry--railless">
@@ -201,13 +204,16 @@ const ref = (id: string) => sections.find((s) => s.id === id)?.ref;
                   <h3 class="cv-entry__role">
                     {project.url ? <a href={project.url}>{project.name}</a> : project.name}
                   </h3>
-                  {project.summary && <p class="cv-entry__org">{project.summary}</p>}
+                  {project.summary && <p class="cv-entry__org cv-project-summary">{project.summary}</p>}
                   {project.highlights.length > 0 && (
                     <ul class="cv-highlights">
                       {project.highlights.map((h) => (
                         <li>{h}</li>
                       ))}
                     </ul>
+                  )}
+                  {project.name === "Open-source contributions" && (
+                    <a class="cv-evidence" href="/archive/#upstream-heading">Upstream fixes and releases</a>
                   )}
                 </div>
               </article>
@@ -221,7 +227,7 @@ const ref = (id: string) => sections.find((s) => s.id === id)?.ref;
       /* Optional sections render only when they have content. */
       skills.length > 0 && (
         <section class="container" aria-labelledby="skills-heading">
-          <h2 id="skills-heading"><span class="datum" aria-hidden="true">{ref("skills-heading")}</span>Skills</h2>
+          <h2 id="skills-heading" tabindex="-1">Skills</h2>
           <div class="cv-entries">
             {skills.map((group) => (
               <div class="cv-entry">
@@ -237,11 +243,12 @@ const ref = (id: string) => sections.find((s) => s.id === id)?.ref;
     {
       talks.length + development.length > 0 && (
         <section class="container" aria-labelledby="development-heading">
-          <h2 id="development-heading"><span class="datum" aria-hidden="true">{ref("development-heading")}</span>Talks and training</h2>
+          <h2 id="development-heading" tabindex="-1">Talks and training</h2>
           {talks.length > 0 && (
             <div class="cv-entries">
-              {talks.map((talk) => (
-                <article class="cv-entry">
+              {talks.map((talk) => {
+                const programme = talkProgrammes[talk.event];
+                return <article class="cv-entry">
                   <p class="cv-entry__period" aria-hidden="true">{talk.date ? formatDate(talk.date) : ""}</p>
                   <div class="cv-entry__body">
                     <h3 class="cv-entry__role">
@@ -249,15 +256,21 @@ const ref = (id: string) => sections.find((s) => s.id === id)?.ref;
                       {talk.date && <span class="visually-hidden">, {formatDate(talk.date)}</span>}
                     </h3>
                     {talk.title && <p class="cv-entry__org">{talk.event}</p>}
+                    {programme && <a class="cv-evidence" href={programme.href}>{programme.label}<span class="visually-hidden"> for {talk.event}</span></a>}
                   </div>
-                </article>
-              ))}
+                </article>;
+              })}
             </div>
           )}
           {development.length > 0 && (
             <ul class="prose cv-list cv-aligned">
               {development.map((item) => (
-                <li>{item}</li>
+                <li>
+                  {item}
+                  {item.includes("distributed and GPU computing, Utrecht University (2026)") && (
+                    <div><a class="cv-evidence" href="https://utrechtuniversity.github.io/hpc-spring-school/2026.html">Utrecht HPC Spring School programme</a></div>
+                  )}
+                </li>
               ))}
             </ul>
           )}
@@ -268,144 +281,103 @@ const ref = (id: string) => sections.find((s) => s.id === id)?.ref;
     {
       interests.length > 0 && (
         <section class="container" aria-labelledby="interests-heading">
-          <h2 id="interests-heading"><span class="datum" aria-hidden="true">{ref("interests-heading")}</span>Interests</h2>
-          <p class="prose cv-interests cv-aligned">{interests.join(", ")}</p>
+          <h2 id="interests-heading" tabindex="-1">Interests</h2>
+          <ul class="prose cv-interests cv-aligned">
+            {interests.map((interest) => <li>{interest}</li>)}
+          </ul>
+          <p class="prose cv-print-interests cv-aligned">{interests.join(", ")}</p>
         </section>
       )
     }
 
-    <aside class="container cv-download-utility" aria-label="PDF download">
-      <p class="prose">Generated from the same source as this page.</p>
-      {/* Plain link: the header holds the sheet's one stamp. */}
-      <a class="draft cv-download-utility__link" href={pdf} download>Download as PDF</a>
-    </aside>
+    <div class="container cv-download-end">
+      <a href={pdf} download>Download as PDF</a>
+      <a href="#main">Back to top</a>
+    </div>
   </main>
 
-  <TitleBlock
-    title={basics.name}
-    docType="Curriculum vitae"
-    sheet="2 OF 4"
-    turn={{ href: "/", label: "sheet 1, index", dir: "prev" }}
-    dated={exported && isoDay(exported)}
-  />
+  <SiteFooter />
 </Base>
 
 <style>
+  .cv-print-head,
+  .cv-print-interests,
+  .cv > .cv-print-profile {
+    display: none;
+  }
+
   .cv-header {
-    padding-block: var(--space-l) var(--space-m);
+    padding-block: var(--space-xl) var(--space-m);
   }
 
-  .cv-header__grid {
+  .cv-identity h1 {
+    font-size: clamp(2rem, 1.4rem + 2.3vw, 3.75rem);
+    text-wrap: pretty;
+  }
+
+  .cv-identity p {
+    margin-top: var(--space-xs);
+    font-size: var(--step-2);
+  }
+
+  .cv-actions {
     display: grid;
-    gap: var(--space-l);
-    align-items: start;
+    justify-items: start;
+    align-content: start;
+    gap: var(--space-xs);
   }
 
-  .cv-index__instruction {
-    margin-bottom: var(--space-xs);
-    color: var(--text-muted);
-    font-family: var(--font-draft);
-    font-size: var(--step--1);
-    letter-spacing: 0.04em;
-  }
-
-  /* A register of fixed columns at every width: two on a phone, four once
-     they fit, so each row starts on the same line instead of wherever the
-     previous label ran out. */
-  .cv-index__list {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    /* Shrinkable, so on the narrowest phones a long label wraps in its
-       column instead of pushing the second column off the sheet. */
-    grid-template-columns: repeat(2, minmax(0, max-content));
-    gap: var(--space-2xs) var(--space-m);
-    font-family: var(--font-draft);
-    font-size: var(--step--1);
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-  }
-
-  @media (min-width: 42rem) {
-    .cv-index__list {
-      grid-template-columns: repeat(4, max-content);
-      column-gap: var(--space-l);
-    }
-
-    .cv-index__list a {
-      white-space: nowrap;
-    }
-  }
-
-  /* Beside the title zone, in the column the index gives its figure, the
-     register runs down one column, spaced to the title zone's height as the
-     figure is. */
-  @media (min-width: 60rem) {
-    .cv-header__grid {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 21rem);
-      align-items: stretch;
-    }
-
-    .cv-index {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .cv-index__list {
-      flex: 1;
-      grid-template-columns: max-content;
-      grid-auto-rows: 1fr;
-    }
-  }
-
-  .cv-index__list a {
+  .cv-pdf {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: var(--space-xs);
     min-height: 44px;
-    color: var(--text-muted);
-    text-decoration: none;
-    padding-inline: 0.25rem;
-    margin-inline: -0.25rem;
+    font: 400 0.9375rem var(--font-draft);
+    color: inherit;
   }
 
-  @media (hover: hover) {
-  .cv-index__list a:hover {
+  .cv-pdf:hover {
     color: var(--accent);
-  }
-  }
-
-  @media (hover: hover) {
-  .cv-index__list a:hover .datum {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-  }
-
-  main h2 .datum {
-    margin-inline-end: var(--space-s);
-    vertical-align: 0.1em;
-    letter-spacing: 0;
-  }
-
-  /* 11rem rail + gutter: aligns prose with the entries' body column. */
-  @media (min-width: 40rem) {
-    .cv-aligned {
-      margin-inline-start: calc(11rem + var(--space-l));
-    }
   }
 
   .cv-updated {
-    margin-top: var(--space-s);
     color: var(--text-muted);
     font-size: var(--step--1);
   }
 
-  .cv-profile {
-    margin-top: var(--space-m);
+  .cv-updated time {
+    font-family: var(--font-mono);
   }
 
-  .cv-skills {
+  .cv-index ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+
+  .cv-index a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font: var(--step--1) var(--font-draft);
+    color: inherit;
+    text-underline-offset: 0.22em;
+  }
+
+  .cv-index a:hover {
+    color: var(--accent);
+  }
+
+  .cv-entry__detail,
+  .cv-publication__venue {
+    margin-top: var(--space-2xs);
+    color: var(--text-muted);
+    font-size: var(--step--1);
+  }
+
+  .cv-entry__detail {
     max-width: var(--measure);
   }
 
@@ -414,50 +386,187 @@ const ref = (id: string) => sections.find((s) => s.id === id)?.ref;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-xs);
-    margin-top: var(--space-2xs);
-    color: var(--text-muted);
-    font-size: var(--step--1);
-  }
-
-  .cv-entry__detail {
-    margin-top: var(--space-2xs);
-    color: var(--text-muted);
-    font-size: var(--step--1);
-    max-width: var(--measure);
   }
 
   .cv-list {
-    margin-top: var(--space-l);
-    padding-left: 1.1em;
+    margin-top: var(--space-m);
+    padding-inline-start: 1.1em;
   }
 
   .cv-list li + li {
     margin-top: var(--space-xs);
   }
 
-  .cv-interests {
-    margin-top: var(--space-l);
-  }
-
-  .cv-download-utility {
-    margin-top: var(--space-m);
-    padding-block: var(--space-s);
-    border-top: var(--border-width) solid var(--border);
+  .cv-download-end {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     justify-content: space-between;
-    gap: var(--space-s) var(--space-l);
-    color: var(--text-muted);
-    font-size: var(--step--1);
+    gap: var(--space-xs);
+    padding-bottom: var(--space-m);
   }
 
-  .cv-download-utility__link {
+  .cv-download-end a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    font: var(--step--1) var(--font-draft);
+  }
+
+  .cv-portrait {
+    width: clamp(3rem, 7vw, 4.5rem);
+    height: auto;
+  }
+
+  .cv > .cv-profile {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-s);
+    align-items: start;
+    padding-block: 0 var(--space-s);
+  }
+
+  .cv-profile summary {
+    min-height: 44px;
     padding-block: 0.65rem;
-    margin-block: -0.65rem;
+    color: var(--accent);
+    cursor: pointer;
+    font: 400 0.9375rem/1.5 var(--font-draft);
+  }
+
+  .cv-context {
+    margin-block-start: var(--space-xs);
+  }
+
+  .cv-contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-m);
+    padding: 0;
+    list-style: none;
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+  }
+
+  .cv-contact li {
+    line-height: 1.5;
+  }
+
+  .cv-contact a,
+  .cv-evidence {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    line-height: 1.5;
+  }
+
+  .cv-evidence {
+    font-size: 0.9375rem;
+  }
+
+  .cv-interests,
+  .cv-print-interests {
+    margin-top: var(--space-m);
+  }
+
+  .cv-interests {
+    padding-inline-start: 1.15em;
+  }
+
+  .cv-interests li + li {
+    margin-top: var(--space-2xs);
+  }
+
+  @media screen {
+    .cv {
+      --cv-rail: 11rem;
+      --measure: 65ch;
+      font-size: clamp(1.125rem, 1.08rem + 0.2vw, 1.25rem);
+      line-height: 1.55;
+    }
+
+    .cv > .container {
+      max-width: 60rem;
+    }
+
+    .cv-header {
+      padding-block: var(--space-l) var(--space-s);
+      display: grid;
+      gap: var(--space-s) var(--space-l);
+    }
+
+    .cv > section:not(.cv-profile) {
+      padding-block: var(--space-s) var(--space-m);
+    }
+
+    .cv-entry__detail,
+    .cv-project-summary {
+      margin-top: var(--space-xs);
+      color: inherit;
+      font-size: inherit;
+    }
+
+    .cv > section > h2 {
+      border-bottom: var(--border-width) solid var(--border-strong);
+    }
+
+    .cv-entries {
+      margin-top: 0;
+      gap: 0;
+    }
+
+    .cv-entry {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: var(--space-s);
+    }
+
+    .cv-entry + .cv-entry {
+      border-top: var(--border-width) solid var(--border);
+    }
+
+    .cv-entry__body,
+    .cv-entry__period {
+      grid-column: 1;
+    }
+
+    .cv-entry__period {
+      font-family: var(--font-mono);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .cv-entry__role {
+      font-family: var(--font-draft);
+      font-size: var(--step-2);
+      font-weight: 800;
+      text-wrap: pretty;
+    }
+
+    .cv-entry__org {
+      margin-top: var(--space-2xs);
+    }
+  }
+
+  @media screen and (min-width: 48rem) {
+    .cv-header {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .cv-actions {
+      justify-items: end;
+    }
+
+    .cv-entry {
+      grid-template-columns: var(--cv-rail) minmax(0, 1fr);
+    }
+
+    .cv-entry__body {
+      grid-column: 2;
+    }
+
+    .cv-aligned {
+      margin-inline-start: calc(var(--cv-rail) + var(--space-l));
+    }
   }
 
   @media print {
@@ -465,21 +574,45 @@ const ref = (id: string) => sections.find((s) => s.id === id)?.ref;
       margin: 12mm 14mm;
     }
 
-    body {
-      padding: 0;
-    }
-
     .cv-header {
       padding-block: 0 0.75rem;
     }
 
-    main > section {
+    .cv-print-head,
+    .cv-print-interests,
+    .cv > .cv-print-profile {
+      display: block;
+    }
+
+    .cv-identity,
+    .cv-actions a,
+    .cv-index,
+    .cv-download-end,
+    .cv-evidence,
+    .cv-interests,
+    .cv > .cv-profile {
+      display: none;
+    }
+
+    .cv-actions {
+      margin-top: var(--space-s);
+    }
+
+    .cv > section {
       padding-block: 0.75rem 1rem;
+    }
+
+    .cv-print-profile .cv-aligned {
+      margin-top: var(--space-m);
     }
 
     .cv-entries {
       margin-top: 0.9rem;
       gap: 0.9rem;
+    }
+
+    .cv-list {
+      margin-top: var(--space-l);
     }
 
     .cv-highlights {
@@ -490,20 +623,16 @@ const ref = (id: string) => sections.find((s) => s.id === id)?.ref;
       margin-top: 0.15rem;
     }
 
-    /* Without the zone index, the heading letters point at nothing. */
-    .sheet-stamp,
-    .cv-index,
-    .cv-download-utility,
-    main h2 .datum {
-      display: none;
-    }
-
-    /* Print URLs after link text. Email links already show the address. */
-    .cv-entry__role a::after,
-    :global(.title-block__contact a:not([href^="mailto:"]))::after {
+    .cv-entry__role a::after {
       content: " (" attr(href) ")";
       font-size: 0.85em;
       overflow-wrap: anywhere;
+    }
+  }
+
+  @media print and (min-width: 40rem) {
+    .cv-aligned {
+      margin-inline-start: calc(11rem + var(--space-l));
     }
   }
 </style>

@@ -1,9 +1,8 @@
 ---
 import { getCollection, render } from "astro:content";
 import { formatIsoDate } from "../../components/cvPeriod.ts";
-import SheetNav from "../../components/SheetNav.astro";
-import TitleBlock from "../../components/TitleBlock.astro";
-import { cv } from "../../data/cv.ts";
+import SiteFooter from "../../components/SiteFooter.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
 import Base from "../../layouts/Base.astro";
 
 export async function getStaticPaths() {
@@ -11,19 +10,225 @@ export async function getStaticPaths() {
 }
 
 const { note } = Astro.props;
-const { Content } = await render(note);
+const { Content, headings } = await render(note);
+const sections = headings.filter(({ depth }) => depth === 2);
+const words =
+  (note.body ?? "").replace(/<figure[\s\S]*?<\/figure>|`{3}[\s\S]*?`{3}|\]\([^)]*\)/g, " ").match(/[\p{L}\p{N}]+/gu)
+    ?.length ?? 0;
+const minutes = Math.max(1, Math.ceil(words / 230));
+const otherNotes = (await getCollection("notes", ({ id }) => id !== note.id))
+  .sort((a, b) => b.data.date.localeCompare(a.data.date))
+  .slice(0, 2);
 ---
 <Base title={`${note.data.title} | Simon van Lierde`} description={note.data.description}>
-  <SheetNav current="notes" />
-  <main id="main" class="container archive note">
+  <SiteHeader current="notes" />
+  <main id="main" tabindex="-1" class="container note">
     <article>
+      <a class="note-back" href="/notes/">All notes</a>
       <header>
         <h1>{note.data.title}</h1>
-        <p class="draft"><time datetime={note.data.date}>{formatIsoDate(note.data.date)}</time></p>
+        <div class="note-meta">
+          <time datetime={note.data.date}>{formatIsoDate(note.data.date)}</time>
+          <span>About {minutes} min read</span>
+        </div>
       </header>
+      {sections.length >= 3 && (
+        <details class="note-contents">
+          <summary>On this page</summary>
+          <nav aria-label="On this page">
+            <ul role="list">
+              {sections.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}
+            </ul>
+          </nav>
+        </details>
+      )}
       <div class="prose note__body"><Content /></div>
+      {(otherNotes.length > 0 || sections.length >= 3) && (
+        <footer class="note-end">
+          {otherNotes.length > 0 && (
+            <nav aria-label="More notes">
+              <h2>More notes</h2>
+              <ul role="list">
+                {otherNotes.map(({ id, data }) => <li><a href={`/notes/${id}/`}>{data.title}</a></li>)}
+              </ul>
+            </nav>
+          )}
+          {sections.length >= 3 && <a href="#main">Back to top</a>}
+        </footer>
+      )}
     </article>
-    <a class="stamp sheet-stamp" href="/notes/">All notes</a>
   </main>
-  <TitleBlock title={cv.basics.name} docType="Technical note" sheet="4 OF 4" turn={{ href: "/", label: "sheet 1, index", dir: "next" }} dated={note.data.date} />
+  <SiteFooter />
 </Base>
+
+<style>
+  .note {
+    max-width: 60rem;
+    padding-block: var(--space-m) var(--space-xl);
+    --measure: 65ch;
+    font-size: clamp(1.1875rem, 1.14rem + 0.21vw, 1.25rem);
+    line-height: 1.55;
+  }
+
+  .note-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font: var(--step--1) var(--font-draft);
+  }
+
+  article {
+    max-width: var(--measure);
+    margin-inline: auto;
+  }
+
+  header {
+    padding-block: var(--space-m);
+    border-bottom: var(--border-width) solid var(--border);
+  }
+
+  h1 {
+    font-size: clamp(1.75rem, 1.47rem + 1.2vw, 2.625rem);
+    text-wrap: pretty;
+  }
+
+  .note-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-m);
+    margin-top: var(--space-s);
+    font: 0.875rem var(--font-draft);
+    color: var(--text-muted);
+  }
+
+  time {
+    font-family: var(--font-mono);
+  }
+
+  .note-contents {
+    margin-top: var(--space-xs);
+  }
+
+  .note-contents summary {
+    min-height: 44px;
+    padding-block: 0.65rem;
+    cursor: pointer;
+    color: var(--accent);
+    font: 0.9375rem/1.5 var(--font-draft);
+  }
+
+  .note-contents ul,
+  .note-end ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .note-contents a,
+  .note-end a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font: 0.9375rem/1.5 var(--font-draft);
+  }
+
+  .note-end {
+    margin-top: var(--space-xl);
+    padding-top: var(--space-s);
+    border-top: var(--border-width) solid var(--border);
+  }
+
+  .note-end h2 {
+    font-size: var(--step-2);
+  }
+
+  .note__body {
+    margin-top: var(--space-m);
+    overflow-wrap: break-word;
+  }
+
+  .note__body :global(code) {
+    font-family: var(--font-mono);
+  }
+
+  .note__body :global(pre) {
+    white-space: pre-wrap;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .note__body :global(pre code) {
+    font-size: 1em;
+  }
+
+  .note__body :global(li > pre) {
+    margin-block-start: var(--space-s);
+  }
+
+  .note__body :global(.monitoring-figure) {
+    margin-block: var(--space-m);
+    padding: var(--space-s);
+    border: var(--border-width) solid var(--border);
+    background: var(--surface);
+  }
+
+  .note__body :global(.monitoring-figure svg) {
+    width: min(100%, 31rem);
+    height: auto;
+    margin-inline: auto;
+    font-family: var(--font-draft);
+    color: var(--text);
+  }
+
+  .note__body :global(.monitoring-figure figcaption) {
+    font-size: 0.9375rem;
+    font-style: normal;
+    margin-inline: auto;
+  }
+
+  .note__body :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .note__body :global(th),
+  .note__body :global(td) {
+    padding: var(--space-xs);
+    vertical-align: top;
+    text-align: start;
+    border-bottom: var(--border-width) solid var(--border);
+  }
+
+  .note__body :global(th) {
+    font: 800 var(--step--1) var(--font-draft);
+  }
+
+  .note__body :global(ol) {
+    padding-inline-start: var(--space-m);
+  }
+
+  @media print {
+    .note {
+      padding-block: 0;
+    }
+
+    .note-back,
+    .note-meta span,
+    .note-contents,
+    .note-end {
+      display: none;
+    }
+
+    h1 {
+      font-size: var(--step-3);
+    }
+
+    .note__body :global(thead) {
+      display: table-header-group;
+    }
+
+    .note__body :global(tr) {
+      break-inside: avoid;
+    }
+  }
+</style>

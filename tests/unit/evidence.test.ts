@@ -6,7 +6,16 @@ import { join, resolve } from "node:path";
 import process from "node:process";
 import { test } from "node:test";
 import { promisify } from "node:util";
-import { evidenceDrift, parseUpstream, searchUpstream, staleEntries } from "../../scripts/evidence.mjs";
+import {
+  evidenceDrift,
+  foldReleases,
+  parseUpstream,
+  releasesGraphql,
+  searchUpstream,
+  sortedReleases,
+  staleEntries,
+  staleFigures,
+} from "../../scripts/evidence.mjs";
 import {
   alsoMerged,
   mergedPrCount,
@@ -22,7 +31,10 @@ const root = resolve(import.meta.dirname, "../..");
 
 const node = (repo: string, number: number) => ({
   number,
+  title: `Change ${number}`,
+  url: `https://github.com/${repo}/pull/${number}`,
   baseRefName: "main",
+  mergedAt: "2026-01-02T03:04:05Z",
   repository: { nameWithOwner: repo, defaultBranchRef: { name: "main" } },
 });
 
@@ -31,6 +43,25 @@ test("parseUpstream refuses an empty, partial or truncated search, so the last g
   assert.throws(() => parseUpstream({ data: { search: { issueCount: 101, nodes: [node("a/b", 1)] } } }), /101/);
   const partial = { ...node("a/b", 1), baseRefName: null };
   assert.throws(() => parseUpstream({ data: { search: { issueCount: 1, nodes: [partial] } } }), /missing a field/);
+  assert.throws(
+    () => parseUpstream({ data: { search: { issueCount: 1, nodes: [{ ...node("a/b", 1), mergedAt: null }] } } }),
+    /missing a field/,
+  );
+});
+
+test("parseUpstream records each merge as a YYYY-MM-DD date", () => {
+  const [parsed] = parseUpstream({ data: { search: { issueCount: 1, nodes: [node("a/b", 1)] } } });
+  assert.equal(parsed.merged_at, "2026-01-02");
+});
+
+test("parseUpstream keeps each PR's title and URL, and refuses one without them", () => {
+  const [parsed] = parseUpstream({ data: { search: { issueCount: 1, nodes: [node("a/b", 7)] } } });
+  assert.equal(parsed.title, "Change 7");
+  assert.equal(parsed.url, "https://github.com/a/b/pull/7");
+  assert.throws(
+    () => parseUpstream({ data: { search: { issueCount: 1, nodes: [{ ...node("a/b", 7), title: "" }] } } }),
+    /missing a field/,
+  );
 });
 
 test("searchUpstream reads every page of the search", async () => {
@@ -47,7 +78,15 @@ test("searchUpstream reads every page of the search", async () => {
   );
 });
 
-const pr = (repo: string, number: number, base = "main") => ({ repo, number, base, default_branch: "main" });
+const pr = (repo: string, number: number, base = "main") => ({
+  repo,
+  number,
+  title: `Change ${number}`,
+  url: `https://github.com/${repo}/pull/${number}`,
+  base,
+  merged_at: "2026-01-02",
+  default_branch: "main",
+});
 
 test("the six showcase entries and also-merged line account for every curated repository once", () => {
   assert.deepEqual(
@@ -148,6 +187,82 @@ test("staleEntries lists card entries fetched more than 21 days ago, never a man
   assert.match(report, /`undated` was last fetched on no date/);
   assert.doesNotMatch(report, /`fresh`|`handmade`/);
   assert.equal(staleEntries("x", { fresh: { fetched_at: "2026-10-20" } }, "2026-10-29"), "");
+});
+
+test("staleFigures lists a figure older than 30 days whose source can change, never one read from a pull request", () => {
+  const card = `---
+title: Example
+figures:
+  old:
+    value: "30"
+    source: https://github.com/example/tool#what-it-found
+    as_of: "2026-09-01"
+  fresh:
+    value: "36"
+    source: https://github.com/example/tool#what-it-found
+    as_of: "2026-10-20"
+  pinned:
+    value: "40,228"
+    source: https://github.com/example/tool/pull/34
+    as_of: "2026-09-01"
+serves:
+  - builders
+story_figures:
+  story_old:
+    value: "6"
+    source: https://github.com/example/tool#speed
+    as_of: "2026-09-02"
+---
+`;
+  const report = staleFigures({ tool: card, plain: "---\ntitle: No figures\n---\n" }, "2026-10-29");
+  assert.match(report, /`tool` `old` is from 2026-09-01: https:\/\/github.com\/example\/tool#what-it-found/);
+  assert.match(report, /`tool` `story_old` is from 2026-09-02/);
+  assert.doesNotMatch(report, /`fresh`|`pinned`|`plain`|builders/);
+  assert.equal(staleFigures({ plain: "---\ntitle: No figures\n---\n" }, "2026-10-29"), "");
+});
+
+test("foldReleases counts published releases only, keeps the latest, and reports the next page", () => {
+  const repos = ["a/b", "a/c"];
+  const node = (tagName: string, publishedAt: string, flags = {}) => ({
+    tagName,
+    publishedAt,
+    isDraft: false,
+    isPrerelease: false,
+    ...flags,
+  });
+  const page = (nodes: object[], next: string | null = null) => ({
+    releases: { nodes, pageInfo: { hasNextPage: !!next, endCursor: next } },
+  });
+  const acc = {};
+  const more = foldReleases(
+    acc,
+    {
+      data: {
+        r0: page(
+          [
+            node("v1.3.0-rc1", "2026-06-01T00:00:00Z", { isPrerelease: true }),
+            node("v1.2.0", "2026-05-06T07:08:09Z"),
+            node("v9", "2026-07-01T00:00:00Z", { isDraft: true }),
+          ],
+          "c1",
+        ),
+        r1: page([]),
+      },
+    },
+    repos,
+  );
+  assert.deepEqual(more, { "a/b": "c1" });
+  foldReleases(acc, { data: { r0: page([node("v1.1.0", "2026-04-01T00:00:00Z")]) } }, ["a/b"]);
+  assert.deepEqual(sortedReleases(acc), { "a/b": { tag: "v1.2.0", published: "2026-05-06", count: 2 } });
+  assert.match(
+    releasesGraphql(repos, { "a/c": "x" }),
+    /r1: repository\(owner: "a", name: "c"\) \{ releases\(first: 100, after: "x"/,
+  );
+  assert.throws(() => foldReleases({}, {}, repos), /no data/);
+  assert.throws(
+    () => foldReleases({}, { data: { r0: page([{ tagName: "v1", isDraft: false, isPrerelease: false }]) } }, ["a/b"]),
+    /missing a field/,
+  );
 });
 
 test("the CV's pull request count is the sum of every upstream entry's PRs", () => {
