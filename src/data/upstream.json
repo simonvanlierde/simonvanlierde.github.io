@@ -357,13 +357,13 @@
       "default_branch": "master"
     },
     {
-      "repo": "Pseudomanifold/latex-credits",
+      "repo": "Pseudomanifold/contributor-credits",
       "number": 13,
       "base": "main",
       "default_branch": "main"
     },
     {
-      "repo": "Pseudomanifold/latex-credits",
+      "repo": "Pseudomanifold/contributor-credits",
       "number": 14,
       "base": "main",
       "default_branch": "main"
