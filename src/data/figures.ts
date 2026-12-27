@@ -1,4 +1,4 @@
-import type { Figure } from "./projectSchema.ts";
+import { type Figure, projectMetadata } from "./projectSchema.ts";
 import { sourceRecord } from "./provenance.ts";
 
 // Figures on the index sheet that are not project-card figures.
@@ -13,6 +13,11 @@ export const participants: Figure = {
   as_of: "2026-10-10",
 };
 
+const figureDates = (cards: { data: { figures?: Record<string, Figure> } }[]) =>
+  cards.flatMap((p) => Object.values(p.data.figures ?? {}).map((f) => f.as_of));
+
+const newest = (dates: (string | undefined)[]) => dates.filter(Boolean).sort().at(-1);
+
 /**
  * The index sheet's date: the newest of the CV export, the R9lab counts and every figure on the
  * sheet, so the title block is never older than a number below it.
@@ -22,6 +27,20 @@ export function indexDated(
   statsAsOf: string,
   featured: { data: { figures?: Record<string, Figure> } }[],
 ): string | undefined {
-  const figures = featured.flatMap((p) => Object.values(p.data.figures ?? {}).map((f) => f.as_of));
-  return [exported, statsAsOf, participants.as_of, ...figures].filter(Boolean).sort().at(-1);
+  return newest([exported, statsAsOf, participants.as_of, ...figureDates(featured)]);
+}
+
+/**
+ * The archive's date: the newest of the CV export, every figure on its cards and every "Retrieved"
+ * date under their citations.
+ */
+export function archiveDated(
+  exported: string | undefined,
+  archived: { data: { repo: string; figures?: Record<string, Figure> } }[],
+): string | undefined {
+  const retrieved = archived.map((p) => {
+    const id = projectMetadata(p.data.repo)?.sourceId;
+    return id ? sourceRecord(id)?.retrieved_at?.slice(0, 10) : undefined;
+  });
+  return newest([exported, ...figureDates(archived), ...retrieved]);
 }
