@@ -1,12 +1,13 @@
 name: Social card render
 
 # The render test pulls a 2 GB Playwright image, so it runs only when the generator
-# changes, not on every pull request. tests/unit/socialCard.test.ts skips it elsewhere.
+# or the lockfile, which sets the image version, changes. tests/unit/socialCard.test.ts skips it elsewhere.
 on:
   pull_request:
     paths:
       - "scripts/social-card/**"
       - "tests/unit/socialCard.test.ts"
+      - "pnpm-lock.yaml"
   workflow_dispatch:
 
 permissions:
@@ -30,7 +31,6 @@ jobs:
         uses: pnpm/setup@a0881977cd8ea73b1ed212236c99ca10dcc80cf4 # v3
         with:
           runtime: node@26
-          cache: true
           install: false
 
       - name: Install dependencies

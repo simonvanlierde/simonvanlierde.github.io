@@ -1,16 +1,17 @@
 // Refreshes the card close-ups (`pnpm fetch:cards`): for each featured card with a demo, cuts a close-up from the
 // demo page's social card (og:image) at the card's `image_focus`, writes it to src/assets/cards/<id>.png and records
 // it in src/data/cardImages.json. An entry marked `"manual": true` is a hand-made close-up: it is kept as it is and
-// never fetched. A card whose fetch fails keeps its last good entry, with a ::warning::; a page with no og:image
-// drops its entry.
+// never fetched. A card whose fetch fails, or whose page has lost its og:image, keeps its last good entry, with a
+// ::warning::. A page that never had one gets no entry.
 
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import process from "node:process";
 import sharp from "sharp";
 import { CLOSE_UP_ASPECT, closeUp, parseSocialCard } from "./cards.mjs";
+import { readJson, metadataRoot as root } from "./metadata.mjs";
 import { readCards } from "./projectCards.mjs";
 
-const root = resolve(import.meta.dirname, "..");
 const assetsDir = resolve(root, "src/assets/cards");
 const out = resolve(root, "src/data/cardImages.json");
 // Twice the close-up's 15rem (240px) on the card, for sharp screens.
@@ -26,7 +27,9 @@ const previous = await readFile(out, "utf8").then(JSON.parse, () => ({}));
 const next = {};
 const today = new Date().toISOString().slice(0, 10);
 
-for (const { id, card } of await readCards()) {
+// METADATA_CARDS is for the tests.
+const cards = process.env.METADATA_CARDS ? await readJson(process.env.METADATA_CARDS, []) : await readCards();
+for (const { id, card } of cards) {
   // A hand-made image is kept whatever the card says, so a refresh never deletes it.
   if (previous[id]?.manual) {
     next[id] = previous[id];
@@ -37,6 +40,7 @@ for (const { id, card } of await readCards()) {
     // Resolve against the URL after redirects: a demo without its trailing slash moves ./og.png up a level.
     const page = await get(card.demo);
     const source = parseSocialCard(await page.text(), page.url);
+    if (!source && previous[id]) throw new Error(`${page.url} has no https og:image`);
     if (!source) continue;
     const image = sharp(Buffer.from(await (await get(source)).arrayBuffer()));
     const region = closeUp(await image.metadata(), card.image_focus);

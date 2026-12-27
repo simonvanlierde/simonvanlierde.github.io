@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import process from "node:process";
 import { test } from "node:test";
 import { promisify } from "node:util";
-import { evidenceDrift, parseUpstream, staleEntries } from "../../scripts/evidence.mjs";
+import { evidenceDrift, parseUpstream, searchUpstream, staleEntries } from "../../scripts/evidence.mjs";
 import {
   alsoMerged,
   mergedPrCount,
@@ -33,6 +33,20 @@ test("parseUpstream refuses an empty, partial or truncated search, so the last g
   assert.throws(() => parseUpstream({ data: { search: { issueCount: 1, nodes: [partial] } } }), /missing a field/);
 });
 
+test("searchUpstream reads every page of the search", async () => {
+  const pages: Record<string, object> = {
+    first: { issueCount: 2, pageInfo: { hasNextPage: true, endCursor: "p2" }, nodes: [node("a/b", 1)] },
+    p2: { issueCount: 2, pageInfo: { hasNextPage: false, endCursor: "end" }, nodes: [node("a/b", 2)] },
+  };
+  const body = await searchUpstream(async ({ variables }: { variables: { after: string | null } }) => ({
+    data: { search: pages[variables.after ?? "first"] },
+  }));
+  assert.deepEqual(
+    parseUpstream(body).map((found: { number: number }) => found.number),
+    [1, 2],
+  );
+});
+
 const pr = (repo: string, number: number, base = "main") => ({ repo, number, base, default_branch: "main" });
 
 test("the six showcase entries and also-merged line account for every curated repository once", () => {
@@ -51,6 +65,7 @@ test("the six showcase entries and also-merged line account for every curated re
       "brightway-lca/brightway2-io",
       "brightway-lca/bw_processing",
       "brightway-lca/matrix_utils",
+      "brightway-lca/bw_simapro_csv",
       "brightway-lca/stats_arrays",
       "brightway-lca/bw_timex",
     ],

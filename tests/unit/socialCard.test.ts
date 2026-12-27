@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, statSync } from "node:fs";
+import { mkdtempSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 import { test } from "node:test";
 import sharp from "sharp";
-import { MAX_BYTES, parse, render } from "../../scripts/social-card/card.mjs";
+import { IMAGE, MAX_BYTES, parse, render } from "../../scripts/social-card/card.mjs";
 
 const ok: Record<string, string> = {
   visual: "public/og.png",
@@ -32,6 +32,11 @@ test("needs a visual or a mark", () => {
 test("rejects a missing visual", () => {
   assert.throws(() => parse(argv({ ...ok, visual: "nope.png" })), /visual not found/);
   assert.throws(() => parse(argv({ ...ok, mark: "nope.svg" })), /mark not found/);
+});
+
+test("renders in the image for the locked Playwright version", () => {
+  const [, locked] = readFileSync("pnpm-lock.yaml", "utf8").match(/'@playwright\/test@([^']+)':/) ?? [];
+  assert.equal(IMAGE, `mcr.microsoft.com/playwright:v${locked}-noble`);
 });
 
 // Pulls a 2 GB image, so it runs only when asked: CARD_RENDER=1 pnpm test, and in social-card.yml.
