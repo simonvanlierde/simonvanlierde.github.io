@@ -173,7 +173,7 @@ export const upstream: UpstreamProject[] = [
   },
   {
     name: "latex-credits",
-    repo: "Pseudomanifold/latex-credits",
+    repo: "Pseudomanifold/contributor-credits",
     what: "kept escaped characters in author names from breaking compilation or changing the printed name, and prepared the package for CTAN with a manual and an upload bundle",
     prs: [13, 14],
   },
