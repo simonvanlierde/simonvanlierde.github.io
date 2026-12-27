@@ -92,7 +92,11 @@ test("rejects a functional_unit or method.model that is present but not text", (
     return warnings;
   };
   for (const value of [1, null, "", " ", ["one page view"], {}]) {
-    assert.deepEqual(problems(value, "swd v4"), ["line 1: run.functional_unit must be text"], JSON.stringify(value));
+    assert.deepEqual(
+      problems(value, "swd v4"),
+      ["line 1: run.functional_unit must be text with a letter or digit"],
+      JSON.stringify(value),
+    );
     assert.deepEqual(
       problems("one page view", value),
       ["line 1: co2 method.model must be text"],
@@ -127,6 +131,49 @@ test("shows a CO₂e range with its method and date, never a bare point value", 
   assert.deepEqual(projectImpact("https://github.com/example/site", { "page-view": narrow }), []);
 });
 
+test("shows no line for a negative or infinite bound", () => {
+  const { "page-view": record } = latestRecords(fixture);
+  for (const [unit, low, high] of [
+    ["g{CO2-eq}", -5000, -1000],
+    ["g{CO2-eq}", -1, 2],
+    ["kg{CO2-eq}", 1, 1e308],
+  ] as const) {
+    const changed = structuredClone(record);
+    Object.assign(changed.measures["impact.swd.carbon_operational"], { unit, uncertainty: { low, high } });
+    assert.deepEqual(projectImpact("https://github.com/example/site", { "page-view": changed }), [], `${low}–${high}`);
+  }
+});
+
+test("names what the range is per when functional_unit has stray spaces or only an article", () => {
+  const { "page-view": record } = latestRecords(fixture);
+  for (const functional_unit of ["one ", " one page view ", "one  page view"]) {
+    const changed = structuredClone(record);
+    changed.run.functional_unit = functional_unit;
+    const [line] = projectImpact("https://github.com/example/site", { "page-view": changed });
+    assert.match(line.text, / per page view, modelled /, JSON.stringify(functional_unit));
+  }
+});
+
+const withKind = (kind: string) => {
+  const record = JSON.parse(fixture.split("\n")[0]);
+  record.run.kind = kind;
+  return JSON.stringify(record);
+};
+
+test("rejects a run.kind without a letter or digit", () => {
+  const warnings: string[] = [];
+  assert.deepEqual(
+    latestRecords(withKind("-"), (problem: string) => warnings.push(problem)),
+    {},
+  );
+  assert.deepEqual(warnings, ["line 1: run.kind needs a letter or digit"]);
+});
+
+test("keeps a run.kind that is also an object property name", () => {
+  const latest = latestRecords(["constructor", "__proto__", "page-view"].map(withKind).join("\n"));
+  assert.deepEqual(Object.keys(JSON.parse(JSON.stringify(latest))), ["constructor", "__proto__", "page-view"]);
+});
+
 test("refresh writes records, drops a 404 and keeps the last records of a failed fetch", async () => {
   const root = resolve(import.meta.dirname, "../..");
   const dir = await mkdtemp(join(tmpdir(), "impact-refresh-"));
@@ -139,11 +186,24 @@ test("refresh writes records, drops a 404 and keeps the last records of a failed
     await symlink(join(root, "node_modules"), join(dir, "node_modules"));
     for (const script of ["impact.mjs", "fetch-impact.mjs", "projectCards.mjs"])
       await cp(join(root, "scripts", script), join(dir, "scripts", script));
-    for (const id of ["records", "missing", "unavailable", "new-unavailable", "all-invalid", "stale-invalid"])
+    for (const id of [
+      "records",
+      "missing",
+      "unavailable",
+      "new-unavailable",
+      "all-invalid",
+      "stale-invalid",
+      "stale-empty",
+    ])
       await writeFile(join(dir, `src/content/projects/${id}.md`), `---\nrepo: ${repo(id)}\n---\n`);
     await writeFile(
       join(dir, "src/data/impact.json"),
-      JSON.stringify({ [repo("missing")]: old, [repo("unavailable")]: old, [repo("stale-invalid")]: old }),
+      JSON.stringify({
+        [repo("missing")]: old,
+        [repo("unavailable")]: old,
+        [repo("stale-invalid")]: old,
+        [repo("stale-empty")]: old,
+      }),
     );
     await writeFile(join(dir, "records.jsonl"), fixture);
     await writeFile(
@@ -153,6 +213,7 @@ test("refresh writes records, drops a 404 and keeps the last records of a failed
       if (!url.endsWith('/impact/impact.jsonl')) throw new Error('unexpected URL ' + url);
       if (url.includes('/example/records/')) return new Response(readFileSync('records.jsonl', 'utf8'));
       if (url.includes('-invalid/')) return new Response('not json\\n');
+      if (url.includes('-empty/')) return new Response(' \\n');
       if (url.includes('unavailable/')) return new Response('', {status: 503});
       return new Response('', {status: 404});
     };`,
@@ -161,11 +222,16 @@ test("refresh writes records, drops a 404 and keeps the last records of a failed
       cwd: dir,
     });
     const next = JSON.parse(await readFile(join(dir, "src/data/impact.json"), "utf8"));
-    assert.deepEqual(Object.keys(next).sort(), [repo("records"), repo("stale-invalid"), repo("unavailable")], stdout);
+    assert.deepEqual(
+      Object.keys(next).sort(),
+      [repo("records"), repo("stale-empty"), repo("stale-invalid"), repo("unavailable")],
+      stdout,
+    );
     assert.deepEqual(next[repo("records")], latestRecords(fixture));
     assert.equal(next[repo("records")]["page-view"].run.duration_s, undefined, "a field the site does not read");
     assert.deepEqual(next[repo("unavailable")], old);
     assert.deepEqual(next[repo("stale-invalid")], old);
+    assert.deepEqual(next[repo("stale-empty")], old);
     assert.match(stdout, /::warning::fetch-impact: records\.md: skipped line 2: not JSON/);
   } finally {
     await rm(dir, { recursive: true, force: true });

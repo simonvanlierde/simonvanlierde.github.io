@@ -3,6 +3,8 @@
 const methodKinds = new Set(["measured", "modelled", "estimated"]);
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 const isText = (value) => typeof value === "string" && value.trim() !== "";
+// The card prints these after "per", so punctuation alone would leave a gap.
+const hasWord = (value) => typeof value === "string" && /[\p{L}\p{N}]/u.test(value);
 const isNumber = (value) => typeof value === "number" && Number.isFinite(value);
 // RFC 3339 date-time, the schema's `format: "date-time"`: a full date and time with a Z or ±hh:mm offset.
 // Leap seconds (:60) are rejected, since Date cannot hold them.
@@ -42,7 +44,9 @@ export function recordProblem(record) {
   const { run, measures } = record;
   if (!isObject(run) || !isText(run.kind) || !isText(run.name) || !isDateTime(run.start_time))
     return "run needs a name, a kind and an RFC 3339 start_time";
-  if (run.functional_unit !== undefined && !isText(run.functional_unit)) return "run.functional_unit must be text";
+  if (!hasWord(run.kind)) return "run.kind needs a letter or digit";
+  if (run.functional_unit !== undefined && !hasWord(run.functional_unit))
+    return "run.functional_unit must be text with a letter or digit";
   if (!isObject(measures) || Object.keys(measures).length === 0) return "no measures";
   for (const [slug, measure] of Object.entries(measures)) {
     const problem = measureProblem(slug, measure);
@@ -59,7 +63,8 @@ export function recordProblem(record) {
  * @returns {Record<string, import("../src/data/projectSchema.ts").RunRecord>}
  */
 export function latestRecords(text, warn = () => undefined) {
-  const latest = {};
+  // A Map, since a kind may be named like an object property ("constructor").
+  const latest = new Map();
   for (const [index, line] of text.split("\n").entries()) {
     if (line.trim() === "") continue;
     let record;
@@ -74,15 +79,15 @@ export function latestRecords(text, warn = () => undefined) {
       warn(`line ${index + 1}: ${problem}`);
       continue;
     }
-    const kept = latest[record.run.kind];
+    const kept = latest.get(record.run.kind);
     if (kept && Date.parse(record.run.start_time) < Date.parse(kept.run.start_time)) continue;
     // Other record and run fields a repository logs are not committed here; measures are kept whole.
     const { kind, name, start_time, functional_unit } = record.run;
-    latest[kind] = {
+    latest.set(kind, {
       schema_version: record.schema_version,
       run: { kind, name, start_time, ...(functional_unit !== undefined && { functional_unit }) },
       measures: record.measures,
-    };
+    });
   }
-  return latest;
+  return Object.fromEntries(latest);
 }

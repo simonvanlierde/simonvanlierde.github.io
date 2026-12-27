@@ -44,7 +44,8 @@ const twoDigits = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 2 }
  * One line per run record that has a CO2e measure with a low and high bound, such as
  * "24–29 mg CO2e per page view, modelled (Sustainable Web Design v4)". A measure with
  * no range, or a range too narrow to show at two significant digits, gives no line,
- * so the site never shows a bare point value. CO2e, not CO₂e: osifont has no subscript two.
+ * so the site never shows a bare point value. A negative or infinite bound gives none either.
+ * CO2e, not CO₂e: osifont has no subscript two.
  */
 export function projectImpact(
   repo: string,
@@ -57,13 +58,14 @@ export function projectImpact(
     if (!found) return [];
     const grams = gramsPerUnit[found.unit];
     const [low, high] = [found.uncertainty.low ?? 0, found.uncertainty.high ?? 0].map((v) => v * grams);
+    if (low < 0 || !Number.isFinite(high)) return [];
     // Scale on the rounded high, so 999.7 g reads "1 kg", not "1,000 g".
     const [scale, unit] = high >= 999.5 ? [1e3, "kg"] : high >= 0.9995 ? [1, "g"] : [1e-3, "mg"];
     const [lo, hi] = [low, high].map((v) => twoDigits.format(v / scale));
     if (lo === hi) return [];
     const { kind, tool, version, model } = found.method;
     const swd = model?.match(/^swd v(\d+)/i);
-    const per = run.functional_unit?.replace(/^(one|a|an) /i, "") ?? run.kind.replaceAll("-", " ");
+    const per = run.functional_unit?.trim().replace(/^(one|a|an)(\s+|$)/i, "") || run.kind.replaceAll("-", " ");
     return [
       {
         text: `${lo}–${hi} ${unit} CO2e per ${per}, ${kind} (${swd ? `Sustainable Web Design v${swd[1]}` : `${tool} ${version}`})`,

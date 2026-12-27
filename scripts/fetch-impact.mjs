@@ -18,13 +18,12 @@ const refreshed = await Promise.all(
       const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
       if (response.status === 404) return;
       if (!response.ok) throw new Error(`GET impact.jsonl returned ${response.status}`);
-      const text = await response.text();
-      const records = latestRecords(text, (problem) =>
+      const records = latestRecords(await response.text(), (problem) =>
         console.log(`::warning::fetch-impact: ${name}: skipped ${problem}`),
       );
       if (Object.keys(records).length) return [card.repo, records];
-      // A body with no valid line is more likely a schema change than a wiped history.
-      if (text.trim() && previous[card.repo]) return [card.repo, previous[card.repo]];
+      // A file with no valid line is more likely a schema change or a failed write than a wiped history.
+      if (previous[card.repo]) return [card.repo, previous[card.repo]];
     } catch (error) {
       console.log(`::warning::fetch-impact: ${name}: ${error.message}. Keeping its last records.`);
       if (previous[card.repo]) return [card.repo, previous[card.repo]];
