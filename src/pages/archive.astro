@@ -8,6 +8,7 @@ import SheetNav from "../components/SheetNav.astro";
 import TitleBlock from "../components/TitleBlock.astro";
 import UpstreamList from "../components/UpstreamList.astro";
 import { cv } from "../data/cv.ts";
+import { archiveDated } from "../data/figures.ts";
 import { figureParts, relatedCards } from "../data/projectSchema.ts";
 import { archiveJsonLd } from "../data/schemaOrg.ts";
 import { alsoMerged, upstreamShowcase } from "../data/upstream.ts";
@@ -63,5 +64,5 @@ const destination = (id: string) =>
       <p class="also-merged">{alsoMerged.map((project, i) => <>{i > 0 && "; "}<a href={`https://github.com/${project.repo}/pulls?q=is%3Apr+is%3Amerged+author%3Asimonvanlierde`}>{project.name} ({project.prs.length} PR{project.prs.length === 1 ? "" : "s"})</a></>)}</p>
     </section>
   </main>
-  <TitleBlock title={cv.basics.name} docType="Project archive" sheet="3 OF 4" turn={{ href: "/notes/", label: "sheet 4, notes", dir: "next" }} dated={cv.exported && isoDay(cv.exported)} />
+  <TitleBlock title={cv.basics.name} docType="Project archive" sheet="3 OF 4" turn={{ href: "/notes/", label: "sheet 4, notes", dir: "next" }} dated={archiveDated(cv.exported && isoDay(cv.exported), archived)} />
 </Base>

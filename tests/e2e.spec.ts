@@ -437,6 +437,27 @@ test.describe("disassembly chart", () => {
     await expect(tip).toHaveText(labels[last]);
   });
 
+  test("a key pressed with a modifier stays the browser's", async ({ page }) => {
+    // Alt+Left goes back a page; the chart took it and moved the tooltip instead.
+    const chart = page.locator('svg[role="img"]');
+    await chart.focus();
+    await page.keyboard.press("ArrowRight");
+    const tip = page.locator(".chart__tip-title");
+    const second = await tip.textContent();
+    await chart.evaluate((svg) => {
+      // Record whether the chart took the key, then stop Chromium from acting on it.
+      svg.parentElement?.addEventListener("keydown", (e) => {
+        svg.setAttribute("data-taken", String(e.defaultPrevented));
+        e.preventDefault();
+      });
+    });
+    for (const key of ["Alt+ArrowLeft", "Control+Home", "Meta+ArrowLeft", "Shift+End"]) {
+      await page.keyboard.press(key);
+      await expect(chart, key).toHaveAttribute("data-taken", "false");
+      await expect(tip, key).toHaveText(second ?? "");
+    }
+  });
+
   test("month labels never overlap on a phone, and the latest keeps its label", async ({ page }) => {
     // Overlapping labels read as one word.
     await page.setViewportSize({ width: 390, height: 844 });

@@ -211,6 +211,8 @@ export default function DisassemblyChart({
           }}
           onBlur={() => setActive(null)}
           onKeyDown={(e) => {
+            // Alt+Left and the like belong to the browser.
+            if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
             const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
             if (step) {
               setActive((i) => Math.min(series.length - 1, Math.max(0, (i ?? 0) + step)));

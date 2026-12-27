@@ -21,6 +21,8 @@ is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The archive is dated by the newest figure or download it shows, not only by the CV export.
+- The R9lab chart leaves shortcuts such as Alt+Left to the browser.
 - Project metadata refresh accepts CodeMeta contribution roles alongside authors, including CRediT Matrix exports.
 - Project metadata refreshes keep the last accepted citation and source record when
   an upstream file loses its name, author or licence. See [citations and source records](README.md#citations-and-source-records).

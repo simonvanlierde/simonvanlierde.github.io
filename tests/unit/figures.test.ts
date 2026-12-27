@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { indexDated, participants } from "../../src/data/figures.ts";
+import { archiveDated, indexDated, participants } from "../../src/data/figures.ts";
 import { figureParts, figureText } from "../../src/data/projectSchema.ts";
+import { sourceRecord } from "../../src/data/provenance.ts";
 
 const rooms = { value: "200", source: "https://example.org/capacity", as_of: "2026-10-21" };
 
@@ -32,4 +33,18 @@ test("the index is dated by its newest input, a card figure included", () => {
   assert.equal(indexDated("2026-10-29", "2026-10-26", [card("2026-11-01"), card("2026-10-01")]), "2026-11-01");
   assert.equal(indexDated(undefined, "2026-10-26", [{ data: {} }]), "2026-10-26");
   assert.equal(indexDated(undefined, "2000-01-01", []), participants.as_of);
+});
+
+test("the archive is dated by its newest input: the CV, a card figure or a metadata download", () => {
+  const card = (as_of: string, repo = "https://github.com/example/no-metadata") => ({
+    data: { repo, figures: { n: { value: "1", source: "https://example.org", as_of } } },
+  });
+  assert.equal(archiveDated("2026-10-29", [card("2026-11-01"), card("2026-10-01")]), "2026-11-01");
+  assert.equal(archiveDated("2026-11-16", [card("2026-11-01")]), "2026-11-16");
+  const retrieved = sourceRecord("codemeta-citesync")?.retrieved_at?.slice(0, 10);
+  assert.ok(retrieved);
+  assert.equal(
+    archiveDated("2000-01-01", [card("2000-01-02", "https://github.com/simonvanlierde/citesync")]),
+    retrieved,
+  );
 });
