@@ -3,16 +3,30 @@
 // parseUpstream throws on a response it does not recognise; the caller then keeps the last good file.
 
 /** The merged pull requests in other people's repos, one search. */
-export const upstreamQuery = "author:simonvanlierde is:pr is:merged -user:simonvanlierde -user:CMLPlatform";
+const upstreamQuery = "author:simonvanlierde is:pr is:merged -user:simonvanlierde -user:CMLPlatform";
 
-export const upstreamGraphql = `query($q: String!) { search(query: $q, type: ISSUE, first: 100) { issueCount
+const upstreamGraphql = `query($q: String!, $after: String) {
+  search(query: $q, type: ISSUE, first: 100, after: $after) { issueCount pageInfo { hasNextPage endCursor }
   nodes { ... on PullRequest { number baseRefName repository { nameWithOwner defaultBranchRef { name } } } } } }`;
+
+/** Every page of the search as one response body. `post` sends a GraphQL request and returns the parsed body. */
+export async function searchUpstream(post) {
+  const nodes = [];
+  let search;
+  do {
+    const variables = { q: upstreamQuery, after: search?.pageInfo.endCursor ?? null };
+    search = (await post({ query: upstreamGraphql, variables }))?.data?.search;
+    if (!Array.isArray(search?.nodes)) throw new Error("search returned no pull requests");
+    nodes.push(...search.nodes);
+  } while (search.pageInfo.hasNextPage);
+  return { data: { search: { issueCount: search.issueCount, nodes } } };
+}
 
 /** GitHub GraphQL search response to a sorted list of merged PRs. */
 export function parseUpstream(body) {
   const search = body?.data?.search;
   if (!Array.isArray(search?.nodes) || search.nodes.length === 0) throw new Error("search returned no pull requests");
-  // shortcut: one page of 100; page with `after` once the count passes it.
+  // GitHub returns at most 1000 results for a search, whatever the count.
   if (search.issueCount > search.nodes.length) {
     throw new Error(`search found ${search.issueCount} pull requests but returned ${search.nodes.length}`);
   }

@@ -33,11 +33,13 @@ export function closeUp({ width, height }, { x = 0.5, y = 0.5, zoom = 1 } = {}) 
   let w = width / zoom;
   let h = w / CLOSE_UP_ASPECT;
   if (h > height) [h, w] = [height, height * CLOSE_UP_ASPECT];
+  // Round the size first: rounded apart, position and size can add up to a pixel more than the card.
+  [w, h] = [Math.round(w), Math.round(h)];
   const clamp = (v, max) => Math.round(Math.min(Math.max(v, 0), max));
   return {
     left: clamp(x * width - w / 2, width - w),
     top: clamp(y * height - h / 2, height - h),
-    width: Math.round(w),
-    height: Math.round(h),
+    width: w,
+    height: h,
   };
 }

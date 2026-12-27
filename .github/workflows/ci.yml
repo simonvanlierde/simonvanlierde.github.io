@@ -33,7 +33,6 @@ jobs:
         uses: pnpm/setup@a0881977cd8ea73b1ed212236c99ca10dcc80cf4 # v3
         with:
           runtime: node@26
-          cache: true
           install: false
 
       - name: Install dependencies
@@ -49,7 +48,11 @@ jobs:
           version: "0.13.6"
           python-version: "3.13"
           enable-cache: true
+          save-cache: ${{ github.ref_name == github.event.repository.default_branch }}
           cache-dependency-glob: scripts/metadata.py.lock
+
+      - name: Check license files
+        run: uvx --exclude-newer "7 days" reuse@6.2.0 lint
 
       - name: Check the site citation
         run: pnpm gen:citation && git diff --exit-code -- CITATION.cff
@@ -93,21 +96,21 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # Uploads a PR's build as a version of the preview Worker in wrangler.jsonc,
-  # at a stable pr-<number> URL that the PR shows as its deployment. Fork PRs
-  # never get the token, so they skip with a notice, as does a missing secret.
-  # The secrets live in the `preview` environment.
-  # Drafts get no preview; preview-retire.yml takes it down when a PR turns
-  # draft or closes.
+  # Deploys a PR's build as its own Worker, simonvanlierde-site-pr-<number>, which
+  # the PR shows as its deployment. Fork PRs never get the token, so they skip
+  # with a notice, as does a missing secret. The secrets live in the `preview`
+  # environment. Drafts get no preview; preview-retire.yml deletes the Worker
+  # when a PR turns draft or closes.
   preview:
-    if: github.event_name == 'pull_request' && !github.event.pull_request.draft
-    # Shares preview-retire.yml's group: a retire cancels an upload in flight, then points the alias at the closed page.
+    # Bot PRs (Renovate) and bot pushes get no preview, so their code never runs with the token.
+    if: github.event_name == 'pull_request' && !github.event.pull_request.draft && !endsWith(github.event.pull_request.user.login, '[bot]') && !endsWith(github.actor, '[bot]')
+    # Shares preview-retire.yml's group, so a retire waits for a deploy in flight.
     concurrency:
       group: preview-${{ github.event.pull_request.number }}
     needs: check
     permissions:
       contents: read
-      pull-requests: read # the gate rereads the PR's state
+      pull-requests: read # to re-read the PR's state before the deploy
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -119,16 +122,9 @@ jobs:
         env:
           TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-        # The event's draft flag is from when CI started. A PR that closed or turned draft while
-        # `check` ran is already retired, and uploading now would bring its preview back.
         run: |
           if [ "$FORK" = "true" ] || [ -z "$TOKEN" ]; then
             echo "::notice::Preview skipped: fork PR or CLOUDFLARE_API_TOKEN not set."
-            echo "run=false" >> "$GITHUB_OUTPUT"
-          elif [ "$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR}" --jq '"\(.state) \(.draft)"')" != "open false" ]; then
-            echo "::notice::Preview skipped: PR ${PR} closed or turned draft while CI ran."
             echo "run=false" >> "$GITHUB_OUTPUT"
           else
             echo "run=true" >> "$GITHUB_OUTPUT"
@@ -145,7 +141,6 @@ jobs:
         uses: pnpm/setup@a0881977cd8ea73b1ed212236c99ca10dcc80cf4 # v3
         with:
           runtime: node@26
-          cache: true
           install: false
 
       # wrangler comes from the lockfile, so its dependencies are pinned and Renovate updates them.
@@ -166,8 +161,20 @@ jobs:
         run: |
           printf '/*\n  X-Robots-Tag: noindex\n' > dist/_headers
 
+      # The event's draft flag is from when CI started. A PR that closed or turned draft since is
+      # already retired, and deploying now would bring its preview back. A step of its own, so the
+      # deploy never holds GH_TOKEN.
       - if: steps.gate.outputs.run == 'true'
-        name: Upload Worker version
+        name: Check that the PR is still open and ready
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: .github/scripts/pr-still-open.sh
+
+      - if: steps.gate.outputs.run == 'true' && steps.pr.outputs.open == 'true'
+        name: Deploy preview Worker
         id: upload
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -175,25 +182,13 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           SHA: ${{ github.event.pull_request.head.sha }}
         # pipefail: the default shell takes the pipe's status from tee, so a
-        # refused upload would otherwise pass.
+        # refused deploy would otherwise pass.
         run: |
           set -o pipefail
-          upload() {
-            pnpm exec wrangler versions upload --preview-alias "pr-$PR" --message "PR $PR at $SHA" 2>&1 | tee upload.log
-          }
-          if ! upload; then
-            # Only an existing Worker takes versions. Create it once with a
-            # placeholder page, so its own workers.dev address never serves a PR.
-            grep -q 'does not yet exist' upload.log || exit 1
-            mkdir placeholder
-            cp dist/_headers placeholder/
-            echo 'Pull request previews of simonvanlierde.com live at pr-NUMBER addresses.' > placeholder/index.html
-            pnpm exec wrangler deploy --assets placeholder
-            upload
-          fi
-          url=$(grep 'Version Preview Alias URL:' upload.log | grep -Eo 'https://[^ ]+' || true)
+          pnpm exec wrangler deploy --name "simonvanlierde-site-pr-$PR" --message "PR $PR at $SHA" 2>&1 | tee deploy.log
+          url=$(grep -Eo 'https://[^ ]+\.workers\.dev' deploy.log | head -n 1 || true)
           if [ -z "$url" ]; then
-            echo "::error::Version uploaded, but wrangler printed no alias URL. Check preview_urls and workers_dev in wrangler.jsonc."
+            echo "::error::Deployed, but wrangler printed no workers.dev address. Check workers_dev in wrangler.jsonc."
             exit 1
           fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
