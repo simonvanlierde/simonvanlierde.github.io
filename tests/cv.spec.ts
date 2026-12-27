@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import { parse } from "yaml";
 import { formatPeriod } from "../src/components/cvPeriod.ts";
 import { listablePublications, PublicationSchema } from "../src/data/publications.ts";
+import { talkProgrammes } from "../src/data/talkProgrammes.ts";
 import { mergedPrCount } from "../src/data/upstream.ts";
 
 // Read the export instead of hard-coding it, so the tests check the page against
@@ -88,6 +89,18 @@ test("each talk lists its event and keeps any exported DOI", async ({ page }) =>
       talk.doi ? [`https://doi.org/${talk.doi}`] : [],
     );
   }
+});
+
+// The links match text in the exported CV, so a reworded export would drop them silently.
+test("every programme link still matches the exported CV", async ({ page }) => {
+  for (const [event, { href }] of Object.entries(talkProgrammes)) {
+    const entry = page.locator(".cv-entry").filter({ hasText: event });
+    await expect(entry.getByRole("link", { name: `for ${event}` })).toHaveAttribute("href", href);
+  }
+  await expect(page.getByRole("link", { name: "Utrecht HPC Spring School programme" })).toHaveAttribute(
+    "href",
+    "https://utrechtuniversity.github.io/hpc-spring-school/2026.html",
+  );
 });
 
 // A missing PDF export would ship a download button that 404s.

@@ -175,3 +175,41 @@ test("long notes expose contents and the monitoring diagram without JavaScript",
   await expect(page).toHaveURL(/#main$/);
   await page.close();
 });
+
+test("table cells never split a word across lines on a phone", async ({ page, request }) => {
+  const xml = await (await request.get("/notes/rss.xml")).text();
+  const paths = [...xml.matchAll(/<link>https:\/\/simonvanlierde\.com(\/notes\/.+?)<\/link>/g)].map((m) => m[1]);
+  expect(paths).toContain(POST);
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of paths) {
+      await page.goto(path);
+      const split = await page.locator(".note__body").evaluate((body) => {
+        // A narrow label column beside long text, so the check holds whichever notes carry a table.
+        body.insertAdjacentHTML(
+          "beforeend",
+          `<table><thead><tr><th>In the lab</th><th>In the project</th></tr></thead><tbody>
+          <tr><td>Onboarding notes</td><td>Short instructions the agent reads before it starts (<code>AGENTS.md</code>).</td></tr>
+          <tr><td>Calibration</td><td>The same checks run again on a server when changes are shared (continuous integration, or CI).</td></tr>
+          </tbody></table>`,
+        );
+        const words: string[] = [];
+        for (const cell of body.querySelectorAll("th, td")) {
+          const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+          while (walker.nextNode()) {
+            const text = walker.currentNode.textContent ?? "";
+            for (const word of text.matchAll(/[\p{L}\p{N}]+/gu)) {
+              const range = document.createRange();
+              range.setStart(walker.currentNode, word.index);
+              range.setEnd(walker.currentNode, word.index + word[0].length);
+              if (new Set(Array.from(range.getClientRects(), (rect) => rect.top)).size > 1) words.push(word[0]);
+            }
+          }
+        }
+        return words;
+      });
+      expect(split, `${path} at ${width}px`).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+  }
+});

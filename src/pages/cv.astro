@@ -8,6 +8,7 @@ import SiteHeader from "../components/SiteHeader.astro";
 import { cv, intro, cvPdf as pdf, profiles, sheetLead } from "../data/cv.ts";
 import { listablePublications } from "../data/publications.ts";
 import { cvJsonLd } from "../data/schemaOrg.ts";
+import { talkProgrammes } from "../data/talkProgrammes.ts";
 import Base from "../layouts/Base.astro";
 
 const {
@@ -28,18 +29,6 @@ const publications = listablePublications(cv.publications);
 
 const exportedLabel = exported ? formatIsoDate(exported) : null;
 const [profileLead, ...profileContext] = intro.split(/(?<=\.)\s+/);
-
-const talkProgrammes: Record<string, { label: string; href: string }> = {
-  "Open Science Festival 2026 (lightning talk)": {
-    label: "Programme",
-    href: "https://opensciencefestival.nl/programme-items/crowdsourcing-the-circular-economy-a-prototype-for-turning-product-disassembly-into-open-data-for-ai",
-  },
-  "Brightcon 2025": { label: "Programme and slides", href: "https://indico.d-d-s.ch/event/1/contributions/31/" },
-  "ISIE 2025": {
-    label: "Programme (PDF)",
-    href: "https://is4ie.org/resources/documents/127/download?v=1#page=8",
-  },
-};
 
 const sections = [
   { id: "experience-heading", label: "Experience", show: true },

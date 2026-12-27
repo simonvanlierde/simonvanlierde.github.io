@@ -144,7 +144,7 @@ const otherNotes = (await getCollection("notes", ({ id }) => id !== note.id))
 
   .note__body {
     margin-top: var(--space-m);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   .note__body :global(code) {
