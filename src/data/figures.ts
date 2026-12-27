@@ -1,4 +1,4 @@
-import { type Figure, projectMetadata } from "./projectSchema.ts";
+import { type Figure, projectImpact, projectMetadata } from "./projectSchema.ts";
 import { sourceRecord } from "./provenance.ts";
 
 // Figures on the index sheet that are not project-card figures.
@@ -31,8 +31,8 @@ export function indexDated(
 }
 
 /**
- * The archive's date: the newest of the CV export, every figure on its cards and every "Retrieved"
- * date under their citations.
+ * The archive's date: the newest of the CV export, every figure and CO2e record on its cards,
+ * and every "Retrieved" date under their citations.
  */
 export function archiveDated(
   exported: string | undefined,
@@ -42,5 +42,6 @@ export function archiveDated(
     const id = projectMetadata(p.data.repo)?.sourceId;
     return id ? sourceRecord(id)?.retrieved_at?.slice(0, 10) : undefined;
   });
-  return newest([exported, ...figureDates(archived), ...retrieved]);
+  const impact = archived.flatMap((p) => projectImpact(p.data.repo).map(({ at }) => at.slice(0, 10)));
+  return newest([exported, ...figureDates(archived), ...impact, ...retrieved]);
 }
