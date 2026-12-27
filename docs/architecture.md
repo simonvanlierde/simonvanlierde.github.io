@@ -86,7 +86,7 @@ When a PR closes or turns draft, `preview-retire.yml` deletes its Worker through
 
 The same issue lists what `scripts/evidence-drift.mjs` finds in `upstream.json`: a merged PR that is neither in `src/data/upstream.ts` nor in its `leftOut` list (a PR as `owner/repo#n`, or a whole repo as `owner/repo`), a listed PR the search no longer finds merged, and a `fetched_at` more than 21 days old. It does the same age check on each fetched entry in `cardImages.json` and `codemeta.json`, whose refresh keeps the last good entry when a fetch fails.
 
-Renovate opens one PR a month for minor and patch updates and merges it once CI passes, which triggers a deploy. Major updates get their own PRs and wait for me to merge them.
+Renovate opens one PR a month for minor and patch updates, and one a week that refreshes the lockfile. It merges both once CI passes, which triggers a deploy. Major updates get their own PRs and wait for me to merge them.
 
 ## Non-goals
 
