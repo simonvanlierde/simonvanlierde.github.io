@@ -2,10 +2,10 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "codemeta-drift",
-  "description": "Show where CodeMeta's crosswalk cells work as written and where they don't, check CodeMeta consistency, export JSON crosswalk mappings and SSSOM, and preview schema drift for review",
-  "version": "0.11.0",
+  "description": "Show where CodeMeta's crosswalk cells work as written and where they don't, check CodeMeta consistency, export reviewed JSON field mappings, write profiles and SSSOM, and preview schema drift for review",
+  "version": "0.12.0",
   "codeRepository": "https://github.com/simonvanlierde/codemeta-drift",
-  "datePublished": "2026-12-01",
+  "datePublished": "2026-12-12",
   "identifier": "https://doi.org/10.5281/zenodo.23774728",
   "license": "https://spdx.org/licenses/Apache-2.0",
   "keywords": [

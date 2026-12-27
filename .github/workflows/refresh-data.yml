@@ -1,8 +1,8 @@
 name: Refresh site data
 
 # Commits fresh R9lab figures to src/data/stats.json and my merged upstream PRs to
-# src/data/upstream.json, plus project CodeMeta and card images, then dispatches deploy.yml:
-# a push with the default GITHUB_TOKEN triggers no other workflow.
+# src/data/upstream.json, plus project CodeMeta, impact records and card images, then
+# dispatches deploy.yml: a push with the default GITHUB_TOKEN triggers no other workflow.
 
 on:
   schedule:
@@ -12,16 +12,28 @@ on:
 permissions:
   contents: read
 
+# What a refresh may change. The commit job copies nothing else from the build job.
+env:
+  FILES: |-
+    src/data/stats.json
+    src/data/upstream.json
+    src/data/cardImages.json
+    src/data/codemeta.json
+    src/data/impact.json
+    src/data/provenance.json
+    public/citations
+    public/provenance
+    CITATION.cff
+    src/assets/cards
+
 jobs:
+  # Runs dependency and image-decoding code, so it never holds a token that can write.
   refresh:
-    permissions:
-      contents: write # commit the refreshed snapshot
-      actions: write # dispatch deploy.yml
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      changed: ${{ steps.changes.outputs.changed }}
     steps:
-      # No stored credential: the fetch steps run dependency and image-decoding code, and only
-      # the push below needs the token.
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -46,7 +58,7 @@ jobs:
       - name: Fetch stats
         run: pnpm fetch:stats
 
-      # The GitHub search runs with this token.
+      # The GitHub search needs a token, but no permission: it reads public pull requests.
       - name: Fetch upstream PRs
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -58,33 +70,64 @@ jobs:
       - name: Fetch project metadata
         run: pnpm fetch:codemeta
 
+      - name: Fetch impact records
+        run: pnpm fetch:impact
+
       - name: Generate the site citation
         run: pnpm gen:citation
 
-      - name: Commit refreshed snapshots and deploy if changed
+      # fetched_at changes on every successful run, so this commits weekly. The
+      # drift check reads that stamp to see that the refresh still works.
+      - name: Check for changes
+        id: changes
+        run: |-
+          # shellcheck disable=SC2086 # FILES is a list of fixed paths.
+          changed=$(git ls-files --modified --others --exclude-standard -- $FILES)
+          if [ -z "$changed" ]; then
+            echo "No change in the site data."
+          else
+            echo "$changed"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # A snapshot the site cannot build from must not reach main.
+      - name: Build
+        if: steps.changes.outputs.changed == 'true'
+        run: pnpm build
+
+      # Every path in FILES, changed or not, so the commit job can see what was deleted.
+      - name: Upload the site data
+        if: steps.changes.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: site-data
+          path: ${{ env.FILES }}
+          if-no-files-found: error
+          retention-days: 7
+
+  # Holds the write token, so it installs no packages and runs only this repo's script.
+  commit:
+    needs: refresh
+    if: needs.refresh.outputs.changed == 'true'
+    permissions:
+      contents: write # push the refreshed snapshot
+      actions: write # dispatch deploy.yml
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # Outside the checkout, so an unexpected file cannot replace one of the repo's.
+      - name: Download the site data
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-data
+          path: ${{ runner.temp }}/site-data
+
+      - name: Commit the site data and deploy
         env:
           GH_TOKEN: ${{ github.token }}
-          FILES: src/data/stats.json src/data/upstream.json src/data/cardImages.json src/data/codemeta.json src/data/provenance.json public/citations public/provenance CITATION.cff src/assets/cards
-        # fetched_at changes on every successful run, so this commits weekly. The
-        # drift check reads that stamp to see that the refresh still works.
-        run: |-
-          changed=()
-          # shellcheck disable=SC2086 # FILES contains fixed path filters, not filenames to stage.
-          while IFS= read -r -d '' path; do
-            changed+=("$path")
-          done < <(git ls-files --modified --others --exclude-standard -z -- $FILES)
-          if [ "${#changed[@]}" -eq 0 ]; then
-            echo "No change in $FILES."
-            exit 0
-          fi
-          # A snapshot the site cannot build from must not reach main.
-          pnpm build
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -- "${changed[@]}"
-          # The bot commits fetched data only; the hooks would set up their tool environments on every run.
-          git commit --no-verify -m "chore: refresh site data"
-          # Rebase onto commits that landed while this job ran.
-          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
-          git push --no-verify "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"
-          gh workflow run deploy.yml --ref "${GITHUB_REF_NAME}"
+        run: .github/scripts/refresh-commit.sh "$RUNNER_TEMP/site-data"

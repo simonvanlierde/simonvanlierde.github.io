@@ -1,7 +1,7 @@
 import { getCollection } from "astro:content";
 import { isoDay } from "../components/cvPeriod.ts";
 import { cv } from "../data/cv.ts";
-import { indexDated } from "../data/figures.ts";
+import { archiveDated, indexDated } from "../data/figures.ts";
 import { site } from "../data/projectSchema.ts";
 import stats from "../data/stats.json" with { type: "json" };
 
@@ -25,7 +25,7 @@ const subsites = projects
 const pages: { path: string; lastmod?: string }[] = [
   { path: "/", lastmod: indexDated(exported, stats.as_of, featured) },
   { path: "/cv/", lastmod: exported },
-  { path: "/archive/", lastmod: exported },
+  { path: "/archive/", lastmod: archiveDated(exported, projects) },
   { path: "/notes/", lastmod: latestNote },
   { path: "/privacy/" },
   { path: "/contact/" },

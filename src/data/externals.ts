@@ -1,6 +1,6 @@
 // The field's libraries and datasets that projects relate to. A library with merged PRs takes its
 // name and PR count from upstream.ts; this file adds its stage, or marks it outside the stages.
-import { statsSource } from "./figures.ts";
+import { statsSource } from "./provenance.ts";
 import stats from "./stats.json" with { type: "json" };
 import merged from "./upstream.json" with { type: "json" };
 import { upstream } from "./upstream.ts";
@@ -38,8 +38,10 @@ const libraryStage: Record<string, Stage> = {
   "SALib/SALib": "model-and-assess",
   "LCA-ActivityBrowser/activity-browser": "model-and-assess",
   "IndEcol/pymrio": "model-and-assess",
+  "IndEcol/country_converter": "model-and-assess",
   "brightway-lca/brightway2-calc": "model-and-assess",
   "brightway-lca/brightway2-io": "model-and-assess",
+  "brightway-lca/bw_simapro_csv": "model-and-assess",
   "brightway-lca/bw_processing": "model-and-assess",
   "brightway-lca/matrix_utils": "model-and-assess",
   "IAMconsortium/pyam": "model-and-assess",
@@ -74,6 +76,7 @@ export const outsideRepos = new Set([
   "frankie567/reauth",
   "sabuhish/fastapi-mail",
   "streetsidesoftware/cspell-dicts",
+  "tailscale/hujson",
 ]);
 
 const contributed = upstream.map(

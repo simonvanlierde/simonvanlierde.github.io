@@ -1,8 +1,7 @@
 name: pr title
 
 # A squash merge makes the pull request title the commit subject on main, so the title
-# follows committed.toml, as each commit does through the commit-msg hook. Runs again
-# when the title is edited.
+# follows committed.toml. Runs again when the title is edited.
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]

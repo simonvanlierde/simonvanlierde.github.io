@@ -1,6 +1,6 @@
 {
-  "as_of": "2026-12-02",
-  "fetched_at": "2026-12-03",
+  "as_of": "2026-12-21",
+  "fetched_at": "2026-12-21",
   "prs": [
     {
       "repo": "ASSERT-KTH/awesome-open-science-software",
@@ -9,7 +9,7 @@
       "url": "https://github.com/ASSERT-KTH/awesome-open-science-software/pull/28",
       "base": "gh-pages",
       "merged_at": "2026-10-24",
-      "default_branch": "gh-pages"
+      "default_branch": "main"
     },
     {
       "repo": "Boavizta/boaviztapi",
@@ -129,6 +129,24 @@
       "default_branch": "main"
     },
     {
+      "repo": "brightway-lca/bw_simapro_csv",
+      "number": 49,
+      "title": "Declare asteval, astunparse and numpy as dependencies",
+      "url": "https://github.com/brightway-lca/bw_simapro_csv/pull/49",
+      "base": "main",
+      "merged_at": "2026-12-15",
+      "default_branch": "main"
+    },
+    {
+      "repo": "brightway-lca/bw_simapro_csv",
+      "number": 50,
+      "title": "Leave tests out of the sdist",
+      "url": "https://github.com/brightway-lca/bw_simapro_csv/pull/50",
+      "base": "main",
+      "merged_at": "2026-12-15",
+      "default_branch": "main"
+    },
+    {
       "repo": "brightway-lca/bw_timex",
       "number": 244,
       "title": "perf: add the timeline's matrix entries as one vector per matrix",
@@ -237,6 +255,24 @@
       "default_branch": "main"
     },
     {
+      "repo": "IAMconsortium/pyam",
+      "number": 1019,
+      "title": "Speed up weighted aggregate_region() with a vectorized sum",
+      "url": "https://github.com/IAMconsortium/pyam/pull/1019",
+      "base": "main",
+      "merged_at": "2026-12-04",
+      "default_branch": "main"
+    },
+    {
+      "repo": "IndEcol/country_converter",
+      "number": 177,
+      "title": "perf: index the country data once per convert() call",
+      "url": "https://github.com/IndEcol/country_converter/pull/177",
+      "base": "master",
+      "merged_at": "2026-12-11",
+      "default_branch": "master"
+    },
+    {
       "repo": "IndEcol/pymrio",
       "number": 179,
       "title": "Fix the development test job",
@@ -261,6 +297,15 @@
       "url": "https://github.com/IndEcol/pymrio/pull/181",
       "base": "master",
       "merged_at": "2026-10-13",
+      "default_branch": "master"
+    },
+    {
+      "repo": "IndEcol/pymrio",
+      "number": 184,
+      "title": "perf: Speed up traded accounts and share x_diag across extensions",
+      "url": "https://github.com/IndEcol/pymrio/pull/184",
+      "base": "master",
+      "merged_at": "2026-12-09",
       "default_branch": "master"
     },
     {
@@ -615,6 +660,15 @@
       "default_branch": "main"
     },
     {
+      "repo": "SALib/SALib",
+      "number": 722,
+      "title": "perf(sobol): compute bootstrap intervals from resample counts",
+      "url": "https://github.com/SALib/SALib/pull/722",
+      "base": "main",
+      "merged_at": "2026-12-06",
+      "default_branch": "main"
+    },
+    {
       "repo": "SchemaStore/schemastore",
       "number": 6522,
       "title": "Add sourceledger sources.toml to the catalog",
@@ -660,6 +714,15 @@
       "default_branch": "main"
     },
     {
+      "repo": "tailscale/hujson",
+      "number": 60,
+      "title": "fix: accept a final line comment without a newline",
+      "url": "https://github.com/tailscale/hujson/pull/60",
+      "base": "master",
+      "merged_at": "2026-12-08",
+      "default_branch": "master"
+    },
+    {
       "repo": "typst/packages",
       "number": 6284,
       "title": "credit-matrix:0.11.0",
@@ -689,9 +752,9 @@
   ],
   "releases": {
     "CMLPlatform/monitoring": {
-      "tag": "v0.5.0",
-      "published": "2026-11-01",
-      "count": 6
+      "tag": "v0.7.0",
+      "published": "2026-12-04",
+      "count": 8
     },
     "CMLPlatform/r9lab": {
       "tag": "v0.5.0",
@@ -714,9 +777,9 @@
       "count": 3
     },
     "simonvanlierde/citesync": {
-      "tag": "v0.9.0",
-      "published": "2026-12-02",
-      "count": 9
+      "tag": "v0.10.0",
+      "published": "2026-12-03",
+      "count": 10
     },
     "simonvanlierde/codemeta-drift": {
       "tag": "v0.11.0",
@@ -774,9 +837,9 @@
       "count": 7
     },
     "simonvanlierde/vuurtoren": {
-      "tag": "v0.2.0",
-      "published": "2026-11-10",
-      "count": 3
+      "tag": "v0.3.0",
+      "published": "2026-12-11",
+      "count": 4
     }
   }
 }

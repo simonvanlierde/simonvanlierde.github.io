@@ -27,6 +27,7 @@
     "fetch:evidence": "node scripts/fetch-evidence.mjs",
     "fetch:cards": "node scripts/fetch-cards.mjs",
     "fetch:codemeta": "node scripts/fetch-codemeta.mjs",
+    "fetch:impact": "node scripts/fetch-impact.mjs",
     "gen:citation": "node scripts/gen-citation.mjs",
     "gen:vocab": "node scripts/gen-vocab.mjs"
   },
@@ -55,6 +56,6 @@
     "sharp": "^0.35.4",
     "svelte-check": "^4.7.8",
     "tailwindcss": "^4.3.5",
-    "wrangler": "4.156.2"
+    "wrangler": "4.176.0"
   }
 }

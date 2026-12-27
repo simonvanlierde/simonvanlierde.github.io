@@ -16,21 +16,24 @@ refreshes weekly.
 
 ## Local development
 
-This project needs Node 26 and [pnpm](https://pnpm.io).
+This project needs Node 26 and [pnpm](https://pnpm.io). `pnpm check` also needs
+[uv](https://docs.astral.sh/uv/) and [jq](https://jqlang.org), which its unit tests run.
 
 ```sh
 pnpm install      # install dependencies
 pnpm dev          # start the dev server at http://localhost:4321
 pnpm build        # type-check Astro and Svelte, then build to dist/
 pnpm gen:og       # regenerate public/og.png (the social-card image)
-pnpm fetch:cards  # copy each featured card's demo og:image into src/assets/cards/
+pnpm fetch:cards  # cut a close-up from each featured card's demo og:image into src/assets/cards/
 pnpm fetch:codemeta # refresh project metadata, citation downloads and source records
+pnpm fetch:impact  # refresh each project's latest run records from its impact branch
 pnpm fetch:stats  # refresh R9lab figures and source records
 pnpm gen:citation # regenerate CITATION.cff from the package and public CV
 pnpm fetch:evidence # refresh merged upstream PRs in src/data/upstream.json
 pnpm gen:card     # a poster social card (name, line, address, an app icon via `--mark` above the name and/or a proof visual via `--visual` in the right panel) for another site (needs Docker); run it bare for its flags
                   # the visual is one element captured at 3x and cropped tight, or the app icon: a whole screen is unreadable in the panel
 pnpm check        # lint + typecheck + unit tests
+pnpm exec playwright install chromium # once, and after a Playwright update: the browser for test:e2e
 pnpm test:e2e     # playwright in Chromium: axe a11y + behaviour, against the built site (pnpm build first)
 pnpm test:e2e:browsers # the same suite in Firefox, WebKit and an iPhone-sized WebKit (WebKit needs its system libraries)
 ```

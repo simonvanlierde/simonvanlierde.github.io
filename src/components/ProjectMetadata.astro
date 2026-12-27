@@ -1,5 +1,5 @@
 ---
-import { citationNode, citationText, licenseLabel, projectMetadata } from "../data/projectSchema.ts";
+import { citationNode, citationText, licenseLabel, projectImpact, projectMetadata } from "../data/projectSchema.ts";
 import { formatDate, formatIsoDate } from "./cvPeriod.ts";
 import SourceRecord from "./SourceRecord.astro";
 
@@ -13,6 +13,7 @@ const node = citationNode(Astro.props.id);
 const apa = citationText(Astro.props.id);
 const metadata = projectMetadata(Astro.props.repo);
 const name = Astro.props.repo.split("/").filter(Boolean).at(-1);
+const impact = projectImpact(Astro.props.repo);
 const citation = metadata?.citation;
 const formats = [
   ["apa", "APA"],
@@ -33,6 +34,8 @@ const released = date && (date.length >= 10 ? formatIsoDate(date.slice(0, 10)) :
   {licenses.map(({ href, label }) => <a href={href} aria-label={`${label} licence for ${name}`}>{label}</a>)}
 </p>}
 
+{impact.map(({ text, at, atLabel }) => <p class="project-impact draft">{text}, <time datetime={at}>{atLabel}</time></p>)}
+
 {citation && apa && <details class="project-citation">
   <summary>Cite this software<span class="visually-hidden"> ({name})</span></summary>
   <p class="citation-text">{apa}</p>
@@ -43,6 +46,10 @@ const released = date && (date.length >= 10 ? formatIsoDate(date.slice(0, 10)) :
 </details>}
 
 <style>
+  .project-impact {
+    max-width: var(--measure);
+    font-size: var(--step--1);
+  }
   .project-citation {
     font-weight: normal;
     text-align: start;

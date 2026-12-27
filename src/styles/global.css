@@ -301,7 +301,6 @@ main > section {
   padding-block: var(--space-l) calc(var(--space-l) + var(--space-s));
 }
 
-main > section > .container > h2,
 main > section.container > h2 {
   padding-bottom: var(--space-xs);
   border-bottom: 2px solid var(--border-strong);

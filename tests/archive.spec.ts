@@ -64,6 +64,33 @@ test("filtering and sorting the index are shareable and work at phone width", as
   await expect(page.getByRole("heading", { name: "Collect data", exact: true })).toBeVisible();
 });
 
+// The phone layout changes display, and some browsers then drop the table semantics. Chromium keeps
+// them, so getByRole would pass without the attributes; check the attributes themselves.
+test("the work index states its table roles", async ({ page }) => {
+  await page.goto("/archive/");
+  const roles = {
+    table: "table",
+    "thead, tbody": "rowgroup",
+    tr: "row",
+    "thead th": "columnheader",
+    "tbody th": "rowheader",
+    td: "cell",
+  };
+  for (const [selector, role] of Object.entries(roles)) {
+    const found = await page
+      .locator("table.index-table")
+      .evaluateAll(
+        (tables, sel) =>
+          tables.flatMap((t) =>
+            (sel === "table" ? [t] : [...t.querySelectorAll(sel)]).map((el) => el.getAttribute("role")),
+          ),
+        selector,
+      );
+    expect(found.length, selector).toBeGreaterThan(0);
+    expect([...new Set(found)], selector).toEqual([role]);
+  }
+});
+
 test("an index connection can reach a row excluded by the current filters", async ({ page }) => {
   await page.goto("/archive/?type=project&q=brightway-benchmarks");
   const row = page.locator("#item-brightway-benchmarks");

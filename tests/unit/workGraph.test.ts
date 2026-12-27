@@ -95,9 +95,9 @@ test("work.json has one node per project, external item and the person", () => {
   assert.equal(edges.length, rows + upstream.length);
 });
 
-test("every upstream library is an external item with a stage, or one of the four outside the stages", () => {
+test("every upstream library is an external item with a stage, or one of the five outside the stages", () => {
   const byId = new Map(externals.map((item) => [item.id, item]));
-  assert.equal(outsideRepos.size, 4);
+  assert.equal(outsideRepos.size, 5);
   for (const library of upstream) {
     const item = byId.get(library.repo);
     assert.ok(item, library.repo);

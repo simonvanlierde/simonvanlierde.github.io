@@ -103,7 +103,8 @@ def generate(request: dict) -> dict:
             current = json.loads(logged.splitlines()[-1])
             provenance[sid] = {
                 **current,
-                "changed": bool(previous and previous[-1]["sha256"] != current["sha256"]),
+                # A fetcher sets this when the body also holds fields that differ on every download.
+                "changed": item.get("changed", bool(previous and previous[-1]["sha256"] != current["sha256"])),
                 "record": relative_log.removeprefix("public"),
             }
             files[relative_log] = logged

@@ -7,17 +7,23 @@ is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Cards for ie-agent-harness, r9lab-vocabulary, sensebank and vuurtoren.
+- A project shows its modelled or measured CO₂e as a low to high range with the method, when its repository publishes run records.
+- Downloadable project citations in APA, BibTeX, CSL-JSON and JSON-LD, plus the site's own citation file.
+- A note with the written version of the IE Day talk on checks for AI agents.
+- Source records for project metadata and R9lab figures, showing retrieval dates, checksums and changed downloads. See [citations and source records](README.md#citations-and-source-records).
+
 ### Changed
 
 - The shared header, footer and type use a field-atlas palette. The theme follows the system until a choice is saved.
-
-### Added
-
-- Downloadable project citations in APA, BibTeX, CSL-JSON and JSON-LD, plus the site's own citation file.
-- Source records for project metadata and R9lab figures, showing retrieval dates, checksums and changed downloads. See [citations and source records](README.md#citations-and-source-records).
+- brightway-benchmarks is a featured project with a close-up of its demo, and leads the work list after R9lab.
 
 ### Fixed
 
+- The archive is dated by the newest figure or download it shows, not only by the CV export.
+- The R9lab chart leaves shortcuts such as Alt+Left to the browser.
 - Project metadata refresh accepts CodeMeta contribution roles alongside authors, including CRediT Matrix exports.
 - Project metadata refreshes keep the last accepted citation and source record when
   an upstream file loses its name, author or licence. See [citations and source records](README.md#citations-and-source-records).

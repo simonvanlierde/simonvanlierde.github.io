@@ -12,6 +12,8 @@
 # .github/drift-ignore, and DRIFT_PINNED_JSON replaces the pinned-repos query
 # with a JSON list of {nameWithOwner, isArchived} (all four are for the tests).
 set -euo pipefail
+# Without this, bash drops -e inside $(...), and a failed gh call in a function reads as empty.
+shopt -s inherit_errexit
 
 owner=simonvanlierde
 site_repo=$owner/$owner.github.io
@@ -94,18 +96,18 @@ gh_err=$(mktemp)
 
 section() { # title, page date, page text, "links-only" to skip the unlinked-repo check
   local out="" name d linked
-  # Exact names, so a link to tide-app does not count as one to tide. A dot that
+  # Exact owner/name pairs, so a link to tide-app does not count as one to tide. A dot that
   # ends a sentence is not part of the name.
-  linked=$(grep -oiE "github\.com/$owner/[A-Za-z0-9_.-]+" <<<"$3" | sed 's#.*/##; s/\.git$//; s/\.*$//' | sort -fu || true)
+  linked=$(grep -oiE "github\.com/($owner|CMLPlatform)/[A-Za-z0-9_.-]+" <<<"$3" | sed 's#^[^/]*/##; s/\.git$//; s/\.*$//' | sort -fu || true)
   [[ ${4:-} == links-only ]] || for name in $repos; do
-    grep -qixF "$name" <<<"$linked" && continue
+    grep -qixF "$owner/$name" <<<"$linked" && continue
     d=$(last_human_commit "$name")
     [[ -n $d && $d > $2 ]] && out+="- [$name](https://github.com/$owner/$name): commits up to ${d:0:10}, not linked"$'\n'
   done
   for name in $linked; do
-    [[ $name == "$owner" || $name == "$owner.github.io" ]] && continue
+    [[ $name == "$profile_repo" || $name == "$site_repo" ]] && continue
     # Only a 404 means the repo is gone; any other failure stops the run.
-    if ! info=$(gh api "repos/$owner/$name" --jq '"\(.name) \(.archived)"' 2>"$gh_err"); then
+    if ! info=$(gh api "repos/$name" --jq '"\(.full_name) \(.archived)"' 2>"$gh_err"); then
       grep -q "HTTP 404" "$gh_err" || {
         cat "$gh_err" >&2
         exit 1

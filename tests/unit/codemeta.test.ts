@@ -172,6 +172,7 @@ test("Astro rejects a manual DOI supplied by CodeMeta but accepts a different DO
       "src/content.config.ts",
       "src/data/projectSchema.ts",
       "src/data/codemeta.json",
+      "src/data/impact.json",
       "src/data/upstream.ts",
       "src/data/upstream.json",
       "src/data/externals.ts",
