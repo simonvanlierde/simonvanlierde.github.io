@@ -11,6 +11,29 @@ That incident shaped the monitoring I built and run for the research software at
 
 I had one part-time operator (me), no budget, Docker Compose on every server, and projects at very different stages. So the stack has three parts.
 
+<figure class="monitoring-figure">
+  <svg viewBox="0 0 360 184" role="img" aria-labelledby="monitoring-flow-title">
+    <title id="monitoring-flow-title">Project telemetry flows into the hub. Scheduled-job and public-uptime checks alert independently.</title>
+    <g fill="none" stroke="currentColor">
+      <rect x="4" y="12" width="139" height="90" rx="2" />
+      <rect x="217" y="12" width="139" height="90" rx="2" />
+      <path d="M143 56h73m-7-5 7 5-7 5" stroke="var(--accent)" stroke-width="1.5" />
+      <rect x="4" y="120" width="352" height="55" rx="2" stroke-dasharray="4 3" />
+    </g>
+    <g fill="currentColor" font-size="13">
+      <text x="16" y="38" font-weight="800" font-size="14">Project host</text>
+      <text x="16" y="63">App: traces, metrics</text>
+      <text x="16" y="84">Alloy: logs, metrics</text>
+      <text x="228" y="38" font-weight="800" font-size="14">Shared hub</text>
+      <text x="228" y="63">One ingest endpoint</text>
+      <text x="228" y="84">Alerts in Grafana</text>
+      <text x="16" y="143" font-weight="800" font-size="14">Independent checks</text>
+      <text x="16" y="161">Scheduled jobs and public uptime</text>
+    </g>
+  </svg>
+  <figcaption>Fig. 1: Grafana runs the hub’s alert rules. The scheduled-job and public-uptime checks alert independently of the hub.</figcaption>
+</figure>
+
 - **Spokes:** each project's server runs a small collector, Grafana Alloy. It sends the server's logs and resource use to the hub. The applications send their own traces and request metrics through OpenTelemetry, the open standard for instrumenting code. The collector's config is one shared file. A project sets a few environment variables and never edits it.
 - **Hub:** one central server that takes everything in at a single address with a single token. Senders never see the storage behind it (Loki for logs, Tempo for traces, Prometheus for metrics). All alert rules live in Grafana, and they can read the logs as well as the numbers. Alerts that match log lines need that.
 - **Outside checks:** healthchecks.io for scheduled jobs (a job pings it each time it runs, and it alerts when a ping is missing), and a probe from outside the network that checks the public sites are up. Everything else alerts when it sees a problem. These two alert when they hear nothing.
