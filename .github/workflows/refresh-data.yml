@@ -42,7 +42,7 @@ jobs:
       # No install here: fetch:cards needs sharp and yaml, and pnpm 11 installs the
       # dependencies itself before it runs the first package script.
       - name: Set up pnpm and Node.js
-        uses: pnpm/setup@a0881977cd8ea73b1ed212236c99ca10dcc80cf4 # v3
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
         with:
           runtime: node@26
           install: false
